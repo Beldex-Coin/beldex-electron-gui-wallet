@@ -116,7 +116,10 @@ export default {
     }
   }),
   validations: {
-    txid: { required },
+    txid: {
+      required,
+      isTxid: value => /^[0-9a-fA-F]{64}$/.test((value || "").trim())
+    },
     address: {
       isAddress(value) {
         if (value === "") return true;
@@ -162,7 +165,11 @@ export default {
         this.$q.notify({
           type: "negative",
           timeout: 1000,
-          message: this.$t("notification.errors.enterTransactionId")
+          message: this.$t(
+            this.$v.txid.required
+              ? "notification.errors.invalidTransactionId"
+              : "notification.errors.enterTransactionId"
+          )
         });
         return;
       }

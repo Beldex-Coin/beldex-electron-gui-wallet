@@ -150,7 +150,8 @@ export default {
       heading: "Wallet löschen",
       warning:
         "Dadurch werden die Wallet-Dateien von diesem Computer entfernt. Sie können sie nur mit Ihrem Recovery Seed wiederherstellen.",
-      confirm: "Wallet löschen"
+      confirm: "Wallet löschen",
+      deleting: "Wallet wird gelöscht..."
     },
     exit: {
       title: "Beenden",
@@ -497,8 +498,9 @@ export default {
       dataPathCreateFailed: "Speicherpfad konnte nicht erstellt werden",
       differentNetType: "Remote Node benutzt einen anderen „nettype“",
       enterSeedWords: "Seed Wörter eingeben",
-      enterTransactionId: "Enter transaction ID",
-      enterTransactionProof: "Enter transaction proof",
+      enterTransactionId: "Transaktions-ID eingeben",
+      invalidTransactionId: "Das Format der Transaktions-ID ist ungültig",
+      enterTransactionProof: "Transaktionsnachweis eingeben",
       enterWalletName: "Wallet Namen eingeben",
       enterName: "Geben Sie einen Namen ein",
       enterNameCorrectly: "Bitte geben Sie den Namen korrekt ein.",
@@ -534,6 +536,8 @@ export default {
       invalidSeedLength: "Ungültige Seed Wortlänge",
       invalidMasterNodeCommand:
         "Bitte füge den Master Node Registrierungsbefehl ein",
+      masterNodeCommandWrongDaemon:
+        "Erstelle diesen Befehl im Daemon mit dem Befehl {prepareCommand}. Er muss vom Daemon ausgeführt werden, der als Master Node dient.",
       invalidMasterNodeKey: "Master Node Key nicht gültig",
       invalidBchatId: "Bchat-ID ungültig",
       invalidBelnetId: "Ungültige Belnet-ID",
@@ -790,7 +794,7 @@ export default {
     masterNodeContributionDescription:
       "Durch Staking wird die Sicherheit des Beldex-Netzwerks erhöht. Für Ihren Beitrag erhalten Sie BDX. Nach dem Staking müssen Sie je nach Art der Freigabe (durch einen anderen Teilnehmer oder durch die Abmeldung des Knotens) 15 oder 30 Tage warten, bis Ihre BDX freigegeben werden. Weitere Informationen zum Staking finden Sie in der Dokumentation auf der Beldex-Website",
     masterNodeRegistrationDescription:
-      "Hier den {registerComand} Befehl, der mit Hilfe des Daemons durch das Kommando {prepareCommand} erzeugt wurde, eingeben, um eine Master Node zu aktivieren",
+      "Hier den {registerCommand} Befehl, der mit Hilfe des Daemons durch das Kommando {prepareCommand} erzeugt wurde, eingeben, um eine Master Node zu aktivieren",
     masterNodeRegistrationNote:
       "Bei der Registrierung wird eine Staking-Transaktion von diesem Wallet gesendet. Stellen Sie sicher, dass der Befehl innerhalb der letzten 2 Wochen erstellt wurde.",
     masterNodeStartStakingDescription:

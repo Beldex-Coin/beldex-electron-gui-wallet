@@ -149,7 +149,8 @@ export default {
       heading: "Delete wallet",
       warning:
         "This removes the wallet files from this computer. You can restore it only with your recovery seed.",
-      confirm: "Delete wallet"
+      confirm: "Delete wallet",
+      deleting: "Deleting wallet..."
     },
     exit: {
       title: "Exit",
@@ -500,6 +501,7 @@ export default {
       differentNetType: "Remote node is using a different nettype",
       enterSeedWords: "Enter seed words",
       enterTransactionId: "Enter transaction ID",
+      invalidTransactionId: "Transaction ID has an invalid format",
       enterTransactionProof: "Enter transaction proof",
       enterWalletName: "Enter a wallet name",
       enterName: "Enter a name",
@@ -532,6 +534,8 @@ export default {
       invalidSeedLength: "Invalid seed: it must be 25 words",
       invalidMasterNodeCommand:
         "Please enter the master node registration command",
+      masterNodeCommandWrongDaemon:
+        "Prepare this command in the daemon with the {prepareCommand} command. It must be run from the daemon that will act as the master node.",
       invalidMasterNodeKey: "Master node key not valid",
       invalidBchatId: "Bchat ID not valid",
       invalidSignature: "Invalid signature",

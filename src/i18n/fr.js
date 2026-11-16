@@ -152,7 +152,8 @@ export default {
       heading: "Supprimer le portefeuille",
       warning:
         "Cela supprime les fichiers du portefeuille de cet ordinateur. Vous ne pouvez le restaurer qu'avec votre phrase de récupération.",
-      confirm: "Supprimer le portefeuille"
+      confirm: "Supprimer le portefeuille",
+      deleting: "Suppression du portefeuille..."
     },
     exit: {
       title: "Quitter",
@@ -502,8 +503,9 @@ export default {
         "Impossible de créer le chemin de stockage des données",
       differentNetType: "Le nœud distant utilise un 'nettoype' différent",
       enterSeedWords: "Entrez les mots clés",
-      enterTransactionId: "Enter transaction ID",
-      enterTransactionProof: "Enter transaction proof",
+      enterTransactionId: "Saisissez l'ID de transaction",
+      invalidTransactionId: "Le format de l'ID de transaction n'est pas valide",
+      enterTransactionProof: "Saisissez la preuve de transaction",
       enterWalletName: "Entrez un nom de portefeuille",
       enterName: "Entrez un nom",
       enterNameCorrectly: "Veuillez saisir le nom correctement.",
@@ -541,6 +543,8 @@ export default {
       invalidSeedLength: "Longueur de mot clé non valide",
       invalidMasterNodeCommand:
         "Veuillez entrer la commande d'inscription d'un nœud de master",
+      masterNodeCommandWrongDaemon:
+        "Préparez cette commande dans le daemon avec la commande {prepareCommand}. Elle doit être exécutée depuis le daemon qui servira de nœud maître.",
       invalidMasterNodeKey: "Clé du nœud de master non valide",
       invalidBchatId: "Identifiant Bchat non valide",
       invalidBelnetId: "Identifiant Belnet invalide",

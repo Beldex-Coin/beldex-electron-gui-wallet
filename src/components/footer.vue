@@ -151,9 +151,10 @@ export default {
       const parsed = Number(value);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
     },
-    // One decimal, e.g. "(100.0%)".
+    // One decimal for fractions ("99.9"), none for whole numbers ("0", "100").
     formatPercent(value) {
-      return Number(value).toFixed(1);
+      const fixed = Number(value).toFixed(1);
+      return fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
     },
     calculatePercent(currentHeight, targetHeight) {
       const current = this.toSafeHeight(currentHeight);

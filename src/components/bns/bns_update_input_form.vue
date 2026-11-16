@@ -86,7 +86,10 @@
             dense
             :label="$t('fieldLabels.bchatIdTitle')"
           />
-          <BeldexField class="full-width" :error="$v.bchatId.$error">
+          <BeldexField
+            class="full-width"
+            :error="bchatIdRef && $v.bchatId.$error"
+          >
             <q-input
               v-model="bchatId"
               :disable="!bchatIdRef"
@@ -96,7 +99,7 @@
               "
               borderless
               dense
-              @blur="$v.bchatId.$touch"
+              @blur="touchValue('bchatId')"
             />
           </BeldexField>
         </div>
@@ -110,7 +113,10 @@
             dense
             :label="$t('fieldLabels.belnetId')"
           />
-          <BeldexField class="full-width" :error="$v.belnetId.$error">
+          <BeldexField
+            class="full-width"
+            :error="belnetIdRef && $v.belnetId.$error"
+          >
             <q-input
               v-model="belnetId"
               :disable="!belnetIdRef"
@@ -120,7 +126,7 @@
               "
               borderless
               dense
-              @blur="$v.belnetId.$touch"
+              @blur="touchValue('belnetId')"
             />
           </BeldexField>
         </div>
@@ -134,7 +140,10 @@
             dense
             :label="$t('fieldLabels.address')"
           />
-          <BeldexField class="full-width" :error="$v.address.$error">
+          <BeldexField
+            class="full-width"
+            :error="addressRef && $v.address.$error"
+          >
             <q-input
               v-model="address"
               :disable="!addressRef"
@@ -144,7 +153,7 @@
               "
               borderless
               dense
-              @blur="$v.address.$touch"
+              @blur="touchValue('address')"
             />
           </BeldexField>
         </div>
@@ -158,7 +167,10 @@
             dense
             :label="$t('fieldLabels.eth')"
           />
-          <BeldexField class="full-width" :error="$v.ethAddress.$error">
+          <BeldexField
+            class="full-width"
+            :error="ethAddressRef && $v.ethAddress.$error"
+          >
             <q-input
               v-model="ethAddress"
               :disable="!ethAddressRef"
@@ -168,7 +180,7 @@
               "
               borderless
               dense
-              @blur="$v.ethAddress.$touch"
+              @blur="touchValue('ethAddress')"
             />
           </BeldexField>
         </div>
@@ -263,36 +275,48 @@ export default {
     addressRef: {
       handler(val, old) {
         if (val === old) return;
-        if (!val) {
+        if (val) {
           this.$v.address.$reset();
+        } else {
           this.address = "";
+          this.$v.address.$reset();
+          this.$nextTick(() => this.$v.address.$reset());
         }
       }
     },
     bchatIdRef: {
       handler(val, old) {
         if (val === old) return;
-        if (!val) {
+        if (val) {
           this.$v.bchatId.$reset();
+        } else {
           this.bchatId = "";
+          this.$v.bchatId.$reset();
+          this.$nextTick(() => this.$v.bchatId.$reset());
         }
       }
     },
     belnetIdRef: {
       handler(val, old) {
         if (val === old) return;
-        if (!val) {
+        if (val) {
           this.$v.belnetId.$reset();
+        } else {
           this.belnetId = "";
+          this.$v.belnetId.$reset();
+          this.$nextTick(() => this.$v.belnetId.$reset());
         }
       }
     },
     ethAddressRef: {
       handler(val, old) {
         if (val === old) return;
-        if (!val) {
+        if (val) {
           this.$v.ethAddress.$reset();
+        } else {
           this.ethAddress = "";
+          this.$v.ethAddress.$reset();
+          this.$nextTick(() => this.$v.ethAddress.$reset());
         }
       }
     }
@@ -320,6 +344,12 @@ export default {
         timeout: 3000,
         message: msg
       });
+    },
+    // Only validate a value field while its checkbox is ticked; the input is
+    // disabled on untick and its late blur would re-trigger the error state.
+    touchValue(field) {
+      if (!this[field + "Ref"]) return;
+      this.$v[field].$touch();
     },
     updateInputFieldChanger() {
       this.$v.$reset();

@@ -151,7 +151,8 @@ export default {
       heading: "Eliminar billetera",
       warning:
         "Esto elimina los archivos de la billetera de esta computadora. Solo puede restaurarla con su semilla de recuperación.",
-      confirm: "Eliminar billetera"
+      confirm: "Eliminar billetera",
+      deleting: "Eliminando billetera..."
     },
     exit: {
       title: "Salir",
@@ -500,6 +501,8 @@ export default {
       differentNetType: "El nodo remoto usa un tipo de red diferente",
       enterSeedWords: "Introduzca las palabras semilla",
       enterTransactionId: "Introduzca ID de la transacción",
+      invalidTransactionId:
+        "El ID de la transacción tiene un formato no válido",
       enterTransactionProof: "Introduzca prueba de transacción",
       enterWalletName: "Introduzca un nombre para el monedero",
       enterName: "Introduce un nombre",
@@ -537,6 +540,8 @@ export default {
       invalidSeedLength: "Cantidad de palabras en la semilla incorrecta",
       invalidMasterNodeCommand:
         "Por favor, introduzca el comando para registrar el nodo de servicio",
+      masterNodeCommandWrongDaemon:
+        "Prepare este comando en el daemon con el comando {prepareCommand}. Debe ejecutarse desde el daemon que actuará como nodo maestro.",
       invalidMasterNodeKey: "Clave de nodo de servicio no válida",
       invalidBchatId: "ID de Bchat no válido",
       invalidBelnetId: "ID de Belnet no válido",

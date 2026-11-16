@@ -148,7 +148,8 @@ export default {
       heading: "Excluir carteira",
       warning:
         "Isso remove os arquivos da carteira deste computador. Você só pode restaurá-la com sua semente de recuperação.",
-      confirm: "Excluir carteira"
+      confirm: "Excluir carteira",
+      deleting: "Excluindo carteira..."
     },
     exit: {
       title: "Sair",
@@ -489,8 +490,9 @@ export default {
         "Não foi possível criar o diretório de armazenamento de dados",
       differentNetType: "Nódulo remoto está usando um tipo de rede diferente",
       enterSeedWords: "Introduzir palavras semente",
-      enterTransactionId: "Enter transaction ID",
-      enterTransactionProof: "Enter transaction proof",
+      enterTransactionId: "Insira o ID da transação",
+      invalidTransactionId: "O ID da transação tem um formato inválido",
+      enterTransactionProof: "Insira a prova da transação",
       enterWalletName: "Introduza o nome da carteira",
       enterName: "Digite um nome",
       enterNameCorrectly: "Por favor, insira o nome corretamente.",
@@ -528,6 +530,8 @@ export default {
       invalidSeedLength: "Comprimento da palavra semente inválido",
       invalidMasterNodeCommand:
         "Por favor introduza o comando de registro do nódulo de serviço",
+      masterNodeCommandWrongDaemon:
+        "Prepare este comando no daemon com o comando {prepareCommand}. Deve ser executado a partir do daemon que atuará como nó mestre.",
       invalidMasterNodeKey: "Chave do nódulo de serviço inválido",
       invalidBchatId: "ID do Bchat inválido",
       invalidBelnetId: "ID do Belnet inválido",

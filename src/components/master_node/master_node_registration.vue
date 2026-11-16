@@ -94,7 +94,11 @@ export default {
             this.$q.notify({
               type: "negative",
               timeout: 3000,
-              message
+              message: /prepare_registration/i.test(message || "")
+                ? this.$t("notification.errors.masterNodeCommandWrongDaemon", {
+                    prepareCommand: "prepare_registration"
+                  })
+                : message
             });
             break;
         }

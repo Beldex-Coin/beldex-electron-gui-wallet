@@ -490,7 +490,14 @@ export class Gateway extends EventEmitter {
       }
 
       case "show_loading":
-        Loading.show({ ...(decrypted_data.data || {}) });
+        {
+          const loadingData = { ...(decrypted_data.data || {}) };
+          if (loadingData.i18n) {
+            loadingData.message = this.geti18n(loadingData.i18n);
+            delete loadingData.i18n;
+          }
+          Loading.show(loadingData);
+        }
         break;
 
       case "hide_loading":

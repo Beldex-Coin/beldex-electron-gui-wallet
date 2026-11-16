@@ -98,7 +98,7 @@
           <BeldexField
             class="bns-form__value-field"
             optional
-            :error="$v.bchatId.$error"
+            :error="bchatIdRef && $v.bchatId.$error"
           >
             <q-input
               v-model="bchatId"
@@ -107,7 +107,7 @@
               :placeholder="$t('placeholders.bnsValueBchat')"
               borderless
               dense
-              @blur="$v.bchatId.$touch"
+              @blur="touchValue('bchatId')"
             />
           </BeldexField>
         </div>
@@ -122,7 +122,7 @@
           <BeldexField
             class="bns-form__value-field"
             optional
-            :error="$v.belnetId.$error"
+            :error="belnetIdRef && $v.belnetId.$error"
           >
             <q-input
               v-model="belnetId"
@@ -131,7 +131,7 @@
               :placeholder="$t('placeholders.bnsValueBelnet')"
               borderless
               dense
-              @blur="$v.belnetId.$touch"
+              @blur="touchValue('belnetId')"
             />
           </BeldexField>
         </div>
@@ -146,7 +146,7 @@
           <BeldexField
             class="bns-form__value-field"
             optional
-            :error="$v.address.$error"
+            :error="addressRef && $v.address.$error"
           >
             <q-input
               v-model="address"
@@ -155,7 +155,7 @@
               :placeholder="$t('placeholders.bnsValueAddress')"
               borderless
               dense
-              @blur="$v.address.$touch"
+              @blur="touchValue('address')"
             />
           </BeldexField>
         </div>
@@ -168,7 +168,7 @@
           <BeldexField
             class="bns-form__value-field"
             optional
-            :error="$v.ethAddress.$error"
+            :error="ethAddressRef && $v.ethAddress.$error"
           >
             <q-input
               v-model="ethAddress"
@@ -177,7 +177,7 @@
               :placeholder="$t('placeholders.bnsValueEth')"
               borderless
               dense
-              @blur="$v.ethAddress.$touch"
+              @blur="touchValue('ethAddress')"
             />
           </BeldexField>
         </div>
@@ -350,32 +350,40 @@ export default {
     addressRef: {
       handler(val, old) {
         if (val === old) return;
+        this.$v.address.$reset();
         if (!val) {
           this.address = "";
+          this.$nextTick(() => this.$v.address.$reset());
         }
       }
     },
     bchatIdRef: {
       handler(val, old) {
         if (val === old) return;
+        this.$v.bchatId.$reset();
         if (!val) {
           this.bchatId = "";
+          this.$nextTick(() => this.$v.bchatId.$reset());
         }
       }
     },
     belnetIdRef: {
       handler(val, old) {
         if (val === old) return;
+        this.$v.belnetId.$reset();
         if (!val) {
           this.belnetId = "";
+          this.$nextTick(() => this.$v.belnetId.$reset());
         }
       }
     },
     ethAddressRef: {
       handler(val, old) {
         if (val === old) return;
+        this.$v.ethAddress.$reset();
         if (!val) {
           this.ethAddress = "";
+          this.$nextTick(() => this.$v.ethAddress.$reset());
         }
       }
     }
@@ -454,6 +462,11 @@ export default {
     }
   }),
   methods: {
+    // Only validate a value field while its checkbox is ticked.
+    touchValue(field) {
+      if (!this[field + "Ref"]) return;
+      this.$v[field].$touch();
+    },
     setRecord(record) {
       this.initialRecord = {
         ...this.cleanRecord,

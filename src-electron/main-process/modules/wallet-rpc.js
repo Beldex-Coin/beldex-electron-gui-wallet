@@ -3456,7 +3456,7 @@ export class WalletRPC {
       }
 
       this.sendGateway("show_loading", {
-        message: "Deleting wallet"
+        i18n: "dialog.deleteWallet.deleting"
       });
 
       let wallet_path = path.join(this.wallet_dir, this.wallet_state.name);

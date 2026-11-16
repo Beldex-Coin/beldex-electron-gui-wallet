@@ -150,7 +150,8 @@ export default {
       heading: "Удалить кошелек",
       warning:
         "Это удалит файлы кошелька с этого компьютера. Вы сможете восстановить его только с помощью вашей seed-фразы восстановления.",
-      confirm: "Удалить кошелек"
+      confirm: "Удалить кошелек",
+      deleting: "Удаление кошелька..."
     },
     exit: {
       title: "Выйти",
@@ -491,6 +492,7 @@ export default {
       differentNetType: "Удаленная нода использует другой тип сети (nettype)",
       enterSeedWords: "Введите Семя-фразу",
       enterTransactionId: "Введите идентификатор транзакции",
+      invalidTransactionId: "Неверный формат идентификатора транзакции",
       enterTransactionProof: "Enter transaction proof",
       enterWalletName: "Введите имя кошелька",
       enterName: "Введите имя",
@@ -528,6 +530,8 @@ export default {
       invalidSeedLength: "Неверная длина Семя-фразы",
       invalidMasterNodeCommand:
         "Пожалуйста введите команду регистрации сервисной ноды",
+      masterNodeCommandWrongDaemon:
+        "Подготовьте эту команду в демоне с помощью команды {prepareCommand}. Она должна выполняться из демона, который будет работать как мастер-нода.",
       invalidMasterNodeKey: "Ключ сервисной ноды указан неверно",
       invalidBchatId: "Идентификатор Bchat недействителен",
       invalidBelnetId: "Недействительный идентификатор Belnet",
