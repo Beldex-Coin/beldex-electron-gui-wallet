@@ -487,6 +487,10 @@ export default {
       banningPeer: "Fehler bei der Blockierung des Peer",
       subaddressCreateFailed: "Unteradresse konnte nicht erstellt werden",
       fillInputs: "Bitte füllen Sie alle Eingabefelder aus.",
+      swapNoSubAccount:
+        "Derzeit ist kein Unterkonto verfügbar. Bitte versuchen Sie es später erneut.",
+      swapCreateFailed:
+        "Der Tausch konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       addressAlreadyExists: "Adresse existiert bereits!",
       pleaseEnterName: "Bitte geben Sie den Namen ein",
       cannotAccessRemoteNode:
@@ -606,6 +610,7 @@ export default {
       "Vollständige Belnet-Adresse zur Zuordnung des BNS-Namens (ohne .bdx)",
     enterName: "Name eingeben",
     enterRecipientAddress: "Geben Sie Ihre {coin}-Empfängeradresse ein",
+    enterRefundAddress: "Geben Sie Ihre {coin}-Rückerstattungsadresse ein",
     enterAddress: "Adresse eingeben",
     enteroldPassword: "Geben Sie das alte Passwort ein",
     enterNewPassword: "Neues Passwort eingeben",
@@ -658,6 +663,12 @@ export default {
       "Kontakte werden nur auf diesem Gerät in Ihrer verschlüsselten Wallet-Datei gespeichert.",
     addressBookDetails: "Adressbuch details",
     addressBookIsEmpty: "Adressbuch ist leer",
+    noContactsYet: "Noch keine Kontakte",
+    noContactsYetDisc:
+      "Speichern Sie Adressen, an die Sie häufig BDX senden, um erneut mit nur einem Fingertipp Geld zu senden.",
+    walletSyncingTitle: "Wallet wird synchronisiert",
+    unusedAddressesSyncingDisc:
+      "Nicht verwendete Unteradressen werden hier angezeigt, sobald die Wallet vollständig synchronisiert ist.",
     addresses: {
       myPrimaryAddress: "Meine primäre Adresse",
       myUnusedAddresses: "Meine ungenutzten Adressen",
@@ -874,7 +885,11 @@ export default {
         incoming: "Eingehend",
         outgoing: "Ausgehend"
       },
-      recentCount: "{count} letzte"
+      recentCount: "{count} letzte",
+      noFilterResults: "Keine Transaktionen entsprechen diesen Filtern",
+      noFilterResultsHint:
+        "Versuchen Sie es mit einem anderen Typ, Suchbegriff oder Datumsbereich.",
+      clearFilters: "Filter zurücksetzen"
     },
     unlockingAtHeight: "Entriegelung in der Höhe {number}",
     unspentOutputs: "Nicht verbrauchte Outputs",

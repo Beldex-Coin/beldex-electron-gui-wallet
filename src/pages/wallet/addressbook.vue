@@ -16,7 +16,7 @@
           <span class="beldex-label">{{ $t("titles.contactBook") }}</span>
         </div>
       </div>
-      <label class="contacts__search">
+      <label v-if="address_book_combined.length" class="contacts__search">
         <q-icon name="search" size="16px" />
         <input
           v-model="query"
@@ -97,9 +97,21 @@
           </template>
         </div>
       </template>
-      <p v-else class="beldex-hint contacts__empty">
+      <p
+        v-else-if="address_book_combined.length"
+        class="beldex-hint contacts__empty"
+      >
         {{ $t("strings.addressBookIsEmpty") }}
       </p>
+      <div v-else class="contacts__empty-state">
+        <div ref="emptyArt" class="contacts__empty-art" aria-hidden="true" />
+        <p class="contacts__empty-title">
+          {{ $t("strings.noContactsYet") }}
+        </p>
+        <p class="contacts__empty-hint">
+          {{ $t("strings.noContactsYetDisc") }}
+        </p>
+      </div>
     </section>
     <section>
       <AddressBookDetails
@@ -117,6 +129,11 @@ import { mapState } from "vuex";
 import AddressBookDetails from "components/address_book_details";
 import ContextMenu from "components/menus/contextmenu";
 import ConfirmDialog from "components/confirm_dialog";
+// The light build has no expression engine, so it never needs eval, which
+// the production CSP blocks.
+import lottie from "lottie-web/build/player/lottie_light";
+import emptyAnimation from "assets/animations/beldex-empty-contacts.json";
+
 export default {
   components: {
     AddressBookDetails,
@@ -183,7 +200,40 @@ export default {
       );
     }
   }),
+  mounted() {
+    this.syncEmptyAnimation();
+  },
+  updated() {
+    this.syncEmptyAnimation();
+  },
+  beforeDestroy() {
+    this.destroyEmptyAnimation();
+  },
   methods: {
+    // The empty state is a v-else branch, so its container comes and goes.
+    syncEmptyAnimation() {
+      const el = this.$refs.emptyArt;
+      if (el && this.emptyPlayerEl !== el) {
+        this.destroyEmptyAnimation();
+        this.emptyPlayer = lottie.loadAnimation({
+          container: el,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: emptyAnimation
+        });
+        this.emptyPlayerEl = el;
+      } else if (!el) {
+        this.destroyEmptyAnimation();
+      }
+    },
+    destroyEmptyAnimation() {
+      if (this.emptyPlayer) {
+        this.emptyPlayer.destroy();
+        this.emptyPlayer = null;
+        this.emptyPlayerEl = null;
+      }
+    },
     details: function(entry) {
       this.$refs.addressBookDetails.entry = entry;
       this.$refs.addressBookDetails.mode = "view";
@@ -384,6 +434,40 @@ export default {
 
     &__empty {
       padding: var(--beldex-space-5) 0;
+    }
+
+    &__empty-state {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      text-align: center;
+    }
+
+    &__empty-art {
+      width: 220px;
+      height: 96px;
+      margin-bottom: var(--beldex-space-5);
+    }
+
+    &__empty-title {
+      margin: 0 0 10px;
+      font-family: var(--beldex-font-sans);
+      font-size: var(--beldex-text-base);
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--beldex-text);
+    }
+
+    &__empty-hint {
+      max-width: 340px;
+      margin: 0;
+      font-family: var(--beldex-font-mono);
+      font-size: var(--beldex-text-md);
+      line-height: 18px;
+      color: var(--beldex-text-muted);
     }
   }
 }

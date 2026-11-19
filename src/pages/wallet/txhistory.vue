@@ -46,12 +46,15 @@
             <template v-slot:append>
               <q-icon
                 name="event"
-                class="cursor-pointer"
+                class="cursor-pointer activity__date-btn"
                 :color="hasDateRange ? 'primary' : undefined"
               >
-                <q-tooltip>{{
-                  $t("strings.transactions.filterByDate")
-                }}</q-tooltip>
+                <q-tooltip
+                  anchor="bottom middle"
+                  self="top middle"
+                  :offset="[0, 8]"
+                  >{{ $t("strings.transactions.filterByDate") }}</q-tooltip
+                >
                 <q-popup-proxy
                   ref="dateRangeProxy"
                   transition-show="scale"
@@ -121,9 +124,12 @@
               class="date-range-indicator-clear cursor-pointer"
               @click.stop="clearDateRange"
             >
-              <q-tooltip>{{
-                $t("strings.transactions.clearDateRange")
-              }}</q-tooltip>
+              <q-tooltip
+                anchor="bottom middle"
+                self="top middle"
+                :offset="[0, 8]"
+                >{{ $t("strings.transactions.clearDateRange") }}</q-tooltip
+              >
             </q-icon>
             <span>{{ formattedDateRange }}</span>
           </div>
@@ -179,7 +185,12 @@
               </clipPath>
             </defs>
           </svg>
-          <q-tooltip>{{ $t("titles.swap.downloadCsv") }}</q-tooltip>
+          <q-tooltip
+            anchor="bottom middle"
+            self="top middle"
+            :offset="[0, 8]"
+            >{{ $t("titles.swap.downloadCsv") }}</q-tooltip
+          >
         </button>
       </div>
 
@@ -188,6 +199,7 @@
         :filter="tx_filter"
         :date-range="date_range"
         @submitTxDetails="submitTxDetails($event)"
+        @clearFilters="clearAllFilters"
       />
     </section>
     <section v-else>
@@ -251,6 +263,11 @@ export default {
     applyDateRange() {
       if (!this.hasDraftDateRange) return;
       this.date_range = this.cloneDateRange(this.draft_date_range);
+    },
+    clearAllFilters() {
+      this.tx_type = "all";
+      this.tx_filter = "";
+      this.clearDateRange();
     },
     clearDateRange() {
       this.date_range = { from: null, to: null };
@@ -554,6 +571,29 @@ export default {
     color: var(--beldex-text-muted);
   }
 
+  // Date-range button (hover box inset from the search underline).
+  &__date-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 6px; // keep the hover box clear of the search underline
+    font-size: 20px;
+    color: var(--beldex-text-muted);
+    border: 1px solid transparent;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover {
+      color: var(--beldex-hover-icon);
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
+  }
+
   &__type {
     flex: none;
     min-width: 140px;
@@ -590,15 +630,20 @@ export default {
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     background-color: var(--beldex-panel);
     border: 1px solid rgba(235, 235, 235, 0.1);
     cursor: pointer;
 
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
     &:hover {
-      border-color: rgba(235, 235, 235, 0.25);
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     svg {

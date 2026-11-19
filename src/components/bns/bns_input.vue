@@ -12,7 +12,7 @@
       @onClear="onClear"
       @onSummary="onSummary"
     />
-    <!-- Confirm purchase (frame 421:18657) -->
+    <!-- Confirm purchase -->
     <q-dialog v-model="confirmModal.open">
       <q-card class="beldex-dialog bns-confirm">
         <div class="beldex-dialog__head">
@@ -326,7 +326,6 @@ export default {
 </script>
 
 <style lang="scss">
-// Frame 421:18657.
 .beldex-app .beldex-dialog.bns-confirm {
   width: 620px;
   max-height: 90vh;

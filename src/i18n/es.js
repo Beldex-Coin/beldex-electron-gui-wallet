@@ -489,6 +489,10 @@ export default {
       banningPeer: "Error al vetar el par",
       subaddressCreateFailed: "Error al crear la subdirección",
       fillInputs: "Por favor, completa los campos",
+      swapNoSubAccount:
+        "No hay subcuentas disponibles en este momento. Por favor, inténtalo de nuevo más tarde.",
+      swapCreateFailed:
+        "No se pudo crear el intercambio. Por favor, inténtalo de nuevo.",
       addressAlreadyExists: "¡La dirección ya existe!",
       pleaseEnterName: "Por favor, introduce el nombre",
       cannotAccessRemoteNode:
@@ -607,6 +611,7 @@ export default {
       "Dirección belnet completa a la que se asignará el nombre BNS (sin .bdx)",
     enterName: "Ingrese su nombre",
     enterRecipientAddress: "Ingrese la dirección del destinatario de {coin}",
+    enterRefundAddress: "Introduce tu dirección de reembolso para {coin}",
     enterAddress: "Ingresa la direccion",
     enteroldPassword: "Ingrese la contraseña anterior",
     enterNewPassword: "Ingrese nueva clave",
@@ -661,6 +666,12 @@ export default {
       "Los contactos se almacenan únicamente en este dispositivo, dentro del archivo cifrado de tu monedero.",
     addressBookDetails: "Detalles de la libreta de direcciones",
     addressBookIsEmpty: "La libreta de direcciones está vacía",
+    noContactsYet: "Aún no hay contactos",
+    noContactsYetDisc:
+      "Guarda las direcciones a las que envías BDX con frecuencia para poder realizar pagos de nuevo con un solo toque.",
+    walletSyncingTitle: "La billetera se está sincronizando",
+    unusedAddressesSyncingDisc:
+      "Las subdirecciones no utilizadas aparecerán aquí una vez que la billetera esté completamente sincronizada.",
     addresses: {
       myPrimaryAddress: "Mi dirección principal",
       myUnusedAddresses: "Mis direcciones no usadas",
@@ -872,7 +883,10 @@ export default {
         incoming: "Entrante",
         outgoing: "Saliente"
       },
-      recentCount: "{count} recientes"
+      recentCount: "{count} recientes",
+      noFilterResults: "No hay transacciones que coincidan con estos filtros",
+      noFilterResultsHint: "Prueba con otro tipo, búsqueda o rango de fechas.",
+      clearFilters: "Borrar filtros"
     },
     unlockingAtHeight: "Desbloqueo en altura {number}",
     unspentOutputs: "Salidas no gastadas",

@@ -11,16 +11,7 @@
         :aria-checked="langSelect === option.value ? 'true' : 'false'"
         @click="setLanguage(option.value)"
       >
-        <span
-          class="language-select__flag"
-          :class="{ 'language-select__flag--row': option.flag.row }"
-        >
-          <span
-            v-for="(stripe, i) in option.flag.stripes"
-            :key="i"
-            :style="{ background: stripe[0], flex: `${stripe[1]} 1 0` }"
-          />
-        </span>
+        <img class="language-select__flag" :src="option.flag" alt="" />
         <span class="language-select__text">
           <span class="language-select__index">
             {{ String(index + 1).padStart(2, "0") }} /
@@ -53,7 +44,7 @@
 
 <script>
 import { languages } from "src/i18n";
-import { flagGraphic, localeCode } from "src/i18n/flags";
+import { flagUrl, localeCode } from "src/i18n/flags";
 
 export default {
   name: "LanguageSelect",
@@ -73,7 +64,7 @@ export default {
       return languages.map(lang => ({
         label: lang.native || lang.name,
         value: lang.code,
-        flag: flagGraphic(lang.code)
+        flag: flagUrl(lang.code)
       }));
     }
   },

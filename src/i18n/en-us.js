@@ -481,6 +481,9 @@ export default {
       banningPeer: "Error banning peer",
       subaddressCreateFailed: "Failed to create sub-address",
       fillInputs: "Please fill the inputs",
+      swapNoSubAccount:
+        "No sub-account available right now. Please try again later.",
+      swapCreateFailed: "Could not create the swap. Please try again.",
       addressAlreadyExists: "Address already exists!",
       pleaseEnterName: "Please enter the name",
       enterNameCorrectly: "Please enter the name correctly.",
@@ -597,6 +600,7 @@ export default {
     belnetFullAddress: "Full belnet address to map BNS name to (without .bdx)",
     enterName: "Enter Name",
     enterRecipientAddress: "Enter your {coin} recipient address",
+    enterRefundAddress: "Enter your {coin} refund address",
     enterAddress: "Enter Address",
     enteroldPassword: "Enter old password",
     enterNewPassword: "Enter new password",
@@ -649,6 +653,12 @@ export default {
       "Contacts are stored only on this device, inside your encrypted wallet file.",
     addressBookDetails: "Address book details",
     addressBookIsEmpty: "Address book is empty",
+    noContactsYet: "No contacts yet",
+    noContactsYetDisc:
+      "Save the addresses you send BDX to often, so you can pay them again in one tap.",
+    walletSyncingTitle: "Wallet is syncing",
+    unusedAddressesSyncingDisc:
+      "Unused sub-addresses will appear here once the wallet is fully synced.",
     addresses: {
       myPrimaryAddress: "My primary address",
       myUnusedAddresses: "Unused Address",
@@ -940,6 +950,9 @@ export default {
         outgoing: "Outgoing"
       },
       recentCount: "{count} recent",
+      noFilterResults: "No transactions match these filters",
+      noFilterResultsHint: "Try a different type, search or date range.",
+      clearFilters: "Clear filters",
       types: {
         all: "All",
         incoming: "Receive",

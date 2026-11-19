@@ -50,6 +50,7 @@
               :to="item.to"
               :exact="item.to === '/wallet'"
               class="wallet-shell__rail-item"
+              draggable="false"
               active-class="wallet-shell__rail-item--active"
               :aria-label="item.label"
               @click.native="item.icon === 'masternode' && doKeyImages()"
@@ -416,13 +417,22 @@ export default {
     width: 40px;
     height: 40px;
     padding: 0;
+    // Rail links must not start a native link drag (it shows the file:// URL).
+    -webkit-user-drag: none;
+    user-select: none;
     color: var(--beldex-text-muted);
     background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
 
-    &:hover {
-      color: var(--beldex-text);
+    // Active item keeps its own selected style.
+    &:hover:not(.wallet-shell__rail-item--active) {
+      color: var(--beldex-hover-icon);
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     &--active {
@@ -564,9 +574,12 @@ export default {
     border: 1px solid rgba(235, 235, 235, 0.2);
     border-radius: 18px;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition);
 
-    &:hover {
-      border-color: rgba(235, 235, 235, 0.4);
+    &:hover:not([disabled]) {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     &[disabled] {

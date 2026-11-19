@@ -471,8 +471,8 @@
                 borderless
                 dense
                 :placeholder="
-                  this.$t('placeholders.enterRecipientAddress', {
-                    type: this.sendAmounType.name
+                  this.$t('placeholders.enterRefundAddress', {
+                    coin: this.sendAmounType.name
                   })
                 "
                 @input="val => this.refundAddressValidator(val)"
@@ -891,6 +891,7 @@ import BeldexField from "components/beldex_field";
 import SwapConfirmPayment from "./swapConfirmPayment.vue";
 import SwapTxnHistory from "./swapTxnHistory.vue";
 import SwapTxnSettlement from "./swapTxnSettlement.vue";
+
 import swapStatus from "./swapStatus.vue";
 import SwapTxnCompeleted from "./swapTxnCompeleted.vue";
 import SwapUnderMaintenance from "./swapUnderMaintenance.vue";
@@ -999,7 +1000,7 @@ export default {
         let bdxCoin = newValue.find(
           item =>
             item.name.toLowerCase() === "bdx" &&
-            item.protocol.toLowerCase() === "bdx"
+            ["bdx", "beldex"].includes(item.protocol.toLowerCase())
         );
         if (bdxCoin.enabledTo) {
           fromCoin = btcCoin;
@@ -1041,6 +1042,20 @@ export default {
     },
 
     createdTxnDetails(newTxn) {
+      if (newTxn && newTxn.status === false) {
+        this.swaploading = false;
+        const raw = (newTxn.error && newTxn.error.message) || "";
+        this.$q.notify({
+          type: "negative",
+          timeout: 5000,
+          message: /sub account/i.test(raw)
+            ? this.$t("notification.errors.swapNoSubAccount")
+            : raw || this.$t("notification.errors.swapCreateFailed")
+        });
+        this.$store.commit("gateway/set_createdTxnDetails", {});
+        this.navigation("makePayment", 3);
+        return;
+      }
       if (newTxn.result) {
         this.swaploading = false;
         this.get_transaction_status();
@@ -1806,6 +1821,8 @@ export default {
     position: sticky;
     top: 0;
     flex: 0 0 clamp(320px, 28%, 400px);
+    min-width: 0;
+    max-width: 400px;
     padding: var(--beldex-space-5);
     background-color: var(--beldex-panel-glass);
     border: 1px solid var(--beldex-border);
@@ -1944,8 +1961,14 @@ export default {
 
     // Keep amounts whole ("11064.03 BDX"); a long translated label wraps
     // instead of pushing the value onto a second line mid-word.
+    // Very long values (e.g. a pasted 50-digit amount) break anywhere so
+    // they cannot widen the side panel.
     td:nth-child(2) {
       text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    td:nth-child(1) {
       white-space: nowrap;
     }
 
@@ -2002,6 +2025,15 @@ export default {
     background-color: var(--beldex-panel) !important; // beats .bg-accent
     border: 1px solid var(--beldex-border-strong);
     border-radius: 0 !important;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover:not(.disabled):not([disabled]) {
+      color: var(--beldex-hover-icon) !important;
+      background-color: var(--beldex-hover-fill) !important;
+      border-color: var(--beldex-hover-border);
+    }
   }
 
   .currency-btn {
@@ -2099,6 +2131,18 @@ export default {
   // Exchange amounts (You send / You get): large display figures.
   // Uses Conthrax via --beldex-font-display.
   .swap-amount {
+    // The amount input shrinks (and scrolls) instead of pushing the
+    // currency picker and the preview panel out of place.
+    > .content > .q-field {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .q-field__native {
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+
     .q-field__control {
       height: 56px;
       min-height: 56px;
@@ -2369,9 +2413,15 @@ export default {
         font-size: 14px;
       }
 
+      border: 1px solid transparent;
+      transition: background-color var(--beldex-hover-transition),
+        border-color var(--beldex-hover-transition),
+        color var(--beldex-hover-transition);
+
       &:hover,
       &:focus-visible {
-        background-color: rgba(255, 255, 255, 0.06);
+        background-color: var(--beldex-hover-fill);
+        border-color: var(--beldex-hover-border);
       }
     }
 
@@ -2538,7 +2588,7 @@ export default {
       padding: var(--beldex-space-8) 0 var(--beldex-space-6);
     }
 
-    // QR stays dark-on-light so it scans (plan §8.3).
+    // QR stays dark-on-light so it scans.
     &__qr {
       flex: none;
       padding: var(--beldex-space-2); // quiet zone, QR needs a light margin
@@ -2612,7 +2662,18 @@ export default {
       }
 
       .q-focus-helper {
-        border-radius: 0;
+        display: none;
+      }
+
+      border: 1px solid transparent;
+      transition: background-color var(--beldex-hover-transition),
+        border-color var(--beldex-hover-transition);
+
+      // app.styl `.q-btn--flat:hover { background ... !important }` paints a
+      // grey-purple wash; the shared hover fill must beat it.
+      &:hover {
+        background: var(--beldex-hover-fill) !important;
+        border-color: var(--beldex-hover-border);
       }
 
       .q-icon {
@@ -3057,7 +3118,39 @@ export default {
     }
 
     &__id-copy.q-btn {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border-radius: 0 !important;
       color: var(--beldex-accent);
+
+      .q-btn__wrapper {
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border-radius: 0;
+      }
+
+      border: 1px solid transparent;
+      transition: background-color var(--beldex-hover-transition),
+        border-color var(--beldex-hover-transition);
+
+      // Beats app.styl `.q-btn--flat:hover { background ... !important }`.
+      &:hover {
+        background: var(--beldex-hover-fill) !important;
+        border-color: var(--beldex-hover-border);
+      }
+
+      .q-focus-helper {
+        display: none;
+      }
+
+      .q-icon {
+        font-size: 16px;
+      }
     }
 
     &__status {

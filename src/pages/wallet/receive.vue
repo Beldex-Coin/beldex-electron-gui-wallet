@@ -3,7 +3,7 @@
   <q-page class="receive">
     <div v-if="!address" class="receive__list">
       <section class="receive__primary">
-        <!-- QR stays dark-on-light with a quiet zone (plan §8.3). -->
+        <!-- QR stays dark-on-light with a quiet zone. -->
         <button
           type="button"
           class="receive__qr"
@@ -51,6 +51,15 @@
               {{ $t("buttons.new") }}
             </button>
           </div>
+        </div>
+        <div v-if="showSyncing" class="receive__syncing">
+          <div ref="syncArt" class="receive__syncing-art" aria-hidden="true" />
+          <p class="receive__syncing-title">
+            {{ $t("strings.walletSyncingTitle") }}
+          </p>
+          <p class="receive__syncing-hint">
+            {{ $t("strings.unusedAddressesSyncingDisc") }}
+          </p>
         </div>
         <ReceiveItem
           v-for="item in address_list.unused"
@@ -106,7 +115,7 @@
           </div>
 
           <div class="beldex-dialog__body">
-            <!-- Dark modules on a light tile with a quiet zone (plan §8.3) -->
+            <!-- Dark modules on a light tile with a quiet zone -->
             <div class="beldex-dialog__qr">
               <QrcodeVue ref="qr" :value="QR.address" size="176"></QrcodeVue>
               <ContextMenu
@@ -146,11 +155,15 @@
 
 <script>
 import { clipboard, nativeImage } from "src/shims/electron-renderer";
-import { mapState } from "vuex";
+import { mapState, mapGetters } from "vuex";
 import QrcodeVue from "qrcode.vue";
 import AddressDetails from "components/address_details";
 import ReceiveItem from "components/receive_item";
 import ContextMenu from "components/menus/contextmenu";
+// The light build has no expression engine, so it never needs eval, which
+// the production CSP blocks.
+import lottie from "lottie-web/build/player/lottie_light";
+import syncingAnimation from "assets/animations/beldex-empty-addresses.json";
 
 export default {
   filters: {
@@ -194,6 +207,11 @@ export default {
       address_list: state => state.gateway.wallet.address_list,
       info: state => state.gateway.wallet.info
     }),
+    ...mapGetters("gateway", { is_ready: "isReady" }),
+    // Subaddresses can't be listed until the scan has caught up.
+    showSyncing() {
+      return !this.is_ready && this.address_list.unused.length === 0;
+    },
     qrTitle() {
       if (this.QR.address === this.info.address) {
         return this.$t("strings.addresses.primaryAccount");
@@ -209,7 +227,40 @@ export default {
       return this.$t("strings.addresses.subAddress");
     }
   },
+  mounted() {
+    this.syncSyncingAnimation();
+  },
+  updated() {
+    this.syncSyncingAnimation();
+  },
+  beforeDestroy() {
+    this.destroySyncingAnimation();
+  },
   methods: {
+    // The syncing block is a v-if branch, so its container comes and goes.
+    syncSyncingAnimation() {
+      const el = this.$refs.syncArt;
+      if (el && this.syncPlayerEl !== el) {
+        this.destroySyncingAnimation();
+        this.syncPlayer = lottie.loadAnimation({
+          container: el,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: syncingAnimation
+        });
+        this.syncPlayerEl = el;
+      } else if (!el) {
+        this.destroySyncingAnimation();
+      }
+    },
+    destroySyncingAnimation() {
+      if (this.syncPlayer) {
+        this.syncPlayer.destroy();
+        this.syncPlayer = null;
+        this.syncPlayerEl = null;
+      }
+    },
     details(address) {
       this.address = address;
       // this.$refs.addressDetails.address = address;
@@ -370,6 +421,37 @@ export default {
       opacity: 0.5;
       cursor: default;
     }
+  }
+
+  &__syncing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--beldex-space-8, 40px) 0;
+    text-align: center;
+  }
+
+  &__syncing-art {
+    width: 220px;
+    height: 96px;
+    margin-bottom: var(--beldex-space-5);
+  }
+
+  &__syncing-title {
+    margin: 0 0 10px;
+    font-size: var(--beldex-text-base);
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--beldex-text);
+  }
+
+  &__syncing-hint {
+    max-width: 340px;
+    margin: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    line-height: 18px;
+    color: var(--beldex-text-muted);
   }
 
   &__count {

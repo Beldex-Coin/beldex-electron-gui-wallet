@@ -245,7 +245,10 @@ export default {
       }
     },
     cancel() {
-      this.$router.replace({ path: "/wallet-select" });
+      this.$router.replace({
+        path: "/wallet-select",
+        query: { mode: "select" }
+      });
     }
   }
 };

@@ -551,14 +551,34 @@ export default {
     .contact__meta-star {
       display: inline-flex;
       flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 26px;
+      height: 26px;
+      // 26px hover box, 12px layout footprint (the star itself is 12px).
+      margin: -5px -7px;
       padding: 0;
       color: #737373;
       background: transparent;
-      border: 0;
+      border: 1px solid transparent;
       cursor: pointer;
+      transition: background-color var(--beldex-hover-transition),
+        border-color var(--beldex-hover-transition),
+        color var(--beldex-hover-transition);
+
+      &:hover:not(.contact__meta-star--static) {
+        color: var(--beldex-hover-icon);
+        background-color: var(--beldex-hover-fill);
+        border-color: var(--beldex-hover-border);
+      }
 
       &--on,
       &--static {
+        color: var(--beldex-accent);
+      }
+
+      &--on:hover:not(.contact__meta-star--static) {
         color: var(--beldex-accent);
       }
 
@@ -619,10 +639,23 @@ export default {
     flex: none;
     align-items: center;
     justify-content: center;
-    padding: 0 12px;
+    align-self: flex-start;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    margin: 7px 0 0 12px; // centres on the first address line
+    padding: 0;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
 
     img {
       width: 14px;
@@ -638,7 +671,6 @@ export default {
     color: var(--beldex-accent) !important;
     background: transparent !important;
     box-shadow: none;
-
     .q-icon {
       color: inherit !important; // beats a global blue `.q-icon` rule
     }

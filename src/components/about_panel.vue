@@ -108,7 +108,7 @@ export default {
 </script>
 
 <style lang="scss">
-// Figma "About": 448px HUD card with green corner brackets.
+// About: 448px HUD card with green corner brackets.
 .about-panel {
   position: relative;
   display: flex;

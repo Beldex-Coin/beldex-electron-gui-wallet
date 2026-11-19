@@ -158,6 +158,10 @@
   --beldex-shadow-panel: 0 24px 48px rgba(0, 0, 0, 0.6);
   --beldex-header-height: 56px;
   --beldex-transition: 120ms ease-out;
+  --beldex-hover-fill: #222222;
+  --beldex-hover-border: #333333;
+  --beldex-hover-icon: #acacac;
+  --beldex-hover-transition: 150ms ease-out;
 }
 
 // ---------------------------------------------------------------------------
@@ -168,6 +172,18 @@
 //
 // Classes are BEM-style with a `beldex-` prefix. Pages compose them and don't
 // redefine them; per-control interaction states live here.
+
+// Number inputs: no spinner arrows (typing, min/max, keyboard and Vuelidate
+// validation are unaffected).
+.beldex-app input[type="number"]
+  -moz-appearance textfield
+  appearance textfield
+
+.beldex-app input[type="number"]::-webkit-inner-spin-button,
+.beldex-app input[type="number"]::-webkit-outer-spin-button
+  -webkit-appearance none
+  appearance none
+  margin 0
 
 // ---------------------------------------------------------------------------
 // Surfaces: page background (#0b0b0b + radial vignette at 30% + 4px
@@ -589,11 +605,12 @@ body.beldex-app {
     border: 1px solid var(--beldex-border);
     border-radius: var(--beldex-radius-none);
     cursor: pointer;
-    transition: border-color var(--beldex-transition), color var(--beldex-transition);
+    transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
 
     &:hover {
       color: var(--beldex-text);
-      border-color: var(--beldex-border-strong);
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     &--bare {
@@ -640,9 +657,12 @@ body.beldex-app {
     background-color: var(--beldex-panel);
     border: 1px solid rgba(235, 235, 235, 0.1);
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
 
-    &:hover {
-      color: var(--beldex-text);
+    &:hover:not([disabled]) {
+      color: var(--beldex-hover-icon);
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     &[disabled] {
@@ -1091,9 +1111,11 @@ body.beldex-app {
       border: 0;
       border-left: 1px solid var(--beldex-border-header);
       cursor: pointer;
+      transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition);
 
       &:hover {
-        background-color: var(--beldex-panel-raised);
+        background-color: var(--beldex-hover-fill);
+        border-left-color: var(--beldex-hover-border);
       }
 
       img {
@@ -1382,22 +1404,20 @@ body.beldex-app {
         border-color: transparent;
         border-bottom-color: var(--beldex-accent-border-strong);
       }
+
+      // Hover previews the selected look, minus the accent bottom border.
+      &:hover:not(.beldex-option--active) {
+        background-color: var(--beldex-accent-tint);
+      }
     }
 
     &__flag {
-      display: flex;
+      display: block;
       flex: none;
-      flex-direction: column;
-      justify-content: space-between;
       width: 24px;
       height: 16px;
-      overflow: hidden;
-      background-color: #353534;
+      object-fit: cover;
       opacity: 0.6;
-
-      &--row {
-        flex-direction: row;
-      }
     }
 
     &__text {
@@ -1436,7 +1456,8 @@ body.beldex-app {
       color: var(--beldex-text-muted);
     }
 
-    .beldex-option--active {
+    .beldex-option--active,
+    .language-select__card:hover {
       .language-select__flag {
         opacity: 1;
       }
@@ -1895,10 +1916,21 @@ body.beldex-app {
     font-size: var(--beldex-text-md);
     color: var(--beldex-text-muted);
 
+    // The icon sits in a 22px box (4px padding + 1px border); the negative
+    // margin keeps the layout identical while the box shows on hover.
     img {
+      box-sizing: content-box;
       width: 12px;
       height: 12px;
-      margin-right: var(--beldex-space-2);
+      padding: 4px;
+      margin: -5px calc(var(--beldex-space-2) - 5px) -5px -5px;
+      border: 1px solid transparent;
+      transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
+    }
+
+    &:hover img {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
   }
 
@@ -1906,7 +1938,7 @@ body.beldex-app {
   .beldex-dialog__copy--icon.q-btn img {
     width: 18px;
     height: 18px;
-    margin-right: 0;
+    margin: 0;
   }
 
   // QR tile: dark modules on a light ground, never inverted.
@@ -1936,23 +1968,34 @@ body.beldex-app {
   // Square close button in the top-right corner (frame 421:1826).
   .beldex-dialog__close {
     position: absolute;
-    top: 9px;
-    right: 10px;
+    top: 4px;
+    right: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    box-sizing: border-box;
+    // 30px hover box around the icon (Figma "Hover box", 5px inset).
+    width: 30px;
+    height: 30px;
     padding: 0;
     background: transparent;
-    border: 0;
     cursor: pointer;
+    border: 1px solid transparent;
     opacity: 0.8;
-    transition: opacity var(--beldex-transition);
+    transition: opacity var(--beldex-hover-transition), background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition);
 
     &:hover,
     &:focus-visible {
       opacity: 1;
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
+
+    // The glyph is the 15px artwork inside Figma's 20px icon frame.
+    img {
+      flex: none;
+      width: 15px;
+      height: 15px;
     }
   }
 
@@ -2113,8 +2156,14 @@ body.beldex-app {
     height: 38px;
     padding: 0;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
+
+    &:hover {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
 
     &:focus-visible {
       outline: 1px solid var(--beldex-accent-border);
@@ -2313,6 +2362,13 @@ body.beldex-app {
 
     .q-btn.beldex-toast__dismiss
       color: var(--beldex-text-muted)
+      border: 1px solid transparent
+      transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition)
+
+      &:hover
+        color: var(--beldex-hover-icon)
+        background-color: var(--beldex-hover-fill)
+        border-color: var(--beldex-hover-border)
 
   // Leave the toast's own `position` alone: Quasar pins a leaving toast with
   // an inline `left`, which would shift a relatively positioned one sideways.
@@ -3264,7 +3320,10 @@ body {
 }
 .q-dialog-plugin .q-card__actions .q-btn {
   flex: 1 1 0;
+  // Fixed height so every action matches; beats the global `.q-btn--flat { height: 50px }`.
+  height: 40px !important;
   min-height: 40px;
+  min-width: 0;
   padding: 0 var(--beldex-space-8);
   border: 1px solid var(--beldex-btn-primary-bg);
   border-radius: var(--beldex-radius-none) !important;

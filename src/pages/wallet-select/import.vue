@@ -200,7 +200,10 @@ export default {
       this.$gateway.send("wallet", "import_wallet", this.wallet);
     },
     cancel() {
-      this.$router.replace({ path: "/wallet-select" });
+      this.$router.replace({
+        path: "/wallet-select",
+        query: { mode: "select" }
+      });
     }
   }
 };

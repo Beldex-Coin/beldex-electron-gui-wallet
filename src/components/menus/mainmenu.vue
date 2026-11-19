@@ -2,6 +2,7 @@
   <div>
     <q-btn
       class="menu setting-btn"
+      :class="{ 'setting-btn--account': accountIcon }"
       size="14px"
       text-color="#A9A9CD"
       :aria-label="$t('menuItems.settings')"
@@ -14,16 +15,13 @@
         alt=""
         class="setting-btn__account"
       />
-      <!-- Welcome / wallet-select / settings gear: outline gear (frame
-           421:2005). -->
+      <!-- Welcome / wallet-select / settings gear: outline gear. -->
       <img
         v-else
         src="~assets/icons/gear.svg"
         alt=""
         class="setting-btn__gear"
       />
-      <!-- In-wallet account menu shares the wallet menu dropdown style;
-           the gear menu uses the top-bar dropdown of frame 421:2005. -->
       <q-menu
         class="settings-sub-menu-wrapper"
         :offset="accountIcon ? [0, 0] : [0, 9]"
@@ -229,8 +227,8 @@ body.desktop .q-hoverable:hover > .q-focus-helper {
   padding: 4px;
 
   &__gear {
-    width: 15px;
-    height: 15px;
+    width: 22px;
+    height: 22px;
   }
 
   .q-btn__wrapper {
@@ -245,6 +243,18 @@ body.desktop .q-hoverable:hover > .q-focus-helper {
 
   &:hover .q-icon {
     color: var(--beldex-text) !important;
+  }
+
+  &:not(.setting-btn--account) {
+    border: 1px solid transparent;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover {
+      background-color: var(--beldex-hover-fill) !important;
+      border-color: var(--beldex-hover-border);
+    }
   }
 }
 

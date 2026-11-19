@@ -63,12 +63,20 @@ export default {
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 16px;
-  height: 16px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: -6px; // 28px hover box, 16px layout footprint
   padding: 0;
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
   cursor: pointer;
+  transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
+
+  &:hover {
+    background-color: var(--beldex-hover-fill);
+    border-color: var(--beldex-hover-border);
+  }
 
   img {
     display: block;

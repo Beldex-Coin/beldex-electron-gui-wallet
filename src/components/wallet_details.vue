@@ -38,7 +38,11 @@
             :aria-pressed="balanceHidden ? 'true' : 'false'"
             @click="toggleBalance"
           >
-            <img src="~assets/icons/eye.svg" alt="" />
+            <span
+              class="wallet-details__eye"
+              :class="{ 'wallet-details__eye--off': balanceHidden }"
+              aria-hidden="true"
+            />
             {{
               balanceHidden
                 ? $t("strings.showBalance")
@@ -67,7 +71,11 @@
             :aria-pressed="balanceHidden ? 'true' : 'false'"
             @click="toggleBalance"
           >
-            <img src="~assets/icons/eye.svg" alt="" />
+            <span
+              class="wallet-details__eye"
+              :class="{ 'wallet-details__eye--off': balanceHidden }"
+              aria-hidden="true"
+            />
             {{
               balanceHidden
                 ? $t("strings.showBalance")
@@ -211,10 +219,9 @@ import { mapState } from "vuex";
 import FormatBeldex from "components/format_beldex";
 import ConfirmDialog from "components/confirm_dialog";
 
-const RESCAN_ICON = require("assets/icons/header-rescan.svg");
+const RESCAN_ICON = require("assets/icons/rescan-dialog.svg");
 // import CopyIcon from "components/icons/copy_icon";
 
-// UI-only preference (plan §5 B4): kept in localStorage, never in config.
 const BALANCE_HIDDEN_KEY = "beldex.balanceHidden";
 
 export default {
@@ -374,6 +381,7 @@ export default {
   }
 
   &__no-spend {
+    white-space: nowrap;
     font-family: var(--beldex-font-mono);
     font-size: var(--beldex-text-sm);
     text-transform: none;
@@ -383,6 +391,8 @@ export default {
   &__badge {
     display: inline-flex;
     align-items: center;
+    flex: none;
+    white-space: nowrap;
     height: 24px;
     padding: 0 10px;
     font-family: var(--beldex-font-mono);
@@ -410,13 +420,27 @@ export default {
     border: 1px solid var(--beldex-border);
     cursor: pointer;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       color: var(--beldex-text);
+      border-color: var(--beldex-text-muted);
     }
+  }
 
-    img {
-      width: 12px;
-      height: 9px;
+  // Eye icon drawn as a mask so it inherits the button's text colour
+  // (and therefore follows the hover state). Closed eye when balance is hidden.
+  &__eye {
+    flex: none;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    -webkit-mask: url("~assets/icons/eye.svg") center / contain no-repeat;
+    mask: url("~assets/icons/eye.svg") center / contain no-repeat;
+
+    &--off {
+      -webkit-mask-image: url("~assets/icons/eye-off.svg");
+      mask-image: url("~assets/icons/eye-off.svg");
     }
   }
 
@@ -587,15 +611,23 @@ export default {
     flex: none;
     display: inline-flex;
     align-items: center;
-    padding: 4px;
-    margin: -4px -4px -4px 0;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin: -5px -5px -5px 0;
     color: inherit;
     background: none;
-    border: 0;
+    border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
 
     &:hover {
-      opacity: 0.7;
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
   }
 
@@ -610,9 +642,30 @@ export default {
 
   &--compact &__label {
     flex-wrap: nowrap;
+    white-space: nowrap;
   }
 
-  // Short windows (1200×650 minimum, plan §5 B6): shrink the hero.
+  &--compact &__left {
+    flex: none;
+    max-width: 100%;
+  }
+
+  &--compact &__chips {
+    flex: 1 1 0;
+    justify-content: flex-end;
+  }
+
+  &--compact &__chip {
+    max-width: 100%;
+  }
+
+  &--compact &__chip-text {
+    overflow: hidden;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   @media (max-height: 760px) {
     &__hero {
       padding-bottom: var(--beldex-space-3);

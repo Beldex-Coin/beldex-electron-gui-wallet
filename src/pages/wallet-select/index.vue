@@ -125,10 +125,13 @@
       <div class="wallet-select__modes">
         <button
           type="button"
-          class="wallet-select__mode-card wallet-select__mode-card--primary"
+          class="wallet-select__mode-card"
           @click="createNewWallet()"
         >
-          <img src="~assets/icons/mode-create.svg" alt="" />
+          <span
+            class="wallet-select__mode-icon wallet-select__mode-icon--create"
+            aria-hidden="true"
+          />
           <span class="wallet-select__mode-title">
             {{ $t("titles.wallet.createNew") }}
           </span>
@@ -141,7 +144,10 @@
           class="wallet-select__mode-card"
           @click="restoreWallet()"
         >
-          <img src="~assets/icons/mode-restore.svg" alt="" />
+          <span
+            class="wallet-select__mode-icon wallet-select__mode-icon--restore"
+            aria-hidden="true"
+          />
           <span class="wallet-select__mode-title">
             {{ $t("titles.wallet.useExistingWallet") }}
           </span>
@@ -154,7 +160,10 @@
           class="wallet-select__mode-card wallet-select__mode-card--wide"
           @click="importWallet()"
         >
-          <img src="~assets/icons/mode-import.svg" alt="" />
+          <span
+            class="wallet-select__mode-icon wallet-select__mode-icon--import"
+            aria-hidden="true"
+          />
           <span class="wallet-select__mode-text">
             <span class="wallet-select__mode-title">
               {{ $t("titles.importFromFile") }}
@@ -186,7 +195,8 @@ export default {
     ];
     return {
       menuItems,
-      backbtn: false
+      // Returning from create/restore/import lands on the mode screen.
+      backbtn: this.$route.query.mode === "select"
     };
   },
   computed: mapState({
@@ -357,10 +367,11 @@ export default {
 
   &__meta {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+    max-width: 60%;
   }
 
   &__name {
@@ -374,13 +385,17 @@ export default {
     font-size: var(--beldex-text-md);
     line-height: 18px;
     color: var(--beldex-text-faint);
+    white-space: nowrap;
   }
 
   &__opened {
-    flex: none;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: var(--beldex-space-5);
     font-size: var(--beldex-text-md);
+    line-height: 16px;
+    text-align: right;
     color: var(--beldex-text-faint);
-    white-space: nowrap;
   }
 
   &__chevron {
@@ -453,7 +468,7 @@ export default {
   }
 
   &__modes {
-    // 24px below the hero (frame 421:2005), the panel gap above is 30px.
+    // 24px below the hero, the panel gap above is 30px.
     margin-top: -6px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -472,15 +487,19 @@ export default {
     background-color: var(--beldex-panel);
     border: 1px solid var(--beldex-border);
     cursor: pointer;
-    transition: border-color var(--beldex-transition);
+    transition: border-color var(--beldex-transition),
+      background-color var(--beldex-transition);
 
-    &:hover {
-      border-color: var(--beldex-accent-border);
-    }
-
-    &--primary {
+    // All cards share the plain look; hover/focus highlights the active card.
+    &:hover,
+    &:focus-visible {
       background-color: var(--beldex-bg);
       border-color: var(--beldex-accent-border-soft);
+      outline: none;
+
+      .wallet-select__mode-icon {
+        background-color: var(--beldex-accent);
+      }
     }
 
     &--wide {
@@ -489,13 +508,26 @@ export default {
       align-items: center;
       gap: 18px;
       padding: var(--beldex-space-5) var(--beldex-space-4);
-      color: var(--beldex-text-muted);
     }
+  }
 
-    img {
-      flex: none;
-      width: 18px;
-      height: 18px;
+  &__mode-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background-color: #737373;
+    transition: background-color var(--beldex-transition);
+    -webkit-mask: var(--mode-icon) center / contain no-repeat;
+    mask: var(--mode-icon) center / contain no-repeat;
+
+    &--create {
+      --mode-icon: url("~assets/icons/mode-create.svg");
+    }
+    &--restore {
+      --mode-icon: url("~assets/icons/mode-restore.svg");
+    }
+    &--import {
+      --mode-icon: url("~assets/icons/mode-import.svg");
     }
   }
 

@@ -290,7 +290,11 @@ export default {
       amount: {
         required,
         decimal,
-        greater_than_zero
+        greater_than_zero,
+        notMoreThanBalance(value) {
+          if (value === "" || value === null) return true;
+          return parseFloat(value) <= this.unlocked_balance / 1e9;
+        }
       },
       address: {
         required,
@@ -788,6 +792,7 @@ export default {
   &__actions {
     display: flex;
     gap: var(--beldex-space-3);
+    margin-bottom: var(--beldex-space-1);
   }
 
   &__clear {

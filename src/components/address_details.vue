@@ -92,7 +92,7 @@
           </div>
 
           <div class="beldex-dialog__body">
-            <!-- Dark modules on a light tile with a quiet zone (plan §8.3) -->
+            <!-- Dark modules on a light tile with a quiet zone -->
             <div class="beldex-dialog__qr">
               <QrcodeVue ref="qr" :value="address.address" size="176">
               </QrcodeVue>
@@ -254,7 +254,7 @@ export default {
     gap: var(--beldex-space-5);
   }
 
-  // QR sits dark-on-light with a 4+ module quiet zone (plan §8.3).
+  // QR sits dark-on-light with a 4+ module quiet zone.
   .details__qr {
     flex: none;
     align-self: flex-start;

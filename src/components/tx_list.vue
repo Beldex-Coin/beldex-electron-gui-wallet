@@ -1,7 +1,27 @@
 <template>
   <!-- Activity ledger rows -->
   <div class="tx-list">
-    <template v-if="tx_list_paged.length === 0">
+    <template v-if="tx_list_paged.length === 0 && tx_list.length > 0">
+      <section class="tx-list__empty">
+        <div ref="emptyArt" class="tx-list__empty-art" aria-hidden="true" />
+        <p class="tx-list__empty-title">
+          {{ $t("strings.transactions.noFilterResults") }}
+        </p>
+        <p class="tx-list__empty-hint tx-list__empty-hint--wide">
+          {{ $t("strings.transactions.noFilterResultsHint") }}
+        </p>
+        <button
+          type="button"
+          class="tx-list__empty-btn"
+          @click="$emit('clearFilters')"
+        >
+          <q-icon name="close" size="12px" />
+          {{ $t("strings.transactions.clearFilters") }}
+        </button>
+      </section>
+    </template>
+
+    <template v-else-if="tx_list_paged.length === 0">
       <section class="tx-list__empty">
         <div class="tx-list__empty-icon">
           <img src="~assets/icons/empty-layers.svg" alt="" />
@@ -95,6 +115,8 @@ import { i18n } from "boot/i18n";
 import ContextMenu from "components/menus/contextmenu";
 import TxTypeIcon from "components/tx_type_icon";
 import DateRangeFilterMixin from "src/mixins/date_range_filter_mixin";
+import lottie from "lottie-web/build/player/lottie_light";
+import emptyAnimation from "assets/animations/beldex-empty-filter-results.json";
 export default {
   name: "TxList",
   filters: {
@@ -242,7 +264,40 @@ export default {
     this.filterTxList();
     this.pageTxList();
   },
+  mounted() {
+    this.syncEmptyAnimation();
+  },
+  updated() {
+    this.syncEmptyAnimation();
+  },
+  beforeDestroy() {
+    this.destroyEmptyAnimation();
+  },
   methods: {
+    // The filtered-empty state is a v-if branch, so its container comes and goes.
+    syncEmptyAnimation() {
+      const el = this.$refs.emptyArt;
+      if (el && this.emptyPlayerEl !== el) {
+        this.destroyEmptyAnimation();
+        this.emptyPlayer = lottie.loadAnimation({
+          container: el,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: emptyAnimation
+        });
+        this.emptyPlayerEl = el;
+      } else if (!el) {
+        this.destroyEmptyAnimation();
+      }
+    },
+    destroyEmptyAnimation() {
+      if (this.emptyPlayer) {
+        this.emptyPlayer.destroy();
+        this.emptyPlayer = null;
+        this.emptyPlayerEl = null;
+      }
+    },
     openReceive() {
       this.$gateway.send("wallet", "set_router_path_rightpane", {
         data: "receive"
@@ -469,6 +524,16 @@ export default {
     font-family: var(--beldex-font-sans-medium);
     font-size: var(--beldex-text-base);
     color: var(--beldex-text);
+  }
+
+  &__empty-art {
+    width: 220px;
+    height: 96px;
+    margin-bottom: var(--beldex-space-3);
+  }
+
+  &__empty-hint--wide {
+    max-width: 360px;
   }
 
   &__empty-hint {

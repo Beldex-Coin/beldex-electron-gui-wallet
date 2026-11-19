@@ -491,6 +491,9 @@ export default {
       banningPeer: "Erreur d'exclusion d'un pair",
       subaddressCreateFailed: "Échec de la création de la sous-adresse",
       fillInputs: "Veuillez remplir les champs",
+      swapNoSubAccount:
+        "Aucun sous-compte disponible pour le moment. Veuillez réessayer plus tard.",
+      swapCreateFailed: "Impossible de créer l’échange. Veuillez réessayer.",
       addressAlreadyExists: "L'adresse existe déjà !",
       pleaseEnterName: "Veuillez saisir le nom",
       cannotAccessRemoteNode:
@@ -610,6 +613,7 @@ export default {
       "Adresse Belnet complète à laquelle associer le nom BNS (sans .bdx)",
     enterName: "Entrez le nom",
     enterRecipientAddress: "Saisissez votre adresse de destinataire {coin}",
+    enterRefundAddress: "Saisissez votre adresse de remboursement en {coin}",
     enterAddress: "Entrer l'adresse",
     enteroldPassword: "Entrez l'ancien mot de passe",
     enterNewPassword: "Entrez un nouveau mot de passe",
@@ -665,6 +669,12 @@ export default {
     contactsStoredNote:
       "Les contacts sont stockés uniquement sur cet appareil, dans votre fichier de portefeuille crypté.",
     addressBookIsEmpty: "Le carnet d'adresses est vide",
+    noContactsYet: "Aucun contact pour le moment",
+    noContactsYetDisc:
+      "Enregistrez les adresses auxquelles vous envoyez souvent des BDX pour effectuer de nouveaux transferts en un seul clic.",
+    walletSyncingTitle: "Portefeuille en cours de synchronisation",
+    unusedAddressesSyncingDisc:
+      "Les sous-adresses inutilisées apparaîtront ici une fois le portefeuille entièrement synchronisé.",
     addressBookDetails: "Détails du carnet d’adresse",
     addresses: {
       myPrimaryAddress: "Mon adresse principale",
@@ -883,7 +893,11 @@ export default {
         incoming: "Entrants",
         outgoing: "Sortants"
       },
-      recentCount: "{count} récents"
+      recentCount: "{count} récents",
+      noFilterResults: "Aucune transaction ne correspond à ces filtres",
+      noFilterResultsHint:
+        "Essayez un autre type, une autre recherche ou une autre plage de dates.",
+      clearFilters: "Effacer les filtres"
     },
     unlockingAtHeight: "Déverrouillage en hauteur {number}",
     unspentOutputs: "Sorties non dépensées",

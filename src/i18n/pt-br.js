@@ -478,6 +478,9 @@ export default {
       banningPeer: "Erro ao banir par",
       subaddressCreateFailed: "Falha ao criar subendereço",
       fillInputs: "Por favor, preencha os campos",
+      swapNoSubAccount:
+        "Nenhuma subconta disponível no momento. Tente novamente mais tarde.",
+      swapCreateFailed: "Não foi possível criar a troca. Tente novamente.",
       addressAlreadyExists: "O endereço já existe!",
       pleaseEnterName: "Por favor, insira o nome",
       cannotAccessRemoteNode:
@@ -596,6 +599,7 @@ export default {
     enterAddress: "Insira o endereço",
     enterName: "Insira o nome",
     enterRecipientAddress: "Insira o endereço do destinatário de {coin}",
+    enterRefundAddress: "Insira seu endereço para reembolso de {coin}",
     enteroldPassword: "Digite a senha antiga",
     enterNewPassword: "Insira a nova senha",
     createWalletPassword: "Insira a nova senha",
@@ -650,6 +654,12 @@ export default {
       "Os contatos são armazenados apenas neste dispositivo, dentro do arquivo criptografado da sua carteira.",
     addressBookDetails: "Detalhes do livro de endereço",
     addressBookIsEmpty: "Livro de endereço vazio",
+    noContactsYet: "Nenhum contato ainda",
+    noContactsYetDisc:
+      "Salve os endereços para os quais você envia BDX com frequência, para que possa realizar novos pagamentos com apenas um toque.",
+    walletSyncingTitle: "A carteira está sendo sincronizada",
+    unusedAddressesSyncingDisc:
+      "Subendereços não utilizados aparecerão aqui assim que a carteira estiver totalmente sincronizada.",
     addresses: {
       myPrimaryAddress: "Meu endereço primario",
       myUnusedAddresses: "Meus endereços não utilizados",
@@ -862,7 +872,11 @@ export default {
         incoming: "Entrada",
         outgoing: "Saída"
       },
-      recentCount: "{count} recentes"
+      recentCount: "{count} recentes",
+      noFilterResults: "Nenhuma transação corresponde a estes filtros",
+      noFilterResultsHint:
+        "Tente um tipo, termo de busca ou intervalo de datas diferente.",
+      clearFilters: "Limpar filtros"
     },
     unlockingAtHeight: "Desbloqueio em altura {number}",
     unspentOutputs: "Outputs não-gastos",

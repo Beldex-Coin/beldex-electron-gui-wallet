@@ -1,7 +1,7 @@
 import { Notify } from "quasar";
 
 /* Re-skins Quasar's built-in notify types as the designer's Toast component
-   (Figma 524:2108-524:2200), so every existing $q.notify / Notify.create call
+  , so every existing $q.notify / Notify.create call
    picks up the new look without touching its call site. Styles live under
    `.beldex-toast` in app.styl.
 
@@ -19,7 +19,7 @@ const toastType = (type, icon) => ({
 });
 
 export default () => {
-  // Design stacks toasts in the bottom-right corner (Figma 524:2495).
+  // Design stacks toasts in the bottom-right corner.
   Notify.setDefaults({ position: "bottom-right" });
 
   Notify.registerType(

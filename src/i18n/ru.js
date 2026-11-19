@@ -354,7 +354,7 @@ export default {
     remoteNodeHost: "Хост удаленного узла",
     remoteNodePort: "Порт удаленного узла",
     restoreFromBlockHeight: "Восстановить с высоты блока",
-    restoreFromDate: "Restore from Date",
+    restoreFromDate: "Восстановить с даты",
     seedLanguage: "Семенной язык",
     masterNodeCommand: "Команда главного узла",
     masterNodeKey: "Ключ главного узла",
@@ -480,6 +480,10 @@ export default {
       banningPeer: "Ошибка бана пира",
       subaddressCreateFailed: "Не удалось создать субадрес",
       fillInputs: "Пожалуйста, заполните все поля",
+      swapNoSubAccount:
+        "Сейчас нет доступных субаккаунтов. Пожалуйста, попробуйте позже.",
+      swapCreateFailed:
+        "Не удалось создать обмен. Пожалуйста, попробуйте ещё раз.",
       addressAlreadyExists: "Этот адрес уже существует!",
       pleaseEnterName: "Пожалуйста, введите имя",
       cannotAccessRemoteNode:
@@ -598,6 +602,7 @@ export default {
       "Полный адрес Belnet для сопоставления имени BNS (без расширения .bdx)",
     enterName: "Введите имя",
     enterRecipientAddress: "Введите адрес получателя {coin}",
+    enterRefundAddress: "Введите адрес {coin} для возврата",
     enterAddress: "Введите адрес",
     enteroldPassword: "Введите старый пароль",
     enterNewPassword: "Введите новый пароль",
@@ -650,6 +655,12 @@ export default {
       "Контакты хранятся только на этом устройстве внутри зашифрованного файла кошелька.",
     addressBookDetails: "Детальные данные адресной книги",
     addressBookIsEmpty: "Адресная книга пуста",
+    noContactsYet: "Контактов пока нет",
+    noContactsYetDisc:
+      "Сохраняйте адреса, на которые часто отправляете BDX, чтобы повторять переводы одним нажатием.",
+    walletSyncingTitle: "Кошелёк синхронизируется",
+    unusedAddressesSyncingDisc:
+      "Неиспользуемые субадреса появятся здесь после полной синхронизации кошелька.",
     addresses: {
       myPrimaryAddress: "Мой основной адрес",
       myUnusedAddresses: "Мои неиспользованные адреса",
@@ -863,7 +874,11 @@ export default {
         incoming: "Входящие",
         outgoing: "Исходящие"
       },
-      recentCount: "{count} последних"
+      recentCount: "{count} последних",
+      noFilterResults: "Нет транзакций, соответствующих выбранным фильтрам",
+      noFilterResultsHint:
+        "Попробуйте изменить тип, поисковый запрос или диапазон дат.",
+      clearFilters: "Сбросить фильтры"
     },
     unlockingAtHeight: "Разблокировка на высоте {number}",
     unspentOutputs: "Непотраченные выходы",

@@ -178,7 +178,9 @@ export default {
 <style lang="scss">
 .beldex-app .master-node-page {
   display: flex;
-  flex: 1 1 auto;
+  // Never shrink below content: on short windows the shell panel scrolls
+  // instead of the main card's content spilling out of its border.
+  flex: 1 0 auto;
   align-items: stretch;
   gap: var(--beldex-space-5);
   min-height: 0 !important; // beats q-page's inline min-height
@@ -197,6 +199,13 @@ export default {
     height: auto;
     overflow-y: visible;
     background-color: transparent;
+    // Not a positioning context, so each tab's q-inner-loading overlay
+    // anchors to `.master-node-page__main` and covers the whole section.
+    position: static !important;
+  }
+
+  .contribute {
+    position: static !important;
   }
 
   &__main,

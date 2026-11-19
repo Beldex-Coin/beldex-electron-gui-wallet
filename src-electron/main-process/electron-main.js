@@ -198,7 +198,7 @@ function createWindow() {
     minWidth: 1200,
     minHeight: 650,
     title,
-    backgroundColor: "#1c1c26",
+    backgroundColor: "#0b0b0b",
     webPreferences: {
       nodeIntegration: false,
       nodeIntegrationInWorker: false,

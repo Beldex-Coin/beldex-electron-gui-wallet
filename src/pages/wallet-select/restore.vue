@@ -932,7 +932,10 @@ export default {
       this.$refs.qDateProxy.hide();
     },
     cancel() {
-      this.$router.replace({ path: "/wallet-select" });
+      this.$router.replace({
+        path: "/wallet-select",
+        query: { mode: "select" }
+      });
     }
   }
 };
@@ -969,11 +972,13 @@ export default {
     margin-bottom: -8px;
 
     .restore-wallet__point-option {
-      height: 48px;
+      height: auto;
+      min-height: 48px;
       gap: var(--beldex-space-3);
-      padding: 0 18px;
+      padding: 12px 18px;
       font-size: var(--beldex-text-base);
       line-height: 16px;
+      text-align: left;
       color: var(--beldex-text-subtle);
       border-bottom-color: var(--beldex-border);
     }
@@ -1180,12 +1185,16 @@ export default {
     min-height: 0;
     height: 28px;
     padding: 0;
-    border-radius: 4px;
-    transition: background-color 0.15s;
+    border: 1px solid transparent;
+    border-radius: 0;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
 
     &:hover,
     &:focus-visible {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
     }
 
     // Quasar's wrapper keeps 4px/16px padding and a min-height, which pushes the
@@ -1195,7 +1204,7 @@ export default {
       min-height: 0;
       width: 100%;
       height: 100%;
-      border-radius: 4px;
+      border-radius: 0;
     }
 
     .q-btn__content {
@@ -1220,12 +1229,22 @@ export default {
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 16px;
-    height: 16px;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    margin: -6px; // 28px hover box, 16px layout footprint
     padding: 0;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
     cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
 
     &:focus-visible {
       outline: 1px solid var(--beldex-accent-border);
