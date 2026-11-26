@@ -236,15 +236,7 @@
                       <path d="M8 6.3v3.2M8 11.3v.1" />
                     </svg>
                     {{ this.$t("titles.swap.minimumAmt") }}
-                    <span
-                      class="validMinMaxAmount"
-                      @click="
-                        sendAmount =
-                          exechangeRateType === 'float'
-                            ? pairsMinMax?.minAmountFloat
-                            : pairsMinMax?.minAmountFixed
-                      "
-                    >
+                    <span class="validMinMaxAmount" @click="useMinAmount">
                       {{
                         this.exechangeRateType === "float"
                           ? this.pairsMinMax?.minAmountFloat
@@ -419,13 +411,12 @@
             class="destination-tag-wrapper q-mt-md"
           >
             <span class="ft-Light hint">
-              Please specify the {{ this.receiveAmountType.extraIdName }} for
-              your
-              <span class="uppercase">{{ this.receiveAmountType.value }}</span>
-              receiving address if your wallet provides it. Your transaction
-              will not go through if you omit it. If your wallet doesn’t require
-              a
-              {{ this.receiveAmountType.extraIdName }}, remove the tick.
+              {{
+                $t("titles.swap.extraIdNotice", {
+                  extraId: receiveAmountType.extraIdName,
+                  coin: String(receiveAmountType.value || "").toUpperCase()
+                })
+              }}
             </span>
             <br />
             <q-checkbox
@@ -495,12 +486,12 @@
             class="destination-tag-wrapper q-mt-md"
           >
             <span class="ft-Light hint">
-              Please specify the {{ this.sendAmounType.extraIdName }} for your
-              <span class="uppercase">{{ this.sendAmounType.value }}</span>
-              receiving address if your wallet provides it. Your transaction
-              will not go through if you omit it. If your wallet doesn’t require
-              a
-              {{ this.sendAmounType.extraIdName }}, remove the tick.
+              {{
+                $t("titles.swap.extraIdNotice", {
+                  extraId: sendAmounType.extraIdName,
+                  coin: String(sendAmounType.value || "").toUpperCase()
+                })
+              }}
             </span>
             <br />
             <q-checkbox
@@ -658,7 +649,9 @@
             </dd>
           </div>
           <div v-if="orderStatus.payoutExtraId" class="swap__order-row">
-            <dt>{{ orderStatus.payoutExtraIdName || "Memo" }}</dt>
+            <dt>
+              {{ orderStatus.payoutExtraIdName || $t("fieldLabels.memo") }}
+            </dt>
             <dd>{{ orderStatus.payoutExtraId }}</dd>
           </div>
           <div class="swap__order-row">
@@ -776,7 +769,13 @@
             "
           >
             <td>{{ this.$t("titles.swap.confirmations") }}</td>
-            <td>{{ historyPreview.confirmations }} Blocks</td>
+            <td>
+              {{
+                $t("titles.swap.blocksCount", {
+                  count: historyPreview.confirmations
+                })
+              }}
+            </td>
           </tr>
           <tr>
             <td>{{ this.$t("titles.swap.youGet") }}</td>
@@ -875,7 +874,9 @@
           </tr>
           <tr v-if="this.routes === 'settlement' && confirmationCount !== null">
             <td>{{ this.$t("titles.swap.confirmations") }}</td>
-            <td>{{ confirmationCount }} Blocks</td>
+            <td>
+              {{ $t("titles.swap.blocksCount", { count: confirmationCount }) }}
+            </td>
           </tr>
         </table>
       </aside>
@@ -897,6 +898,22 @@ import SwapTxnCompeleted from "./swapTxnCompeleted.vue";
 import SwapUnderMaintenance from "./swapUnderMaintenance.vue";
 import { mapState } from "vuex";
 import Dropdown from "./currencyDropDown.vue";
+
+// Pause after the last keystroke in "You send" before re-quoting.
+const AMOUNT_REQUOTE_DEBOUNCE_MS = 500;
+
+// How often rates, min/max limits and order status are re-requested from the
+// exchange API, and only while the swap screen is on screen.
+const SWAP_POLL_INTERVAL_MS = 30000;
+
+// Order statuses that never change again, so polling for them can stop.
+const FINAL_ORDER_STATUSES = [
+  "finished",
+  "failed",
+  "refunded",
+  "expired",
+  "overdue"
+];
 
 const EXCHANGE_LINKS = {
   quickex: {
@@ -954,10 +971,10 @@ export default {
       }
     },
     sendAmount(newvalue) {
-      this.clearAllintervals();
+      // The min/max warning is local, so update it per keystroke; the quote
+      // requests go to the exchange API, so wait until typing pauses.
       this.minMaxAmoutValidator(newvalue);
-      this.getExchangeRate();
-      this.validateFixedIsEnabled();
+      this.scheduleAmountRequote();
     },
     pairsMinMax(newVal) {
       this.checkExchangeFallback(newVal);
@@ -1045,12 +1062,16 @@ export default {
       if (newTxn && newTxn.status === false) {
         this.swaploading = false;
         const raw = (newTxn.error && newTxn.error.message) || "";
+        let message = raw || this.$t("notification.errors.swapCreateFailed");
+        if (/sub account/i.test(raw)) {
+          message = this.$t("notification.errors.swapNoSubAccount");
+        } else if (newTxn.error && newTxn.error.i18n) {
+          message = this.$gateway.geti18n(newTxn.error.i18n);
+        }
         this.$q.notify({
           type: "negative",
           timeout: 5000,
-          message: /sub account/i.test(raw)
-            ? this.$t("notification.errors.swapNoSubAccount")
-            : raw || this.$t("notification.errors.swapCreateFailed")
+          message
         });
         this.$store.commit("gateway/set_createdTxnDetails", {});
         this.navigation("makePayment", 3);
@@ -1068,14 +1089,7 @@ export default {
         newStatus.result.length > 0
       ) {
         const status = newStatus.result[0].status;
-        const terminalStatuses = [
-          "finished",
-          "failed",
-          "refunded",
-          "expired",
-          "overdue"
-        ];
-        if (terminalStatuses.includes(status)) {
+        if (FINAL_ORDER_STATUSES.includes(status)) {
           if (this.refreshTxnStatus) {
             clearInterval(this.refreshTxnStatus);
             this.refreshTxnStatus = null;
@@ -1241,7 +1255,11 @@ export default {
       privacySwap: false,
       showPrivacyPopup: false,
       currentExchange: "changelly",
-      underMaintenance: false
+      underMaintenance: false,
+      // The wallet layout keeps pages alive (<keep-alive>), so leaving the
+      // swap screen doesn't destroy this page. False while another screen is
+      // shown; no swap API polling is started then.
+      isSwapScreenActive: true
     };
   },
   created() {
@@ -1250,13 +1268,73 @@ export default {
     });
   },
 
+  // Another wallet screen was opened: stop every swap API poll.
+  deactivated() {
+    this.isSwapScreenActive = false;
+    this.stopAllSwapPolling();
+  },
+  // Back on the swap screen: restart the polls the current step needs.
+  activated() {
+    this.isSwapScreenActive = true;
+    this.resumeSwapPolling();
+  },
   beforeDestroy() {
-    clearInterval(this.refreshFixedExchangeRate);
-    clearInterval(this.refreshFloatExchangeRate);
-    clearInterval(this.refreshTxnStatus);
-    clearInterval(this.refreshMinMax);
+    this.isSwapScreenActive = false;
+    this.stopAllSwapPolling();
   },
   methods: {
+    // Sends the request now, then repeats it every SWAP_POLL_INTERVAL_MS.
+    // The interval id is kept in this[pollTimerName], replacing any earlier
+    // poll stored there. Does nothing while another screen is shown.
+    startSwapPolling(pollTimerName, method, params) {
+      clearInterval(this[pollTimerName]);
+      this[pollTimerName] = null;
+      if (!this.isSwapScreenActive) return;
+      this.$gateway.send("swap", method, params);
+      this[pollTimerName] = setInterval(() => {
+        this.$gateway.send("swap", method, params);
+      }, SWAP_POLL_INTERVAL_MS);
+    },
+    stopAllSwapPolling() {
+      this.cancelAmountRequote();
+      [
+        "refreshFixedExchangeRate",
+        "refreshFloatExchangeRate",
+        "refreshTxnStatus",
+        "refreshMinMax"
+      ].forEach(pollTimerName => {
+        clearInterval(this[pollTimerName]);
+        this[pollTimerName] = null;
+      });
+    },
+    resumeSwapPolling() {
+      if (this.underMaintenance) return;
+      const hasCurrencyPair = Boolean(this.receiveAmountType.value);
+      switch (this.routes) {
+        case "mainPage":
+        case "makePayment":
+          // Before the first currency list arrives there's no pair to quote;
+          // the currencyList watcher starts the polls then.
+          if (hasCurrencyPair) this.restartAllIntervals();
+          break;
+        case "settlement":
+        case "swapStatus":
+          if (!this.isTrackedOrderFinal()) this.get_transaction_status();
+          break;
+        // txnHistory resumes its own polling; the other steps don't poll.
+      }
+    },
+    // True when the latest status received is final for the order this
+    // screen is tracking (not a leftover status of an earlier order).
+    isTrackedOrderFinal() {
+      const trackedOrderId =
+        this.createdTxnDetails?.result?.id || this.orderStatus.id;
+      return (
+        Boolean(trackedOrderId) &&
+        this.orderStatus.id === trackedOrderId &&
+        FINAL_ORDER_STATUSES.includes(this.orderStatus.status)
+      );
+    },
     navigation(page, step) {
       this.$gateway.send("wallet", "set_stepperPosition", {
         data: step
@@ -1286,17 +1364,13 @@ export default {
       this.getFixedExchangeAmount();
     },
     minMaxPair() {
-      clearInterval(this.refreshMinMax);
       let data = {
         fromDetails: this.sendAmounType,
         toDetails: this.receiveAmountType,
         privacySwap: this.privacySwap,
         amountFrom: this.sendAmount
       };
-      this.$gateway.send("swap", "get_min_max", data);
-      this.refreshMinMax = setInterval(() => {
-        this.$gateway.send("swap", "get_min_max", data);
-      }, 30000);
+      this.startSwapPolling("refreshMinMax", "get_min_max", data);
     },
     searchCurrency(txt) {
       this.searchTxt = txt;
@@ -1324,6 +1398,16 @@ export default {
       ) {
         evt.preventDefault();
       }
+    },
+    useMinAmount() {
+      const min =
+        this.exechangeRateType === "float"
+          ? this.pairsMinMax?.minAmountFloat
+          : this.pairsMinMax?.minAmountFixed;
+      this.sendAmount = min;
+      // A click isn't typing, so quote right away: run after the sendAmount
+      // watcher has scheduled its debounced re-quote, and replace it.
+      this.$nextTick(() => this.requoteAmount());
     },
     restartAllIntervals() {
       this.clearAllintervals();
@@ -1552,7 +1636,6 @@ export default {
       this.$gateway.send("core", "open_url", { url });
     },
     getExchangeRate() {
-      clearInterval(this.refreshFloatExchangeRate);
       this.$store.commit("gateway/set_exchangeAmount", { result: [] });
 
       let data = {
@@ -1561,12 +1644,33 @@ export default {
         amountFrom: this.sendAmount,
         privacySwap: this.privacySwap
       };
-      this.$gateway.send("swap", "exchange_amount", data);
-      this.refreshFloatExchangeRate = setInterval(() => {
-        this.$gateway.send("swap", "exchange_amount", data);
-      }, 30000);
+      this.startSwapPolling(
+        "refreshFloatExchangeRate",
+        "exchange_amount",
+        data
+      );
+    },
+    // Debounced re-quote for the "You send" amount (see the sendAmount
+    // watcher), so each keystroke doesn't fire exchange API requests.
+    scheduleAmountRequote() {
+      this.cancelAmountRequote();
+      this.amountRequoteTimer = setTimeout(() => {
+        this.amountRequoteTimer = null;
+        this.requoteAmount();
+      }, AMOUNT_REQUOTE_DEBOUNCE_MS);
+    },
+    requoteAmount() {
+      this.clearAllintervals();
+      this.getExchangeRate();
+      this.validateFixedIsEnabled();
+    },
+    cancelAmountRequote() {
+      clearTimeout(this.amountRequoteTimer);
+      this.amountRequoteTimer = null;
     },
     clearAllintervals() {
+      // A pending debounced re-quote would restart the intervals being stopped.
+      this.cancelAmountRequote();
       clearInterval(this.refreshFixedExchangeRate);
       clearInterval(this.refreshFloatExchangeRate);
       if (this.routes !== "swapStatus" && this.routes !== "settlement") {
@@ -1577,8 +1681,6 @@ export default {
     },
 
     getFixedExchangeAmount() {
-      clearInterval(this.refreshFixedExchangeRate);
-
       this.$store.commit("gateway/set_fixedExchangeRate", { result: [] });
       let data = {
         from: this.sendAmounType.value,
@@ -1587,10 +1689,11 @@ export default {
         privacySwap: this.privacySwap
       };
 
-      this.$gateway.send("swap", "fixed_exchange_amount", data);
-      this.refreshFixedExchangeRate = setInterval(() => {
-        this.$gateway.send("swap", "fixed_exchange_amount", data);
-      }, 30000);
+      this.startSwapPolling(
+        "refreshFixedExchangeRate",
+        "fixed_exchange_amount",
+        data
+      );
     },
     validateFixedIsEnabled() {
       if (
@@ -1737,13 +1840,7 @@ export default {
       if (params?.exchange_type || params?.exchange) {
         data.exchange = params.exchange_type || params.exchange;
       }
-      if (this.refreshTxnStatus) {
-        clearInterval(this.refreshTxnStatus);
-      }
-      this.$gateway.send("swap", "transaction_status", data);
-      this.refreshTxnStatus = setInterval(() => {
-        this.$gateway.send("swap", "transaction_status", data);
-      }, 30000);
+      this.startSwapPolling("refreshTxnStatus", "transaction_status", data);
     },
     getFeeAmount() {
       if (this.exchange_amount?.fee) {
@@ -3252,6 +3349,20 @@ export default {
 
       .q-icon {
         font-size: 16px;
+        transition: color var(--beldex-transition);
+      }
+
+      // The muted colour/border above outrank the ghost button's own
+      // :hover, so restate the hover here.
+      &:hover,
+      &:focus-visible {
+        color: var(--beldex-text-strong);
+        background-color: var(--beldex-panel-raised);
+        border-color: var(--beldex-border-strong);
+
+        .q-icon {
+          color: var(--beldex-accent);
+        }
       }
     }
 

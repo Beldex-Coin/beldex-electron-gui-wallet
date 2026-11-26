@@ -53,7 +53,7 @@
             :disabled="!is_ready"
             @click.native="deleteWallet()"
           >
-            <img src="~assets/icons/wmenu-trash.svg" alt="" />
+            <img src="~assets/icons/contact-delete.svg" alt="" />
             {{ $t("menuItems.deleteWallet") }}
           </q-item>
         </q-list>

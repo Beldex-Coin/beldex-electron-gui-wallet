@@ -124,14 +124,6 @@
               })
             "
           />
-          <q-btn
-            :label="$t('buttons.openInWallet')"
-            icon="open_in_new"
-            class="beldex-btn beldex-btn--ghost swapPayment__copy"
-            unelevated
-            no-caps
-            @click="backToMainpage()"
-          />
         </div>
       </div>
     </section>

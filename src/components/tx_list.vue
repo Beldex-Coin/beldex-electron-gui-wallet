@@ -365,6 +365,7 @@ export default {
 
         return valid;
       });
+      this.$emit("filtered", this.tx_list_filtered.length);
     },
     // txnTypeIndicate(value) {
     //   switch (value) {

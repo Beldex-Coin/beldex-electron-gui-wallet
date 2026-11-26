@@ -321,12 +321,17 @@ export default {
   updated() {
     this.syncEmptyAnimation();
   },
+  // The swap page is kept alive when another wallet screen opens, so this
+  // view is hidden rather than destroyed: pause the order-status polling.
+  deactivated() {
+    this.stopTxnStatusPolling();
+  },
+  activated() {
+    if (!this.isVisible) this.startTxnStatusPolling(this.txnDetails);
+  },
   beforeDestroy() {
     this.destroyEmptyAnimation();
-    if (this.refreshTxnStatus) {
-      clearInterval(this.refreshTxnStatus);
-      this.refreshTxnStatus = null;
-    }
+    this.stopTxnStatusPolling();
   },
   computed: {
     ...mapState({
@@ -459,10 +464,7 @@ export default {
             "overdue"
           ];
           if (terminalStatuses.includes(details.status)) {
-            if (this.refreshTxnStatus) {
-              clearInterval(this.refreshTxnStatus);
-              this.refreshTxnStatus = null;
-            }
+            this.stopTxnStatusPolling();
           }
         }
       }
@@ -512,18 +514,12 @@ export default {
       }
     },
     backToSwap() {
-      if (this.refreshTxnStatus) {
-        clearInterval(this.refreshTxnStatus);
-        this.refreshTxnStatus = null;
-      }
+      this.stopTxnStatusPolling();
       this.$emit("goback");
     },
     backToHistoryList() {
       this.get_transaction_History(this.privacySwap, this.currentPage || 1);
-      if (this.refreshTxnStatus) {
-        clearInterval(this.refreshTxnStatus);
-        this.refreshTxnStatus = null;
-      }
+      this.stopTxnStatusPolling();
       this.isVisible = true;
       this.txnDetails = "";
     },
@@ -600,13 +596,14 @@ export default {
         item.currencyTo}`;
     },
     setTxnDetails(item) {
-      if (this.refreshTxnStatus) {
-        clearInterval(this.refreshTxnStatus);
-        this.refreshTxnStatus = null;
-      }
       this.txnDetails = item;
       this.isVisible = false;
-
+      this.startTxnStatusPolling(item);
+    },
+    // Polls the opened order's status every 30 s until it reaches a final
+    // status (see the txnStatus watcher).
+    startTxnStatusPolling(item) {
+      this.stopTxnStatusPolling();
       if (!item || !item.id) return;
 
       const data = {
@@ -629,6 +626,10 @@ export default {
           this.$gateway.send("swap", "transaction_status", data);
         }, 30000);
       }
+    },
+    stopTxnStatusPolling() {
+      clearInterval(this.refreshTxnStatus);
+      this.refreshTxnStatus = null;
     },
     setStatusFilter(value) {
       if (value === this.statusFilter) return;
@@ -675,7 +676,7 @@ export default {
             type: "negative",
             timeout: 2000,
             message: this.$t("notification.errors.errorSavingItem", {
-              item: "CSV Report"
+              item: this.$t("strings.csvReport")
             })
           });
           return;
@@ -704,7 +705,7 @@ export default {
             type: "negative",
             timeout: 2000,
             message: this.$t("notification.errors.errorSavingItem", {
-              item: "CSV Report"
+              item: this.$t("strings.csvReport")
             })
           });
           return;
@@ -734,7 +735,7 @@ export default {
             type: "negative",
             timeout: 2000,
             message: this.$t("notification.errors.errorSavingItem", {
-              item: "CSV Report"
+              item: this.$t("strings.csvReport")
             })
           });
           return;
@@ -750,7 +751,7 @@ export default {
           type: "negative",
           timeout: 2000,
           message: this.$t("notification.errors.errorSavingItem", {
-            item: "CSV Report"
+            item: this.$t("strings.csvReport")
           })
         });
       } finally {

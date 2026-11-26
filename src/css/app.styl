@@ -1204,14 +1204,15 @@ body.beldex-app {
     gap: 6px;
 
     &__item {
-      height: 28px;
-      padding: 0 var(--beldex-space-3);
+      height: 32px;
+      padding: 0 14px;
       font-family: var(--beldex-font-mono);
-      font-size: var(--beldex-text-md);
-      color: var(--beldex-text-muted);
+      font-size: 13px;
+      color: var(--beldex-text-subtle);
       background: transparent;
       border: 0;
       cursor: pointer;
+      transition: color var(--beldex-hover-transition);
 
       &:hover {
         color: var(--beldex-text);
@@ -1910,25 +1911,56 @@ body.beldex-app {
 
   .beldex-dialog__copy.q-btn {
     flex: none;
+    box-sizing: border-box;
+    // Design chip: 30px tall (4px padding + 1px border + 20px line).
+    height: 30px;
     min-height: 0;
-    padding: 0;
+    line-height: 20px;
+    padding: 4px var(--beldex-space-2);
     font-family: var(--beldex-font-mono);
     font-size: var(--beldex-text-md);
     color: var(--beldex-text-muted);
+    // Plain at rest; on hover the whole button (icon + label) becomes a
+    // filled, bordered chip. The border is always present (transparent at
+    // rest) so nothing shifts on hover.
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--beldex-radius-sm);
+    transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
 
-    // The icon sits in a 22px box (4px padding + 1px border); the negative
-    // margin keeps the layout identical while the box shows on hover.
-    img {
-      box-sizing: content-box;
-      width: 12px;
-      height: 12px;
-      padding: 4px;
-      margin: -5px calc(var(--beldex-space-2) - 5px) -5px -5px;
-      border: 1px solid transparent;
-      transition: background-color var(--beldex-hover-transition), border-color var(--beldex-hover-transition), color var(--beldex-hover-transition);
+    // Drop Quasar's own hover wash, shadow and wrapper padding so only the
+    // compact chip below shows.
+    &:before {
+      box-shadow: none !important;
     }
 
-    &:hover img {
+    .q-focus-helper {
+      display: none;
+    }
+
+    .q-btn__wrapper {
+      padding: 0;
+      min-height: 0;
+      height: 100%;
+
+      &:before {
+        display: none;
+      }
+    }
+
+    .q-btn__content {
+      flex-wrap: nowrap;
+      line-height: 20px;
+    }
+
+    img {
+      width: 12px;
+      height: 12px;
+      margin-right: var(--beldex-space-2);
+    }
+
+    &:hover {
+      color: var(--beldex-text);
       background-color: var(--beldex-hover-fill);
       border-color: var(--beldex-hover-border);
     }
@@ -1974,7 +2006,7 @@ body.beldex-app {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    // 30px hover box around the icon (Figma "Hover box", 5px inset).
+    // 30px hover box around the icon (5px inset).
     width: 30px;
     height: 30px;
     padding: 0;
@@ -1991,7 +2023,7 @@ body.beldex-app {
       border-color: var(--beldex-hover-border);
     }
 
-    // The glyph is the 15px artwork inside Figma's 20px icon frame.
+    // The glyph is 15px artwork inside a 20px icon frame.
     img {
       flex: none;
       width: 15px;
@@ -2049,8 +2081,13 @@ body.beldex-app {
       color: var(--beldex-text-muted);
     }
 
+    // Delete-wallet frame: dark inset with a neutral hairline, red mono text.
     .confirm-dialog__warn {
       margin-top: var(--beldex-space-5);
+      font-family: var(--beldex-font-mono);
+      line-height: 20px;
+      background-color: rgba(8, 8, 8, 0.8);
+      border-color: rgba(235, 235, 235, 0.08);
     }
 
     .beldex-dialog__icon {
@@ -2105,13 +2142,17 @@ body.beldex-app {
       font-weight: 700;
     }
 
+    // Danger primary: Roboto Mono Bold on a deep-red fill (#93000a).
     .beldex-btn.confirm-dialog__ok--danger {
+      font-family: var(--beldex-font-mono);
+      font-weight: 700;
       color: var(--beldex-danger);
-      background-color: rgba(220, 38, 38, 0.15);
-      border-color: var(--beldex-danger-border);
+      background-color: rgba(147, 0, 10, 0.27);
+      border-color: rgba(147, 0, 10, 0.85);
 
       &:hover {
-        background-color: rgba(220, 38, 38, 0.25);
+        background-color: rgba(147, 0, 10, 0.4);
+        border-color: var(--beldex-danger-fill);
       }
     }
   }

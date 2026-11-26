@@ -45,13 +45,18 @@
         v-if="
           minMaxWarningContent === 'min' ||
             minMaxWarningContent === 'max' ||
-            (pairsMinMax?.from && !pairsMinMax?.minAmountFloat)
+            (pairsMinMax?.from &&
+              !pairsMinMax?.minAmountFloat &&
+              !pairsMinMax?.maxAmountFloat)
         "
         class="validMinMaxAmount-wrapper"
       >
         <span
           v-if="
-            pairsMinMax?.from && pairsMinMax?.to && !pairsMinMax?.minAmountFloat
+            pairsMinMax?.from &&
+              pairsMinMax?.to &&
+              !pairsMinMax?.minAmountFloat &&
+              !pairsMinMax?.maxAmountFloat
           "
           >{{ $t("titles.swap.unsupportedpair") }}</span
         >

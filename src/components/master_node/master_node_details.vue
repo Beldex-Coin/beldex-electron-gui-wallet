@@ -112,30 +112,30 @@
           class="master-node-list__row"
           @click="openUserWalletInfo(contributor.address)"
         >
-          <div class="master-node-list__main">
-            <div class="master-node-list__head">
-              <span
-                class="master-node-list__role"
-                :class="{
-                  'master-node-list__role--op': isOperator(contributor)
-                }"
-              >
-                {{
-                  isOperator(contributor)
-                    ? $t("strings.operator")
-                    : $t("strings.contributor")
-                }}
-              </span>
-              <span v-if="isMe(contributor)" class="contri-wrapper">{{
-                $t("strings.me")
-              }}</span>
-              <span v-else-if="contributor.name" class="contri-wrapper">{{
-                contributor.name
-              }}</span>
-            </div>
-            <div class="master-node-list__key beldex-truncate">
-              {{ contributor.address }}
-            </div>
+          <div class="master-node-list__main mn-details__contributor">
+            <span
+              class="master-node-list__role"
+              :class="{
+                'master-node-list__role--op': isOperator(contributor)
+              }"
+            >
+              {{
+                isOperator(contributor)
+                  ? $t("strings.operator")
+                  : $t("strings.contributor")
+              }}
+            </span>
+            <span v-if="isMe(contributor)" class="contri-wrapper">{{
+              $t("strings.me")
+            }}</span>
+            <span v-else-if="contributor.name" class="contri-wrapper">{{
+              contributor.name
+            }}</span>
+            <span
+              class="master-node-list__key mn-details__address"
+              :title="contributor.address"
+              >{{ shortAddress(contributor.address) }}</span
+            >
           </div>
           <div class="mn-details__amount">
             <FormatBeldex :amount="contributor.amount" />
@@ -292,6 +292,11 @@ export default {
         message: this.$t("notification.positive.addressCopied")
       });
     },
+    // Middle-truncate so both ends of the address stay visible on one line.
+    shortAddress(address) {
+      if (!address || address.length <= 52) return address;
+      return `${address.slice(0, 40)}…${address.slice(-10)}`;
+    },
     isMe(contributor) {
       return contributor.address === this.our_address;
     },
@@ -407,6 +412,34 @@ export default {
       font-size: 20px;
       font-weight: 700;
     }
+  }
+
+  // Design: the BDX unit takes the value colour, not FormatBeldex's green.
+  &__value .coin-extensions,
+  &__amount .coin-extensions {
+    color: inherit;
+  }
+
+  // Badge, optional name and address on a single line.
+  &__contributor {
+    display: flex;
+    align-items: center;
+    gap: var(--beldex-space-3);
+    min-width: 0;
+
+    .master-node-list__role,
+    .contri-wrapper {
+      flex: none;
+    }
+  }
+
+  &__address {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--beldex-font-mono);
+    color: var(--beldex-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__group {

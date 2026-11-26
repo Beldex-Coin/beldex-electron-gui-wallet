@@ -13,7 +13,30 @@
           'master-node-list__icon--op': node.operator_address === our_address
         }"
       >
-        <img src="~assets/icons/rail-masternode.svg" alt="" />
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect
+            x="1.75"
+            y="1.75"
+            width="10.5"
+            height="4.083"
+            stroke="currentColor"
+            stroke-width="1.2"
+          />
+          <rect
+            x="1.75"
+            y="8.167"
+            width="10.5"
+            height="4.083"
+            stroke="currentColor"
+            stroke-width="1.2"
+          />
+          <path
+            d="M3.9 3.79H3.91M3.9 10.21H3.91"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+          />
+        </svg>
       </span>
       <div class="master-node-list__main">
         <div class="master-node-list__head">
@@ -28,7 +51,6 @@
             {{ getRole(node) }}
           </span>
           <span v-if="node.ourContributionAmount > 0" class="contri-wrapper">
-            {{ $t("strings.contribution") }}:
             <FormatBeldex :amount="node.ourContributionAmount" />
           </span>
           <!-- you only have a contribution amount of 0 if you are a
@@ -66,7 +88,10 @@
               }"
             />
           </span>
-          <span>{{ getFee(node) }}</span>
+          <span class="master-node-list__fee-value">{{ getFee(node) }}</span>
+        </div>
+        <div class="master-node-list__fee-label">
+          {{ $t("strings.operatorFee") }}
         </div>
       </div>
       <q-btn
@@ -74,10 +99,17 @@
         class="beldex-btn beldex-btn--ghost master-node-list__btn"
         unelevated
         no-caps
-        :label="$t(buttonI18n)"
         :disabled="!is_ready"
         @click="action(nodeWithMinContribution(node), $event)"
-      />
+      >
+        <img
+          v-if="buttonI18n === 'buttons.unlock'"
+          src="~assets/icons/lock-open.svg"
+          alt=""
+          class="master-node-list__btn-icon"
+        />
+        {{ $t(buttonI18n) }}
+      </q-btn>
       <span
         v-if="node.requested_unlock_height > 0"
         class="master-node-list__meta"
@@ -172,9 +204,8 @@ export default {
     getFee(node) {
       const operatorPortion = node.portions_for_operator;
       const percentageFee = (operatorPortion / 18446744073709551612) * 100;
-      return `${percentageFee.toFixed(2)}% ${this.$t(
-        "strings.transactions.fee"
-      )}`;
+      // "75%" for whole values, otherwise up to 2 decimals ("12.5%").
+      return `${parseFloat(percentageFee.toFixed(2))}%`;
     },
     copyKey(key) {
       clipboard.writeText(key);
@@ -224,12 +255,16 @@ export default {
     background-color: rgba(235, 235, 235, 0.05);
     border: 1px solid var(--beldex-border);
 
-    img {
+    color: var(--beldex-text-muted);
+
+    img,
+    svg {
       width: 14px;
       height: 14px;
     }
 
     &--op {
+      color: var(--beldex-accent);
       background-color: var(--beldex-accent-bg);
       border-color: var(--beldex-accent-border-soft);
     }
@@ -295,7 +330,22 @@ export default {
   &__fee-row {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--beldex-space-3);
+  }
+
+  &__fee-value {
+    min-width: 36px;
+    color: var(--beldex-text-strong);
+    text-align: right;
+  }
+
+  &__fee-label {
+    margin-top: 2px;
+    font-size: 10px;
+    line-height: 14px;
+    color: var(--beldex-text-faint);
+    text-align: right;
   }
 
   &__bar {
@@ -317,6 +367,17 @@ export default {
     padding: 0 var(--beldex-space-3);
     font-size: var(--beldex-text-md);
     color: var(--beldex-text-muted);
+    text-transform: none;
+
+    .q-btn__content {
+      gap: var(--beldex-space-2);
+    }
+  }
+
+  &__btn-icon {
+    width: 12px;
+    height: 12px;
+    opacity: 0.8;
   }
 }
 </style>

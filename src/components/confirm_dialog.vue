@@ -53,7 +53,7 @@
 // props (no `$t`), so the gateway can open it outside a component tree. Emits
 // the standard Quasar dialog events: `ok`, `cancel`, `hide`.
 const ICONS = {
-  trash: require("assets/icons/wmenu-trash.svg"),
+  trash: require("assets/icons/contact-delete.svg"),
   exit: require("assets/icons/rail-exit.svg"),
   restart: require("assets/icons/restart-head.svg"),
   "restart-btn": require("assets/icons/restart-btn.svg")

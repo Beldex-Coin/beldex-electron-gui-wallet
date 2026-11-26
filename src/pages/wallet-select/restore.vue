@@ -609,6 +609,14 @@ export default {
     }
   },
   watch: {
+    // Cap the seed at 25 words: drop anything typed/pasted past the 25th
+    // word, keeping the user's own spacing for the words that remain.
+    "wallet.seed"(value) {
+      const match = value.match(/^\s*(?:\S+\s+){24}\S+/);
+      if (match && /\S/.test(value.slice(match[0].length))) {
+        this.wallet.seed = match[0];
+      }
+    },
     tab() {
       this.focusCurrent();
     },

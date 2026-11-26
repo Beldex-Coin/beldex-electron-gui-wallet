@@ -44,17 +44,27 @@
           class="master-node-list__row"
           @click="assignDeregisterDetails(node)"
         >
-          <span class="master-node-list__icon">
-            <img src="~assets/icons/rail-masternode.svg" alt="" />
+          <span class="master-node-list__icon master-node-unlock__dereg-icon">
+            <q-icon name="close" size="14px" />
           </span>
           <div class="master-node-list__main">
+            <div class="master-node-list__head">
+              <span class="contri-wrapper">
+                {{ $t("strings.deregisteredNode") }}
+              </span>
+            </div>
             <div class="master-node-list__key beldex-truncate">
               {{ $t("strings.masterNodeKeyShort") }}: {{ node.key_image }}
             </div>
           </div>
-          <span class="contri-wrapper">
-            Amount: <FormatBeldex :amount="node.amount" />
-          </span>
+          <div class="master-node-list__fee">
+            <div class="master-node-unlock__dereg-amount">
+              <FormatBeldex :amount="node.amount" />
+            </div>
+            <div class="master-node-list__fee-label">
+              {{ $t("fieldLabels.amount") }}
+            </div>
+          </div>
         </div>
       </div>
     </template>
@@ -349,6 +359,19 @@ export default {
     line-height: 15px;
     color: var(--beldex-text-faint);
     text-transform: uppercase;
+  }
+
+  &__dereg-icon.master-node-list__icon {
+    color: var(--beldex-danger);
+    background-color: var(--beldex-danger-wash);
+    border-color: var(--beldex-danger-border);
+  }
+
+  &__dereg-amount {
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    color: var(--beldex-text-strong);
+    text-align: right;
   }
 
   &__empty {

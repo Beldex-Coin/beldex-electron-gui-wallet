@@ -603,6 +603,7 @@ export default {
     flex: 1 1 auto;
     flex-direction: column;
     gap: var(--beldex-space-4);
+    padding-bottom: var(--beldex-space-4); // breathing room under the actions
   }
 
   .contact__section {

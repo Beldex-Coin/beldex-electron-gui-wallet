@@ -86,7 +86,7 @@
                 {{ qrTitle }}
               </h2>
               <p class="beldex-dialog__subtitle">
-                {{ $t("strings.addresses.shareToReceive") }}
+                {{ $t("strings.addresses.scanToSend") }}
               </p>
             </div>
           </div>
@@ -96,20 +96,11 @@
             <div class="beldex-dialog__qr">
               <QrcodeVue ref="qr" :value="address.address" size="176">
               </QrcodeVue>
-              <q-menu content-menu>
-                <q-list
-                  link
-                  separator
-                  style="min-width: 150px; max-height: 300px"
-                >
-                  <q-item v-close-popup @click.native="copyQR()">
-                    <q-item-label :label="$t('menuItems.copyQR')" />
-                  </q-item>
-                  <q-item v-close-popup @click.native="saveQR()">
-                    <q-item-label :label="$t('menuItems.saveQR')" />
-                  </q-item>
-                </q-list>
-              </q-menu>
+              <ContextMenu
+                :menu-items="menuItems"
+                @copyQR="copyQR()"
+                @saveQR="saveQR()"
+              />
             </div>
 
             <div class="beldex-dialog__inset beldex-dialog__inset--copy">
@@ -147,6 +138,7 @@ import { clipboard, nativeImage } from "src/shims/electron-renderer";
 import FormatBeldex from "components/format_beldex";
 import QrcodeVue from "qrcode.vue";
 import copyIcon from "assets/icons/receive-copy.svg";
+import ContextMenu from "components/menus/contextmenu";
 // import TxList from "components/tx_list";
 export default {
   name: "AddressDetails",
@@ -154,7 +146,8 @@ export default {
     // AddressHeader,
     // TxList,
     FormatBeldex,
-    QrcodeVue
+    QrcodeVue,
+    ContextMenu
   },
   props: {
     address: {
@@ -164,6 +157,10 @@ export default {
   data() {
     return {
       copyIcon,
+      menuItems: [
+        { action: "copyQR", i18n: "menuItems.copyQR" },
+        { action: "saveQR", i18n: "menuItems.saveQR" }
+      ],
       isVisible: false,
       isQRCodeVisible: false
     };

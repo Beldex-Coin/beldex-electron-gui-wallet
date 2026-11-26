@@ -44,7 +44,7 @@
             <button
               type="button"
               class="receive__new"
-              :disabled="creating"
+              :disabled="creating || !is_ready"
               @click="createSubaddress"
             >
               <img src="~assets/icons/plus-sm.svg" alt="" />
@@ -109,7 +109,7 @@
                 {{ qrTitle }}
               </h2>
               <p class="beldex-dialog__subtitle">
-                {{ $t("strings.addresses.shareToReceive") }}
+                {{ $t("strings.addresses.scanToSend") }}
               </p>
             </div>
           </div>
@@ -267,7 +267,8 @@ export default {
       // this.$refs.addressDetails.isVisible = true;
     },
     createSubaddress() {
-      if (this.creating) return;
+      // Disabled while the wallet is scanning/syncing.
+      if (this.creating || !this.is_ready) return;
       this.creating = true;
       this.$gateway.send("wallet", "create_subaddress", {});
       // backend replies via set_wallet_data / show_notification
