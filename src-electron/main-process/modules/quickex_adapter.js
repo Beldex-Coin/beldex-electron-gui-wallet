@@ -69,7 +69,13 @@ function _handleError(method, err, errorData, params) {
     return {
       status: false,
       method,
-      error: { message: `${errMessage}. Expected: ${expectedAmount}` },
+      error: {
+        message: `${errMessage}. Expected: ${expectedAmount}`,
+        i18n: [
+          "notification.errors.swapExpectedAmount",
+          { error: errMessage, amount: expectedAmount }
+        ]
+      },
       minMaxHint
     };
   }

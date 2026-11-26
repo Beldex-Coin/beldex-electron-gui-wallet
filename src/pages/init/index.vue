@@ -276,8 +276,9 @@ export default {
           this.$q.notify({
             type: "warning",
             timeout: 2000,
-            message:
-              "Warning: " + this.$t("notification.warnings.usingRemoteNode")
+            message: this.$t("notification.warnings.warningPrefix", {
+              message: this.$t("notification.warnings.usingRemoteNode")
+            })
           });
           break;
         case 6:

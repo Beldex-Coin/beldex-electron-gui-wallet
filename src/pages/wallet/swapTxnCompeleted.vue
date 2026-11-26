@@ -140,7 +140,7 @@
         </div>
         <div v-if="txnStatus.payoutExtraId">
           <div class="swapDetails__label">
-            {{ txnStatus.payoutExtraIdName || "Memo" }}
+            {{ txnStatus.payoutExtraIdName || $t("fieldLabels.memo") }}
           </div>
           <div class="swapDetails__address">
             <span>{{ txnStatus.payoutExtraId }}</span>

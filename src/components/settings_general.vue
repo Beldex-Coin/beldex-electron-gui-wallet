@@ -250,7 +250,7 @@
               :disable="is_remote"
               dark
               type="number"
-              suffix="Kb/s"
+              :suffix="$t('strings.unitKbps')"
               :decimals="0"
               :step="1"
               min="-1"
@@ -270,7 +270,7 @@
               :disable="is_remote"
               dark
               type="number"
-              suffix="Kb/s"
+              :suffix="$t('strings.unitKbps')"
               :decimals="0"
               :step="1"
               min="-1"

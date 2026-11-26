@@ -23,7 +23,6 @@ export default {
     copy: "копировать",
     copyJson: "Копировать JSON",
     copyAddress: "Копировать адрес",
-    openInWallet: "Открыть в кошельке",
     copyData: "Копировать данные",
     copySignature: "Копировать подпись",
     createWallet: "Создать кошелек",
@@ -75,6 +74,10 @@ export default {
     add: "Добавлять",
     bnsUpdate: "Обновление БНС",
     bnsRenew: "БНС Продлить",
+    downloadUpdate: "Загрузить обновление",
+    later: "Позже",
+    allowAccess: "Разрешить доступ",
+    notNow: "Не сейчас",
     goToStake: "Перейти к стейкингу",
     clearForm: "Очистить всё",
     authorizeTransfer: "Авторизовать перевод",
@@ -292,6 +295,33 @@ export default {
         "Разблокировка частичной доли в узле также приведет к снятию стейкинга с других участников. Если вы размещаете средства в общем узле, лучше всего сообщить об этом оператору и другим участникам.",
       ok: "ПРОДОЛЖАТЬ"
     },
+    update: {
+      availableTitle: "Доступно обновление Beldex Electron Wallet",
+      readyMessage: "Вышла новая версия Beldex Electron Wallet.",
+      readyDetail:
+        "Нажмите «Перезапустить кошелек» (Restart Wallet), чтобы применить обновление.",
+      versionMessage: "Доступна версия Beldex Electron Wallet v{version}.",
+      manualDetail:
+        "Для данного формата пакета автоматические обновления не поддерживаются. Пожалуйста, скачайте и установите последнюю версию вручную.",
+      failedTitle: "Не удалось обновить",
+      failedMessage:
+        "Обновление Beldex Electron Wallet не удалось, однако доступна новая версия. Пожалуйста, перейдите на сайт https://beldex.io/ и установите новую версию вручную."
+    },
+    startupError: {
+      title: "Ошибка при запуске",
+      message: "Beldex Wallet уже запущен, либо порт {port} занят."
+    },
+    saveCsvReport: {
+      title: "Сохранить отчет в формате CSV",
+      filterName: "CSV (разделитель — запятая)"
+    },
+    folderBlocked: {
+      title: "Папка кошелька заблокирована Windows",
+      message:
+        "Beldex Wallet требуется разрешение для настройки папки кошелька.",
+      detail:
+        "Нажмите «Разрешить доступ» (Allow access), чтобы продолжить. Windows может запросить подтверждение от имени администратора."
+    },
     signature: {
       title: "Подпись",
       message:
@@ -385,6 +415,7 @@ export default {
     privateViewkey: "Приватный ключ просмотра",
     privateSpendkey: "Приватный ключ расходования",
     year: "Год",
+    memo: "Примечание (Memo)",
     values: "Значения",
     recipientAddressBns: "Адрес получателя / имя BNS"
   },
@@ -433,6 +464,10 @@ export default {
     switchWallet: "Переключить Кошелек",
     viewOnExplorer: "Посмотреть в обозревателе блокчейна",
     favourite: "Любимый",
+    appMenu: {
+      view: "Просмотр",
+      learnMore: "Подробнее"
+    },
     walletMenuTitle: "Кошелек",
     copyBchatId: "Скопировать bchat ID"
   },
@@ -474,7 +509,8 @@ export default {
       signatureCopied: "Подпись скопирована в буфер обмена",
       signatureVerified: "Подпись проверена",
       stakeSuccess: "Стейк успешно начат",
-      transactionNotesSaved: "Заметка о транзакции сохранена"
+      transactionNotesSaved: "Заметка о транзакции сохранена",
+      paymentReceivedAmount: "Вы получили {amount} BDX"
     },
     errors: {
       banningPeer: "Ошибка бана пира",
@@ -497,7 +533,7 @@ export default {
       enterSeedWords: "Введите Семя-фразу",
       enterTransactionId: "Введите идентификатор транзакции",
       invalidTransactionId: "Неверный формат идентификатора транзакции",
-      enterTransactionProof: "Enter transaction proof",
+      enterTransactionProof: "Введите подтверждение транзакции",
       enterWalletName: "Введите имя кошелька",
       enterName: "Введите имя",
       enterNameCorrectly: "Пожалуйста, введите корректное имя.",
@@ -566,6 +602,42 @@ export default {
         "Не удалось создать путь к хранилищу данных кошелька",
       zeroAmount: "Сумма должна быть больше нуля",
       greaterHeight: "Введенное значение больше текущей высоты блока",
+      walletRpcNotFound:
+        "Не удалось найти RPC-интерфейс Beldex Wallet. Убедитесь, что ваш антивирус не удалил его.",
+      walletRpcStartFailed: "Не удалось запустить RPC-интерфейс кошелька",
+      walletRpcExited:
+        "Процесс RPC-интерфейса кошелька завершился с кодом {code}",
+      walletRpcStartTimeout:
+        "Истекло время ожидания при запуске RPC-интерфейса кошелька",
+      walletRpcPortInUse:
+        "Порт {port}, используемый RPC-интерфейсом кошелька, занят",
+      walletRpcConnectFailed:
+        "Не удалось подключиться к RPC-интерфейсу кошелька",
+      cannotConnectWalletRpc: "Не удается подключиться к wallet-rpc",
+      relayTransactionFailed: "Не удалось передать транзакцию",
+      invalidRelayResponse:
+        "Неверный формат ответного сообщения от RPC-метода relay_tx",
+      incorrectRpcResult: "Некорректный результат вызова RPC-метода {endpoint}",
+      bnsNameAlreadyRegistered:
+        "Невозможно приобрести имя BNS, которое уже зарегистрировано",
+      transactionTooBigSweep:
+        "Транзакция слишком велика; пожалуйста, выполните операцию sweep_all в разделе [masternode -> stakings]",
+      cannotConnectDaemonRpc: "Не удается подключиться к daemon-rpc",
+      daemonBindLocalOnly:
+        "Локальный RPC-интерфейс демона должен быть привязан только к адресу 127.0.0.1.",
+      daemonStartFailed: "Не удалось запустить локальный демон",
+      daemonExited: "Процесс локального демона завершился с кодом {code}",
+      daemonStartTimeout:
+        "Истекло время ожидания при запуске локального демона",
+      daemonLocalConnectFailed: "Не удалось подключиться к локальному демону",
+      daemonPortInUse: "Порт {port}, используемый локальным демоном, занят",
+      daemonRemoteConnectFailed: "Не удалось подключиться к удаленному демону",
+      swapExpectedAmount: "{error}. Ожидается: {amount}",
+      bnsSameOwnerAddress: "Тот же адрес владельца",
+      bnsSameWalletAddress: "Тот же адрес кошелька",
+      bnsSameBchatId: "Тот же BChat ID",
+      bnsSameBelnetId: "Тот же Belnet ID",
+      bnsSameEthAddress: "Тот же ETH-адрес",
       decryptBNSRecord:
         "Указанная запись BNS не существует или не принадлежит этому кошельку"
     },
@@ -579,6 +651,7 @@ export default {
       localNodeFailedUsingRemote:
         "Не удалось запустить локальную ноду, используется удаленная нода",
       usingRemoteNode: "Не найден файл beldexd, используется удаленная нода",
+      warningPrefix: "Предупреждение: {message}",
       retryingRemoteNode:
         "Все еще пытаемся подключиться к удаленному узлу (попытка {attempt} из {total})..."
     }
@@ -642,6 +715,7 @@ export default {
     bnsValueEth: "Введите значение ETH"
   },
   strings: {
+    csvReport: "CSV-отчёт",
     transactionNotesHint:
       "Заметки сохраняются для описания деталей транзакции. Вы можете изменить их, нажав «Редактировать заметки».",
     durationYear: "{count} год",
@@ -670,10 +744,10 @@ export default {
       subAddress: "Суб-адрес",
       subAddressIndex: "Индекс {index}",
       primaryAccount: "Основная учетная запись",
-      shareToReceive: "Поделитесь этим адресом, чтобы получать BDX"
+      scanToSend: "Отсканируйте, чтобы отправить BDX на этот кошелёк"
     },
     advancedOptions: "Расширенные настройки",
-    awaitingConfirmation: "Awaiting confirmation",
+    awaitingConfirmation: "Ожидание подтверждения",
     bannedPeers: {
       title: "Забаненные пиры (баны будут сняты при перезагрузке кошелька)",
       bannedUntil: "Забанено до {time}"
@@ -761,13 +835,13 @@ export default {
     noTransactionsFound: "Транзакции не найдены",
     notes: "Заметки",
     numberOfUnspentOutputs: "Количество непотраченных выходов",
-    operator: "Operator",
+    operator: "Оператор",
     paymentID: "Идентификатор платежа",
     peerList: "Список пиров",
     peersConnected: "{count} Подключено",
-    peerStateSynced: "Synced",
-    peerStateSynchronizing: "Synchronizing",
-    peerStateConnecting: "Connecting",
+    peerStateSynced: "Синхронизировано",
+    peerStateSynchronizing: "Синхронизация",
+    peerStateConnecting: "Подключение",
     proveTransactionDescription:
       "Создайте подтверждение входящего/исходящего платежа, указав идентификатор транзакции, адрес получателя и, при желании, сообщение. В случае исходящих платежей вы можете получить «Подтверждение расходования», которое доказывает авторство транзакции. В этом случае указывать адрес получателя не требуется.",
     priorityOptions: {
@@ -805,7 +879,7 @@ export default {
       "В настоящее время нет доступных для добавления главных узлов.",
     masterNodeDetails: {
       contributors: "Авторы",
-      lastRewardBlockHeight: "Высота блока последней награды",
+      lastRewardBlockHeight: "Высота последней награды",
       lastUptimeProof: "Последнее подтверждение работоспособности",
       noUptimeProof: "Никогда",
       maxContribution: "Максимальный вклад",
@@ -856,6 +930,8 @@ export default {
       date: "Дата",
       filterByDate: "Фильтр по дате",
       clearDateRange: "Очистить фильтр по дате",
+      filtersLabel: "Фильтры",
+      filteredCount: "{shown} из {total} транзакций",
       types: {
         all: "Все",
         incoming: "Получать",
@@ -891,6 +967,7 @@ export default {
     website: "Веб-сайт",
     privacy: "Приватность",
     normal: "Нормальный",
+    unitKbps: "КБ/с",
     aboutPanel: {
       walletVersion: "Версия кошелька",
       daemonVersion: "Версия демона",
@@ -909,6 +986,7 @@ export default {
     privacyCurrencies: "Приватные валюты",
     allCurrencies: "Все валюты",
     noCoinsFound: "Монеты не найдены",
+    deregisteredNode: "Удалённый узел",
     deregisteredNodes: "Удалённые узлы",
     none: "Нет",
     pageInternalError: "Внутренняя ошибка",
@@ -1173,6 +1251,9 @@ export default {
       giveCorrectAddress:
         "Пожалуйста, убедитесь, что вы ввели правильный адрес для выбранной сети. В противном случае вы потеряете свои средства.",
       swapType: "Тип обмена",
+      extraIdNotice:
+        "Пожалуйста, укажите {extraId} для вашего адреса получения {coin}, если ваш кошелек его предоставляет. Если вы не укажете этот идентификатор, транзакция не будет выполнена. Если ваш кошелек не требует {extraId}, снимите галочку.",
+      blocksCount: "{count} блоков",
       youSent: "Вы отправили",
       ratesRefresh: "Курсы обновляются каждые 30 сек.",
       confirmingDeposit: "Подтверждение депозита",

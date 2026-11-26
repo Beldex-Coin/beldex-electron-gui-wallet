@@ -4,6 +4,7 @@ import { dialog, shell } from "electron";
 import isDev from "electron-is-dev";
 import { autoUpdater } from "electron-updater";
 import { app } from "electron";
+import { t } from "./i18n";
 
 const RELEASES_URL =
   "https://github.com/Beldex-coin/beldex-electron-gui-wallet/releases/latest";
@@ -138,10 +139,10 @@ async function showUpdateDialog(mainWindow) {
   const LATER_BUTTON = 1;
   const options = {
     type: "info",
-    buttons: ["Restart Wallet", "Later"],
-    title: "Beldex Electron Wallet update available",
-    message: "There is a new version of Beldex Electron Wallet available.",
-    detail: "Press Restart Wallet to apply the update",
+    buttons: [t("dialog.restart.ok"), t("buttons.later")],
+    title: t("dialog.update.availableTitle"),
+    message: t("dialog.update.readyMessage"),
+    detail: t("dialog.update.readyDetail"),
     defaultId: LATER_BUTTON,
     cancelId: RESTART_BUTTON
   };
@@ -154,11 +155,10 @@ async function showManualUpdateDialog(mainWindow, latestVersion) {
   const LATER_BUTTON = 1;
   const options = {
     type: "info",
-    buttons: ["Download Update", "Later"],
-    title: "Beldex Electron Wallet update available",
-    message: `Beldex Electron Wallet v${latestVersion} is available.`,
-    detail:
-      "Automatic updates aren't supported for this package format. Please download and install the latest version manually.",
+    buttons: [t("buttons.downloadUpdate"), t("buttons.later")],
+    title: t("dialog.update.availableTitle"),
+    message: t("dialog.update.versionMessage", { version: latestVersion }),
+    detail: t("dialog.update.manualDetail"),
     defaultId: LATER_BUTTON,
     cancelId: LATER_BUTTON
   };
@@ -172,10 +172,9 @@ async function showManualUpdateDialog(mainWindow, latestVersion) {
 async function showCannotUpdateDialog(mainWindow) {
   const options = {
     type: "error",
-    buttons: ["Ok"],
-    title: "Cannot update",
-    message:
-      "Beldex Electron Wallet failed to update but there is a new version available. Please go to https://beldex.io/ and install the new version manually."
+    buttons: [t("dialog.buttons.ok")],
+    title: t("dialog.update.failedTitle"),
+    message: t("dialog.update.failedMessage")
   };
 
   await dialog.showMessageBox(mainWindow, options);

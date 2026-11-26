@@ -142,9 +142,15 @@ export default {
           value: record.backup_owner
         },
         { label: this.$t("fieldLabels.address"), value: record.value_wallet },
-        { label: "BChat ID", value: record.value_bchat },
-        { label: "Belnet ID", value: record.value_belnet },
-        { label: "ETH", value: record.value_eth_addr }
+        {
+          label: this.$t("fieldLabels.bchatIdTitle"),
+          value: record.value_bchat
+        },
+        {
+          label: this.$t("fieldLabels.belnetId"),
+          value: record.value_belnet
+        },
+        { label: this.$t("fieldLabels.eth"), value: record.value_eth_addr }
       ].filter(row => row.value);
     }
   }),

@@ -11,7 +11,8 @@ import {
 import { version, productName } from "../../package.json";
 import { Backend } from "./modules/backend";
 import { checkForUpdate } from "./auto-updater";
-import menuTemplate from "./menu";
+import buildMenuTemplate from "./menu";
+import { t, onLocaleChange, setLocale } from "./i18n";
 import isDev from "electron-is-dev";
 const portscanner = require("portscanner");
 const windowStateKeeper = require("electron-window-state");
@@ -181,6 +182,33 @@ function isAllowedWindowOpenUrl(url) {
   }
 }
 
+// Quasar's LocalStorage tags string values as "__q_strn|<value>".
+const QUASAR_STRING_PREFIX = "__q_strn|";
+
+// Applies the language the renderer saved (key "language") to the main
+// process, for dialogs shown before the backend WebSocket connects. Never
+// rejects: on any failure the current locale is kept. setLocale() ignores
+// anything that isn't a bundled locale code.
+function syncLocaleFromRenderer() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return Promise.resolve();
+  }
+  return mainWindow.webContents
+    .executeJavaScript('window.localStorage.getItem("language")')
+    .then(raw => {
+      if (typeof raw === "string") {
+        setLocale(
+          raw.startsWith(QUASAR_STRING_PREFIX)
+            ? raw.slice(QUASAR_STRING_PREFIX.length)
+            : raw
+        );
+      }
+    })
+    .catch(err => {
+      console.warn("Could not read UI language from renderer:", err.message);
+    });
+}
+
 function createWindow() {
   /**
    * Initial window options
@@ -306,19 +334,28 @@ function createWindow() {
           startingToken = config.token;
           mainWindow.webContents.send("initialize", config);
         } else {
-          dialog.showMessageBox(
-            mainWindow,
-            {
-              title: "Startup error",
-              message: `Beldex Wallet is already open, or port ${config.port} is in use`,
-              type: "error",
-              buttons: ["ok"]
-            },
-            () => {
+          // The backend never starts here, so the renderer can't send its
+          // language over "core/init". Read it straight from the page's
+          // localStorage instead, so this dialog matches the UI language
+          // even on a first launch (no saved ui-locale.json yet).
+          // showMessageBox() returns a Promise and ignores a callback
+          // argument (since Electron 6), so quit once it settles - the old
+          // callback form never ran and left a blank window behind.
+          syncLocaleFromRenderer()
+            .then(() =>
+              dialog.showMessageBox(mainWindow, {
+                title: t("dialog.startupError.title"),
+                message: t("dialog.startupError.message", {
+                  port: config.port
+                }),
+                type: "error",
+                buttons: [t("dialog.buttons.ok")]
+              })
+            )
+            .then(() => {
               showConfirmClose = false;
               app.quit();
-            }
-          );
+            });
         }
       });
     });
@@ -408,8 +445,10 @@ app.on("ready", () => {
     }
   );
   if (process.platform === "darwin") {
-    const menu = Menu.buildFromTemplate(menuTemplate);
-    Menu.setApplicationMenu(menu);
+    const applyAppMenu = () =>
+      Menu.setApplicationMenu(Menu.buildFromTemplate(buildMenuTemplate()));
+    applyAppMenu();
+    onLocaleChange(applyAppMenu);
   }
   createWindow();
 });

@@ -2,6 +2,8 @@ import { Daemon } from "./daemon";
 import { WalletRPC } from "./wallet-rpc";
 const { Swap } = require("./swap");
 import { SCEE } from "./SCEE-Node";
+import { errorTextFields } from "./process-supervisor";
+import { t, setLocale } from "../i18n";
 import { dialog } from "electron";
 import semver from "semver";
 import axios from "axios";
@@ -11,6 +13,7 @@ const bunyan = require("bunyan");
 const WebSocket = require("ws");
 const electron = require("electron");
 const os = require("os");
+const { execFileSync } = require("child_process");
 const fs = require("fs-extra");
 const upath = require("upath");
 const path = require("path");
@@ -208,7 +211,7 @@ export class Backend {
         this.daemon.killProcess();
         this.send("show_notification", {
           type: "negative",
-          message: error.message,
+          ...errorTextFields(error),
           timeout: 3000
         });
         this.send("set_app_data", {
@@ -474,6 +477,7 @@ export class Backend {
 
     switch (data.method) {
       case "set_language":
+        setLocale(params.lang);
         this.send("set_language", { lang: params.lang });
         break;
       case "quick_save_config":
@@ -544,6 +548,9 @@ export class Backend {
         break;
       }
       case "init":
+        // The renderer passes its saved UI language so native dialogs and
+        // notifications from this process use it too.
+        setLocale(params.lang);
         this.startup();
         break;
 
@@ -581,7 +588,7 @@ export class Backend {
             type: "negative",
             i18n: [
               "notification.errors.errorSavingItem",
-              { item: "CSV Report" }
+              { item: { i18n: "strings.csvReport" } }
             ],
             timeout: 2000
           });
@@ -592,9 +599,14 @@ export class Backend {
         );
         dialog
           .showSaveDialog(this.mainWindow, {
-            title: "Save CSV Report",
+            title: t("dialog.saveCsvReport.title"),
             defaultPath: path.join(os.homedir(), defaultFilename),
-            filters: [{ name: "CSV (Comma delimited)", extensions: ["csv"] }]
+            filters: [
+              {
+                name: t("dialog.saveCsvReport.filterName"),
+                extensions: ["csv"]
+              }
+            ]
           })
           .then(result => {
             if (!result.canceled && result.filePath) {
@@ -604,7 +616,7 @@ export class Backend {
                     type: "negative",
                     i18n: [
                       "notification.errors.errorSavingItem",
-                      { item: "CSV Report" }
+                      { item: { i18n: "strings.csvReport" } }
                     ],
                     timeout: 2000
                   });
@@ -612,7 +624,10 @@ export class Backend {
                   this.send("show_notification", {
                     i18n: [
                       "notification.positive.itemSaved",
-                      { item: "CSV Report", filename: result.filePath }
+                      {
+                        item: { i18n: "strings.csvReport" },
+                        filename: result.filePath
+                      }
                     ],
                     timeout: 2000
                   });
@@ -635,7 +650,10 @@ export class Backend {
       case "save_png": {
         dialog
           .showSaveDialog(this.mainWindow, {
-            title: "Save " + params.type,
+            title:
+              params.type === "QR Code"
+                ? t("menuItems.saveQR")
+                : "Save " + params.type,
             filters: [{ name: "PNG", extensions: ["png"] }],
             defaultPath: os.homedir()
           })
@@ -892,14 +910,12 @@ export class Backend {
         if (!created && os.platform() === "win32") {
           const response = dialog.showMessageBoxSync(this.mainWindow, {
             type: "question",
-            buttons: ["Allow access", "Not now"],
+            buttons: [t("buttons.allowAccess"), t("buttons.notNow")],
             defaultId: 0,
             cancelId: 1,
-            title: "Wallet folder blocked by Windows",
-            message:
-              "Beldex Wallet needs permission to set up its wallet folder.",
-            detail:
-              'Click "Allow access" to continue. Windows may ask you to confirm as an administrator.'
+            title: t("dialog.folderBlocked.title"),
+            message: t("dialog.folderBlocked.message"),
+            detail: t("dialog.folderBlocked.detail")
           });
 
           if (response === 0) {
@@ -1102,7 +1118,7 @@ export class Backend {
                     .catch(fallbackError => {
                       this.send("show_notification", {
                         type: "negative",
-                        message: fallbackError.message,
+                        ...errorTextFields(fallbackError),
                         timeout: 3000
                       });
                       this.send("set_app_data", {
@@ -1122,7 +1138,7 @@ export class Backend {
                 } else {
                   this.send("show_notification", {
                     type: "negative",
-                    message: error.message,
+                    ...errorTextFields(error),
                     timeout: 3000
                   });
                 }

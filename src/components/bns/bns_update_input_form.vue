@@ -380,17 +380,17 @@ export default {
         this.ownerAddress &&
         this.ownerAddress === this.record.owner
       ) {
-        this.toastmsg("same owner address");
+        this.toastmsg(this.$t("notification.errors.bnsSameOwnerAddress"));
         return;
       }
       if (this.contentUpdate === "Values" && this.addressRef) {
         this.$v.address.$touch();
         if (this.$v.address.$error) {
-          this.toastmsg("Invalid Address");
+          this.toastmsg(this.$t("notification.errors.invalidAddress"));
           return;
         }
         if (this.address === this.record.value_wallet) {
-          this.toastmsg("same wallet address");
+          this.toastmsg(this.$t("notification.errors.bnsSameWalletAddress"));
           return;
         }
       }
@@ -398,14 +398,14 @@ export default {
       if (this.contentUpdate === "Values" && this.bchatIdRef) {
         this.$v.bchatId.$touch();
         if (this.$v.bchatId.$error) {
-          this.toastmsg("Invalid Bchat Id");
+          this.toastmsg(this.$t("notification.errors.invalidBchatIdInput"));
           return;
         }
 
         if (
           this.bchatId.toLowerCase() === this.record.value_bchat.toLowerCase()
         ) {
-          this.toastmsg("same Bchat id");
+          this.toastmsg(this.$t("notification.errors.bnsSameBchatId"));
           return;
         }
       }
@@ -413,13 +413,13 @@ export default {
       if (this.contentUpdate === "Values" && this.belnetIdRef) {
         this.$v.belnetId.$touch();
         if (this.$v.belnetId.$error) {
-          this.toastmsg("Invalid Belnet Id");
+          this.toastmsg(this.$t("notification.errors.invalidBelnetId"));
           return;
         }
         if (
           this.belnetId.toLowerCase() === this.record.value_belnet.toLowerCase()
         ) {
-          this.toastmsg("same Belnet id");
+          this.toastmsg(this.$t("notification.errors.bnsSameBelnetId"));
           return;
         }
       }
@@ -427,14 +427,14 @@ export default {
       if (this.contentUpdate === "Values" && this.ethAddressRef) {
         this.$v.ethAddress.$touch();
         if (this.$v.ethAddress.$error) {
-          this.toastmsg("Invalid ETH Address");
+          this.toastmsg(this.$t("notification.errors.invalidEthAddress"));
           return;
         }
         if (
           this.ethAddress.toLowerCase() ===
           this.record.value_eth_addr.toLowerCase()
         ) {
-          this.toastmsg("same ETH Address");
+          this.toastmsg(this.$t("notification.errors.bnsSameEthAddress"));
           return;
         }
       }

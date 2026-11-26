@@ -13,7 +13,9 @@ import {
   formatRPCError,
   getProcessFailureDetails,
   clearStartTimers,
-  terminateProcess
+  terminateProcess,
+  localizedError,
+  rpcErrorI18n
 } from "./process-supervisor";
 
 const LOCAL_DAEMON_START_TIMEOUT_MS =
@@ -130,8 +132,15 @@ export class Daemon {
             resolve();
           } else {
             reject(
-              new Error(
-                formatRPCError(data.error, "Could not connect to remote daemon")
+              localizedError(
+                formatRPCError(
+                  data.error,
+                  "Could not connect to remote daemon"
+                ),
+                rpcErrorI18n(
+                  data.error,
+                  "notification.errors.daemonRemoteConnectFailed"
+                )
               )
             );
           }
@@ -184,7 +193,12 @@ export class Daemon {
 
       args.push("--log-file", path.join(dirs[net_type], "logs", "beldexd.log"));
       if (daemon.rpc_bind_ip !== "127.0.0.1") {
-        reject(new Error("Local daemon RPC must bind to 127.0.0.1 only."));
+        reject(
+          localizedError(
+            "Local daemon RPC must bind to 127.0.0.1 only.",
+            "notification.errors.daemonBindLocalOnly"
+          )
+        );
         return;
       }
 
@@ -270,12 +284,13 @@ export class Daemon {
                 process.stderr.write(`Daemon: ${err}`);
               }
               finishStart(
-                new Error(
+                localizedError(
                   getProcessFailureDetails(
                     "Failed to start local daemon",
                     this.stderrTail,
                     this.stdoutTail
-                  )
+                  ),
+                  "notification.errors.daemonStartFailed"
                 )
               );
             });
@@ -287,12 +302,13 @@ export class Daemon {
               this.agent.destroy();
               if (!didSettle) {
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       `Local daemon exited with code ${code}`,
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    ["notification.errors.daemonExited", { code }]
                   )
                 );
               }
@@ -312,12 +328,13 @@ export class Daemon {
                 }
                 this.killProcess();
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       "Timed out while starting local daemon",
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    "notification.errors.daemonStartTimeout"
                   )
                 );
               }, LOCAL_DAEMON_START_TIMEOUT_MS);
@@ -361,7 +378,7 @@ export class Daemon {
                   } else {
                     this.killProcess();
                     finishStart(
-                      new Error(
+                      localizedError(
                         getProcessFailureDetails(
                           formatRPCError(
                             data.error,
@@ -369,6 +386,10 @@ export class Daemon {
                           ),
                           this.stderrTail,
                           this.stdoutTail
+                        ),
+                        rpcErrorI18n(
+                          data.error,
+                          "notification.errors.daemonLocalConnectFailed"
                         )
                       )
                     );
@@ -377,7 +398,12 @@ export class Daemon {
               });
             }, START_POLL_INTERVAL_MS);
           } else {
-            reject(new Error(`Local daemon port ${this.port} is in use`));
+            reject(
+              localizedError(`Local daemon port ${this.port} is in use`, [
+                "notification.errors.daemonPortInUse",
+                { port: this.port }
+              ])
+            );
           }
         });
     });
@@ -797,6 +823,7 @@ export class Daemon {
             error: {
               code: -1,
               message: "Cannot connect to daemon-rpc",
+              i18n: "notification.errors.cannotConnectDaemonRpc",
               cause: error.cause || error
             }
           };

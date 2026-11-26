@@ -24,7 +24,6 @@ export default {
     restoreViewOnlyWallet: "Restore view-only wallet",
     contacts: "Contacts",
     copyAddress: "Copy Address",
-    openInWallet: "Open in wallet",
     startOver: "Start Over",
     copyData: "Copy Data",
     copy: "Copy",
@@ -79,7 +78,11 @@ export default {
     max: "Max",
     paste: "Paste",
     bnsUpdate: "BNS Update",
-    bnsRenew: "BNS Renew"
+    bnsRenew: "BNS Renew",
+    downloadUpdate: "Download Update",
+    later: "Later",
+    allowAccess: "Allow access",
+    notNow: "Not now"
   },
   dialog: {
     // Generic buttons
@@ -295,6 +298,32 @@ export default {
       message:
         "Unlocking a partial stake in a node will also unstake for any other participants, if staking in a shared node its best to let the operator and other participants know you are unstaking.",
       ok: "Continue"
+    },
+    update: {
+      availableTitle: "Beldex Electron Wallet update available",
+      readyMessage:
+        "There is a new version of Beldex Electron Wallet available.",
+      readyDetail: "Press Restart Wallet to apply the update",
+      versionMessage: "Beldex Electron Wallet v{version} is available.",
+      manualDetail:
+        "Automatic updates aren't supported for this package format. Please download and install the latest version manually.",
+      failedTitle: "Cannot update",
+      failedMessage:
+        "Beldex Electron Wallet failed to update but there is a new version available. Please go to https://beldex.io/ and install the new version manually."
+    },
+    startupError: {
+      title: "Startup error",
+      message: "Beldex Wallet is already open, or port {port} is in use"
+    },
+    saveCsvReport: {
+      title: "Save CSV Report",
+      filterName: "CSV (Comma delimited)"
+    },
+    folderBlocked: {
+      title: "Wallet folder blocked by Windows",
+      message: "Beldex Wallet needs permission to set up its wallet folder.",
+      detail:
+        'Click "Allow access" to continue. Windows may ask you to confirm as an administrator.'
     }
   },
   fieldLabels: {
@@ -389,7 +418,8 @@ export default {
     walletAddress: "Wallet address",
     privateViewkey: "Private viewkey",
     privateSpendkey: "Private spendkey",
-    year: "Year"
+    year: "Year",
+    memo: "Memo"
   },
   footer: {
     ready: "Synchronized",
@@ -437,7 +467,11 @@ export default {
     showQRCode: "Show QR Code",
     switchWallet: "Switch Wallet",
     viewOnExplorer: "View on explorer",
-    favourite: "Favourite"
+    favourite: "Favourite",
+    appMenu: {
+      view: "View",
+      learnMore: "Learn More"
+    }
   },
   notification: {
     positive: {
@@ -475,7 +509,8 @@ export default {
       signatureCopied: "Signature copied to clipboard",
       signatureVerified: "Signature verified",
       stakeSuccess: "Successfully staked",
-      transactionNotesSaved: "Transaction notes saved"
+      transactionNotesSaved: "Transaction notes saved",
+      paymentReceivedAmount: "You received {amount} BDX"
     },
     errors: {
       banningPeer: "Error banning peer",
@@ -563,7 +598,36 @@ export default {
       walletPathNotFound: "Wallet data storage path not found",
       walletPathCreateFailed: "Failed to create wallet data storage directory",
       zeroAmount: "Amount must be greater than zero",
-      greaterHeight: "Entered value is greater than current block height"
+      greaterHeight: "Entered value is greater than current block height",
+      walletRpcNotFound:
+        "Failed to find Beldex Wallet RPC. Please make sure your anti-virus has not removed it.",
+      walletRpcStartFailed: "Failed to start wallet RPC",
+      walletRpcExited: "Wallet RPC exited with code {code}",
+      walletRpcStartTimeout: "Timed out while starting wallet RPC",
+      walletRpcPortInUse: "Wallet RPC port {port} is in use",
+      walletRpcConnectFailed: "Could not connect to wallet RPC",
+      cannotConnectWalletRpc: "Cannot connect to wallet-rpc",
+      relayTransactionFailed: "Failed to relay transaction",
+      invalidRelayResponse: "Invalid format of relay_tx RPC return message",
+      incorrectRpcResult: "Incorrect result from {endpoint} RPC call",
+      bnsNameAlreadyRegistered:
+        "Cannot buy a BNS name that is already registered",
+      transactionTooBigSweep:
+        "Transaction is too big, please do the sweep_all from [masternode -> stakings]",
+      cannotConnectDaemonRpc: "Cannot connect to daemon-rpc",
+      daemonBindLocalOnly: "Local daemon RPC must bind to 127.0.0.1 only.",
+      daemonStartFailed: "Failed to start local daemon",
+      daemonExited: "Local daemon exited with code {code}",
+      daemonStartTimeout: "Timed out while starting local daemon",
+      daemonLocalConnectFailed: "Could not connect to local daemon",
+      daemonPortInUse: "Local daemon port {port} is in use",
+      daemonRemoteConnectFailed: "Could not connect to remote daemon",
+      swapExpectedAmount: "{error}. Expected: {amount}",
+      bnsSameOwnerAddress: "Same owner address",
+      bnsSameWalletAddress: "Same wallet address",
+      bnsSameBchatId: "Same BChat ID",
+      bnsSameBelnetId: "Same Belnet ID",
+      bnsSameEthAddress: "Same ETH address"
     },
     warnings: {
       retryingBackend: "Retrying backend connection...",
@@ -575,7 +639,8 @@ export default {
       usingLocalNode: "Could not access remote node, switching to local only",
       localNodeFailedUsingRemote:
         "Local node failed to start, using remote node",
-      usingRemoteNode: "beldexd not found, using remote node"
+      usingRemoteNode: "beldexd not found, using remote node",
+      warningPrefix: "Warning: {message}"
     }
   },
   placeholders: {
@@ -634,6 +699,7 @@ export default {
     bnsValueEth: "Enter ETH value"
   },
   strings: {
+    csvReport: "CSV Report",
     transactionNotesHint:
       "The notes are saved to remark the details about the transaction. You can change this by hitting edit note.",
     durationYear: "{count} Year",
@@ -668,7 +734,7 @@ export default {
       subAddressIndex: "Index {index}",
       //new design vamp
       primaryAccount: "Primary Account",
-      shareToReceive: "Share this address to receive BDX"
+      scanToSend: "Scan to send BDX to this wallet"
     },
     advancedOptions: "Advanced Settings",
     availableBalance: "Available balance",
@@ -683,6 +749,7 @@ export default {
     privacyCurrencies: "Privacy Currencies",
     allCurrencies: "All Currencies",
     noCoinsFound: "No coins found",
+    deregisteredNode: "Deregistered node",
     deregisteredNodes: "Deregistered Nodes",
     none: "None",
     pageInternalError: "Internal Error",
@@ -907,7 +974,7 @@ export default {
       "There are no masternodes currently available for contribution.",
     masterNodeDetails: {
       contributors: "Contributors",
-      lastRewardBlockHeight: "Last reward block height",
+      lastRewardBlockHeight: "Last reward height",
       lastUptimeProof: "Last uptime proof",
       noUptimeProof: "Never",
       maxContribution: "Max contribution",
@@ -945,6 +1012,8 @@ export default {
       date: "Date",
       filterByDate: "Filter by date",
       clearDateRange: "Clear date filter",
+      filtersLabel: "Filters",
+      filteredCount: "{shown} of {total} transactions",
       tabs: {
         incoming: "Incoming",
         outgoing: "Outgoing"
@@ -978,7 +1047,8 @@ export default {
       "View only mode. Please load full wallet in order to send coins.",
     website: "website",
     privacy: "Privacy",
-    normal: "Normal"
+    normal: "Normal",
+    unitKbps: "Kb/s"
   },
   titles: {
     addressBook: "Address Book",
@@ -1189,7 +1259,10 @@ export default {
       network: "NETWORK",
       giveCorrectAddress:
         "Please make sure to enter the correct address for the selected chain. Otherwise you will lose your funds.",
-      swapType: "Swap Type"
+      swapType: "Swap Type",
+      extraIdNotice:
+        "Please specify the {extraId} for your {coin} receiving address if your wallet provides it. Your transaction will not go through if you omit it. If your wallet doesn't require a {extraId}, remove the tick.",
+      blocksCount: "{count} Blocks"
     }
   }
 };

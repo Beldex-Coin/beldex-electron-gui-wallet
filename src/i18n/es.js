@@ -22,7 +22,6 @@ export default {
     restoreViewOnlyWallet: "Restaurar billetera de solo lectura",
     contacts: "CONTACTOS",
     copyAddress: "COPIAR DIRECCIÓN",
-    openInWallet: "Abrir en la billetera",
     copyData: "Copiar datos",
     copy: "Copiar",
     copyJson: "Copiar JSON",
@@ -76,6 +75,10 @@ export default {
     add: "Agregar",
     bnsUpdate: "Actualización BNS",
     bnsRenew: "Renovar BNS",
+    downloadUpdate: "Descargar actualización",
+    later: "Más tarde",
+    allowAccess: "Permitir acceso",
+    notNow: "Ahora no",
     goToStake: "Ir a staking",
     clearForm: "Borrar todo",
     authorizeTransfer: "Autorizar transferencia",
@@ -294,6 +297,33 @@ export default {
         "Liberar una participación parcial a un nodo hará que el resto de participaciones de otras personas también se liberen. Si se trata de una participación a un nodo compartido, estaría bien que comunicara sus intenciones al operador y al resto de participantes.",
       ok: "CONTINUAR"
     },
+    update: {
+      availableTitle: "Actualización de Beldex Electron Wallet disponible",
+      readyMessage:
+        "Hay una nueva versión de Beldex Electron Wallet disponible.",
+      readyDetail: "Pulsa «Reiniciar billetera» para aplicar la actualización.",
+      versionMessage: "Beldex Electron Wallet v{version} está disponible.",
+      manualDetail:
+        "Las actualizaciones automáticas no son compatibles con este formato de paquete. Por favor, descarga e instala la última versión manualmente.",
+      failedTitle: "No se puede actualizar",
+      failedMessage:
+        "Beldex Electron Wallet no pudo actualizarse, pero hay una nueva versión disponible. Por favor, visita https://beldex.io/ e instala la nueva versión manualmente."
+    },
+    startupError: {
+      title: "Error al iniciar",
+      message: "Beldex Wallet ya está abierta, o el puerto {port} está en uso."
+    },
+    saveCsvReport: {
+      title: "Guardar informe CSV",
+      filterName: "CSV (delimitado por comas)"
+    },
+    folderBlocked: {
+      title: "Carpeta de la billetera bloqueada por Windows",
+      message:
+        "Beldex Wallet necesita permiso para configurar su carpeta de billetera.",
+      detail:
+        "Haz clic en «Permitir acceso» para continuar. Es posible que Windows te pida confirmar como administrador."
+    },
     signature: {
       title: "Firma",
       message:
@@ -394,6 +424,7 @@ export default {
     privateViewkey: "Clave privada de visualización (viewkey)",
     privateSpendkey: "Clave privada de gasto (spendkey)",
     year: "Año",
+    memo: "Nota",
     values: "Valores",
     recipientAddressBns: "Dirección del destinatario / nombre BNS"
   },
@@ -442,6 +473,10 @@ export default {
     switchWallet: "Cambiar de monedero",
     viewOnExplorer: "Ver en el explorador",
     favourite: "Favorito",
+    appMenu: {
+      view: "Ver",
+      learnMore: "Más información"
+    },
     walletMenuTitle: "Billetera",
     copyBchatId: "Copiar ID de bchat"
   },
@@ -483,7 +518,8 @@ export default {
       signatureCopied: "Firma copiada al portapapeles",
       signatureVerified: "Firma verificada",
       stakeSuccess: "Participación retenida correctamente",
-      transactionNotesSaved: "Notas de la transacción guardadas"
+      transactionNotesSaved: "Notas de la transacción guardadas",
+      paymentReceivedAmount: "Has recibido {amount} BDX."
     },
     errors: {
       banningPeer: "Error al vetar el par",
@@ -577,6 +613,42 @@ export default {
       zeroAmount: "La cantidad debe ser mayor que cero",
       greaterHeight:
         "El valor ingresado es mayor que la altura del bloque actual",
+      walletRpcNotFound:
+        "No se pudo encontrar el RPC de Beldex Wallet. Asegúrate de que tu antivirus no lo haya eliminado.",
+      walletRpcStartFailed: "Error al iniciar el RPC de la billetera",
+      walletRpcExited: "El RPC de la billetera finalizó con el código {code}.",
+      walletRpcStartTimeout:
+        "Se agotó el tiempo de espera al iniciar el RPC de la billetera.",
+      walletRpcPortInUse:
+        "El puerto {port} del RPC de la billetera está en uso.",
+      walletRpcConnectFailed: "No se pudo conectar al RPC de la billetera.",
+      cannotConnectWalletRpc:
+        "No se puede conectar al RPC de la billetera (wallet-rpc).",
+      relayTransactionFailed: "Error al transmitir la transacción.",
+      invalidRelayResponse:
+        "Formato no válido en el mensaje de respuesta del RPC «relay_tx».",
+      incorrectRpcResult:
+        "Resultado incorrecto de la llamada RPC a {endpoint}.",
+      bnsNameAlreadyRegistered:
+        "No se puede comprar un nombre BNS que ya está registrado.",
+      transactionTooBigSweep:
+        "La transacción es demasiado grande; por favor, utiliza la función «sweep_all» en [masternode -> stakings].",
+      cannotConnectDaemonRpc: "No se puede conectar al RPC del daemon.",
+      daemonBindLocalOnly:
+        "El RPC del daemon local debe estar vinculado únicamente a 127.0.0.1.",
+      daemonStartFailed: "Error al iniciar el daemon local.",
+      daemonExited: "El daemon local finalizó con el código {code}.",
+      daemonStartTimeout:
+        "Se agotó el tiempo de espera al iniciar el daemon local.",
+      daemonLocalConnectFailed: "No se pudo conectar al daemon local.",
+      daemonPortInUse: "El puerto {port} del daemon local está en uso.",
+      daemonRemoteConnectFailed: "No se pudo conectar al daemon remoto.",
+      swapExpectedAmount: "{error}. Esperado: {amount}",
+      bnsSameOwnerAddress: "Misma dirección del propietario",
+      bnsSameWalletAddress: "Misma dirección de billetera",
+      bnsSameBchatId: "Mismo ID de BChat",
+      bnsSameBelnetId: "Mismo ID de Belnet",
+      bnsSameEthAddress: "Misma dirección ETH",
       decryptBNSRecord:
         "El registro BNS indicado no existe o no pertenece a esta billetera"
     },
@@ -590,6 +662,7 @@ export default {
       localNodeFailedUsingRemote:
         "No se pudo iniciar el nodo local, utilizando nodo remoto",
       usingRemoteNode: "beldexd no encontrado, utilizando nodo remoto",
+      warningPrefix: "Advertencia: {message}",
       retryingRemoteNode:
         "Todavía intentando contactar al nodo remoto (intento {attempt} de {total})..."
     }
@@ -653,6 +726,7 @@ export default {
     bnsValueEth: "Ingrese el valor ETH"
   },
   strings: {
+    csvReport: "Informe CSV",
     transactionNotesHint:
       "Las notas se guardan para anotar los detalles de la transacción. Puedes cambiarlas pulsando en editar notas.",
     durationYear: "{count} año",
@@ -681,7 +755,7 @@ export default {
       subAddress: "Dirección auxiliar",
       subAddressIndex: "Índice {index}",
       primaryAccount: "Cuenta principal",
-      shareToReceive: "Comparte esta dirección para recibir BDX"
+      scanToSend: "Escanea para enviar BDX a esta billetera"
     },
     advancedOptions: "Opciones avanzadas",
     awaitingConfirmation: "En espera de confirmación",
@@ -776,9 +850,9 @@ export default {
     paymentID: "ID de pago",
     peerList: "Lista de pares",
     peersConnected: "{count} Conectado",
-    peerStateSynced: "Synced",
-    peerStateSynchronizing: "Synchronizing",
-    peerStateConnecting: "Connecting",
+    peerStateSynced: "Sincronizado",
+    peerStateSynchronizing: "Sincronizando",
+    peerStateConnecting: "Conectando",
     priorityOptions: {
       automatic: "Automática",
       slow: "Lenta",
@@ -814,7 +888,7 @@ export default {
       "Actualmente no hay nodos maestros disponibles para contribuir",
     masterNodeDetails: {
       contributors: "Colaboradores",
-      lastRewardBlockHeight: "Altura del último bloque de recompensa",
+      lastRewardBlockHeight: "Altura de la última recompensa",
       lastUptimeProof: "Última prueba de tiempo de actividad",
       noUptimeProof: "Nunca",
       maxContribution: "Contribución máxima",
@@ -865,6 +939,8 @@ export default {
       date: "Fecha",
       filterByDate: "Filtrar por fecha",
       clearDateRange: "Borrar filtro de fecha",
+      filtersLabel: "Filtros",
+      filteredCount: "{shown} de {total} transacciones",
       types: {
         all: "Todas",
         incoming: "Recibir",
@@ -899,6 +975,7 @@ export default {
     website: "sitio web",
     privacy: "Privacidad",
     normal: "Normal",
+    unitKbps: "Kb/s",
     aboutPanel: {
       walletVersion: "Versión de la billetera",
       daemonVersion: "Versión del demonio",
@@ -917,6 +994,7 @@ export default {
     privacyCurrencies: "Monedas centradas en la privacidad",
     allCurrencies: "Todas las monedas",
     noCoinsFound: "No se encontraron monedas",
+    deregisteredNode: "Nodo dado de baja",
     deregisteredNodes: "Nodos dados de baja",
     none: "Ninguno",
     pageInternalError: "Error interno",
@@ -1215,7 +1293,10 @@ export default {
       network: "RED",
       giveCorrectAddress:
         "Por favor, asegúrese de ingresar la dirección correcta para la red seleccionada. De lo contrario, perderá sus fondos.",
-      swapType: "Tipo de swap"
+      swapType: "Tipo de swap",
+      extraIdNotice:
+        "Por favor, especifica el {extraId} para tu dirección de recepción de {coin}, si tu billetera lo proporciona. Si lo omites, la transacción no podrá realizarse. Si tu billetera no requiere un {extraId}, desmarca la casilla.",
+      blocksCount: "{count} bloques"
     },
     bnsNames: "Nombres BNS",
     masternode: "Masternode",

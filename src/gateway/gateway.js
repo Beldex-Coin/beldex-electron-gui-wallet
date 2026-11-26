@@ -246,7 +246,12 @@ export class Gateway extends EventEmitter {
         code: 2 // Loading config
       }
     });
-    this.send("core", "init");
+    // Tell the backend the UI language, for its native dialogs and
+    // notifications (later changes go through "set_language").
+    const lang = LocalStorage.has("language")
+      ? LocalStorage.getItem("language")
+      : "en-us";
+    this.send("core", "init", { lang });
   }
 
   confirmClose(msg, restart = false) {
@@ -330,7 +335,21 @@ export class Gateway extends EventEmitter {
   }
 
   geti18n(key) {
-    return Array.isArray(key) ? i18n.t(...key) : i18n.t(key);
+    if (!Array.isArray(key)) return i18n.t(key);
+    const [path, rawParams, ...rest] = key;
+    let params = rawParams;
+    if (params && typeof params === "object") {
+      // allow params like { item: { i18n: "strings.x" } } to be translated
+      params = Object.fromEntries(
+        Object.entries(params).map(([k, v]) => [
+          k,
+          v && typeof v === "object" && typeof v.i18n === "string"
+            ? i18n.t(v.i18n)
+            : v
+        ])
+      );
+    }
+    return i18n.t(path, params, ...rest);
   }
 
   receive(message) {

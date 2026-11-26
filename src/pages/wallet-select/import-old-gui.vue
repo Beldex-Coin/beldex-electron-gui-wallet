@@ -59,20 +59,22 @@ export default {
     theme: state => state.gateway.app.config.appearance.theme,
     directories: state => state.gateway.wallets.directories,
     old_gui_import_status: state => state.gateway.old_gui_import_status,
-    selectOptions: () => [
-      {
-        label: "Main",
-        value: "mainnet"
-      },
-      {
-        label: "Staging",
-        value: "stagenet"
-      },
-      {
-        label: "Test",
-        value: "testnet"
-      }
-    ],
+    selectOptions() {
+      return [
+        {
+          label: this.$t("strings.netTypes.mainnet"),
+          value: "mainnet"
+        },
+        {
+          label: this.$t("strings.netTypes.stagenet"),
+          value: "stagenet"
+        },
+        {
+          label: this.$t("strings.netTypes.testnet"),
+          value: "testnet"
+        }
+      ];
+    },
     selectedWallets() {
       return this.directory_state.filter(s => s.selected);
     }
