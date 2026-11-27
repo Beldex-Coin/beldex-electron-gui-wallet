@@ -85,6 +85,14 @@ export default {
     generateProof: "Создать доказательство"
   },
   dialog: {
+    updateAvailable: {
+      title: "Доступно обновление",
+      subtitle: "Beldex Electron Wallet",
+      message:
+        "Доступна {newVersion} Beldex Electron Wallet. Пожалуйста, обновите кошелёк с официального сайта Beldex.",
+      newVersion: "новая версия",
+      downloadLink: "Официальная ссылка для скачивания"
+    },
     // Generic buttons
     buttons: {
       ok: "ОК",

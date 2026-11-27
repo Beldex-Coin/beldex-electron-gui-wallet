@@ -174,38 +174,70 @@
       </q-page>
     </q-page-container>
 
-    <q-dialog ref="aboutModal" minimized>
-      <div class="about-modal">
-        <p class="q-my-sm">
-          {{ $t("strings.newVersionAvailable") }}
-        </p>
-
-        <div class="q-mt-md q-mb-lg external-links">
-          <p>
-            <a
-              href="#"
-              style="text-decoration: none"
-              @click="
-                openExternal('https://beldex.io/index.html#beldex-wallets')
-              "
-              >https://beldex.io/index.html#beldex-wallets</a
-            >
-            <q-btn
-              ref="copy"
-              color="primary"
-              padding="xs"
-              size="sm"
-              icon="content_copy"
-              style="margin-left: 8px"
-              @click="copyAddress"
-            />
-          </p>
+    <!-- Update available -->
+    <q-dialog ref="aboutModal">
+      <div class="beldex-dialog beldex-dialog--update">
+        <div class="beldex-dialog__head">
+          <div class="beldex-dialog__icon">
+            <img src="~assets/icons/update-download.svg" alt="" />
+          </div>
+          <div>
+            <h2 class="beldex-dialog__title">
+              {{ $t("dialog.updateAvailable.title") }}
+            </h2>
+            <p class="beldex-dialog__subtitle">
+              {{ $t("dialog.updateAvailable.subtitle") }}
+            </p>
+          </div>
         </div>
-        <q-btn
-          color="primary"
-          :label="$t('buttons.close')"
-          @click="showAbout(false)"
-        />
+
+        <div class="beldex-dialog__body">
+          <i18n
+            path="dialog.updateAvailable.message"
+            tag="p"
+            class="beldex-dialog__update-message"
+          >
+            <strong place="newVersion">{{
+              $t("dialog.updateAvailable.newVersion")
+            }}</strong>
+          </i18n>
+
+          <div>
+            <span class="beldex-label">{{
+              $t("dialog.updateAvailable.downloadLink")
+            }}</span>
+            <div
+              class="beldex-dialog__inset beldex-dialog__inset--copy q-mt-sm"
+            >
+              <a
+                href="#"
+                class="beldex-dialog__inset-text beldex-dialog__update-link"
+                @click.prevent="openExternal(downloadUrl)"
+                >{{ downloadUrl }}</a
+              >
+              <q-btn
+                class="beldex-dialog__copy"
+                flat
+                no-caps
+                :aria-label="$t('buttons.copy')"
+                @click="copyAddress"
+              >
+                <img src="~assets/icons/copy.svg" alt="" />
+                {{ $t("buttons.copy") }}
+              </q-btn>
+            </div>
+          </div>
+        </div>
+
+        <div class="beldex-dialog__actions">
+          <q-btn
+            class="beldex-btn"
+            unelevated
+            no-caps
+            :label="$t('buttons.close')"
+            @click="showAbout(false)"
+          />
+        </div>
       </div>
     </q-dialog>
   </q-layout>
@@ -236,6 +268,7 @@ export default {
   data() {
     return {
       version,
+      downloadUrl: "https://beldex.io/index.html#beldex-wallets",
       step: 1,
       key_image: {
         visible: false,
@@ -282,7 +315,7 @@ export default {
       else this.$refs.aboutModal.hide();
     },
     copyAddress() {
-      clipboard.writeText("https://beldex.io/index.html#beldex-wallets");
+      clipboard.writeText(this.downloadUrl);
       this.$q.notify({
         type: "positive",
         timeout: 1000,
@@ -694,6 +727,40 @@ export default {
       background-color: transparent;
       border: 0;
     }
+  }
+}
+// Update-available dialog: shared .beldex-dialog chrome, wider card and a
+// mono body text.
+.beldex-app .beldex-dialog.beldex-dialog--update {
+  width: 540px;
+
+  .beldex-dialog__update-message {
+    margin: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    line-height: 20px;
+    color: var(--beldex-text);
+
+    strong {
+      font-weight: 700;
+      color: var(--beldex-text-strong);
+    }
+  }
+
+  .beldex-dialog__update-link {
+    font-family: var(--beldex-font-mono);
+    color: var(--beldex-text-strong);
+    text-decoration: none;
+    word-break: break-all;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .beldex-dialog__actions .beldex-btn {
+    flex: 1 1 auto;
   }
 }
 </style>

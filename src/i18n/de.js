@@ -85,6 +85,14 @@ export default {
     generateProof: "Nachweis generieren"
   },
   dialog: {
+    updateAvailable: {
+      title: "Update verfügbar",
+      subtitle: "Beldex Electron Wallet",
+      message:
+        "Eine {newVersion} der Beldex Electron Wallet ist verfügbar. Bitte aktualisieren Sie Ihr Wallet über die offizielle Beldex-Website.",
+      newVersion: "neue Version",
+      downloadLink: "Offizieller Download-Link"
+    },
     // Generic buttons
     buttons: {
       ok: "OK",

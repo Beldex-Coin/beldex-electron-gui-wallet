@@ -85,6 +85,14 @@ export default {
     notNow: "Not now"
   },
   dialog: {
+    updateAvailable: {
+      title: "Update Available",
+      subtitle: "Beldex Electron Wallet",
+      message:
+        "There is a {newVersion} of Beldex Electron Wallet available. Please update your wallet from the Beldex official website.",
+      newVersion: "new version",
+      downloadLink: "Official Download Link"
+    },
     // Generic buttons
     buttons: {
       ok: "OK",

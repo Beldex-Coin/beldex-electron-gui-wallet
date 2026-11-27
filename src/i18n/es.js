@@ -86,6 +86,14 @@ export default {
     generateProof: "Generar prueba"
   },
   dialog: {
+    updateAvailable: {
+      title: "Actualización disponible",
+      subtitle: "Beldex Electron Wallet",
+      message:
+        "Hay una {newVersion} de Beldex Electron Wallet disponible. Por favor, actualiza tu billetera desde el sitio web oficial de Beldex.",
+      newVersion: "nueva versión",
+      downloadLink: "Enlace de descarga oficial"
+    },
     // Generic buttons
     buttons: {
       ok: "ACEPTAR",

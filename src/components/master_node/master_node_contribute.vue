@@ -84,7 +84,8 @@ export default {
       // details view is rendered, not when staking from the list)
       const detailsRef = this.$refs.masterNodeDetailsContribute;
       if (detailsRef) detailsRef.isVisible = false;
-      this.$emit("onChangeVisible", false);
+      // show the staking form again so the filled key/amount are visible
+      this.$emit("onChangeVisible", true);
       this.$emit("contribute", key, minContribution);
       this.$q.notify({
         type: "positive",

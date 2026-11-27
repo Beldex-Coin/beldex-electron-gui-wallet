@@ -1764,9 +1764,9 @@ body.beldex-app {
 // icon box, uppercase title and muted subtitle; footer = .beldex-dialog__actions.
 // The scrim applies to every q-dialog, including ones without a beldex-dialog card.
 .q-dialog > .q-dialog__backdrop {
-  // Beats Quasar's rgba(0,0,0,.4) backdrop; blur per frame "Scrim".
+  // Beats Quasar's rgba(0,0,0,.4) backdrop.
   background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(1px);
+  backdrop-filter: blur(5px);
 }
 
 .beldex-app .beldex-dialog {
@@ -1774,7 +1774,7 @@ body.beldex-app {
   width: 480px;
   max-width: 90vw;
   padding: 22px var(--beldex-space-7);
-  background-color: var(--beldex-bg);
+  background-color: transparent;
   border: 1px solid var(--beldex-border);
   border-radius: var(--beldex-radius-none);
   box-shadow: var(--beldex-shadow-panel);
@@ -2557,7 +2557,7 @@ footer {
 }
 .q-inner-loading {
   z-index: 2;
-  // Same scrim as the full-screen loader (Scrim).
+  // Same scrim as the full-screen loader.
   background-color: rgba(0, 0, 0, 0.72);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
