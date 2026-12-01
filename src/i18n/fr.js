@@ -54,7 +54,7 @@ export default {
     restoreWallet: "RESTAURER LE PORTEFEUILLE",
     refresh: "Rafraîchir",
     save: "SAUVEGARDER",
-    saveTxNotes: "SAUVEGARDER LES NOTES DE TRANSACTION",
+    saveTxNotes: "Sauvegarder les notes de transaction",
     selectLocation: "SÉLECTIONNEZ L'EMPLACEMENT",
     selectWalletFile: "SÉLECTIONNER LE FICHIER PORTEFEUILLE",
     send: "ENVOYER",
@@ -780,6 +780,7 @@ export default {
       bannedUntil: "Exclu jusqu'au {time}"
     },
     blockHeight: "Hauteur",
+    ringSize: "Taille de l’anneau",
     height: "Hauteur",
     cannotSign:
       "Vous ne pouvez pas vous connecter avec un portefeuille en lecture seule",

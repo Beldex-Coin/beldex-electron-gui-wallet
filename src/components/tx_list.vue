@@ -505,10 +505,11 @@ export default {
     margin-top: var(--beldex-space-3);
     font-family: var(--beldex-font-mono);
     font-size: var(--beldex-text-sm);
-    color: var(--beldex-text-faint);
+    font-weight: 600;
+    color: var(--beldex-text);
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgba(235, 235, 235, 0.1);
+    border: 1px solid var(--beldex-border-strong);
 
     &:hover {
       background-color: rgba(235, 235, 235, 0.05);

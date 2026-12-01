@@ -55,7 +55,7 @@ export default {
     rescan: "Rescan",
     restoreWallet: "Restore Wallet",
     save: "Save",
-    saveTxNotes: "Save Notes",
+    saveTxNotes: "Save notes",
     selectLocation: "Location",
     selectWalletFile: "Browse",
     send: "Send",
@@ -807,6 +807,7 @@ export default {
       bannedUntil: "Banned until {time}"
     },
     blockHeight: "Blockheight",
+    ringSize: "Ring size",
     height: "Height",
     cannotSign: "You cannot sign with a view only wallet.",
 

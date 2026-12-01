@@ -53,7 +53,7 @@ export default {
     restoreWallet: "RESTAURAR MONEDERO",
     refresh: "Actualizar",
     save: "GUARDAR",
-    saveTxNotes: "GUARDAR NOTAS DE LA TRANSACCIÓN",
+    saveTxNotes: "Guardar notas de la transacción",
     selectLocation: "SELECCIONAR UBICACIÓN",
     selectWalletFile: "SELECCIONAR ARCHIVO DEL MONEDERO",
     send: "ENVIAR",
@@ -772,6 +772,7 @@ export default {
       bannedUntil: "Vetado hasta {time}"
     },
     blockHeight: "Altura",
+    ringSize: "Tamaño del anillo",
     height: "Altura",
     cannotSign: "No puedes firmar con una billetera de solo visualización",
     checkTransaction: {

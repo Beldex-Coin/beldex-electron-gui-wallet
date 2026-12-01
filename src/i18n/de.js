@@ -772,6 +772,7 @@ export default {
       bannedUntil: "Blockieren bis {time}"
     },
     blockHeight: "Höhe",
+    ringSize: "Ringgröße",
     height: "Höhe",
     cannotSign:
       "Mit einer Wallet, die nur zum Anzeigen verwendet wird, können Sie nicht signieren",

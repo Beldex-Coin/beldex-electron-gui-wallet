@@ -124,6 +124,10 @@
         <dt>{{ $t("strings.blockHeight") }}</dt>
         <dd>{{ tx.height }}</dd>
       </div>
+      <div v-if="ringSize" class="txn-details__row">
+        <dt>{{ $t("strings.ringSize") }}</dt>
+        <dd>{{ ringSize }}</dd>
+      </div>
       <div v-if="tx.payment_id != '0000000000000000'" class="txn-details__row">
         <dt>{{ $t("strings.paymentID") }}</dt>
         <dd>{{ tx.payment_id ? tx.payment_id : "N/A" }}</dd>
@@ -365,6 +369,14 @@ export default {
     txJson() {
       return JSON.stringify(this.tx, null, 2);
     },
+    // Beldex uses a fixed ring size of 10. Reward txs (miner, master node,
+    // governance) are coinbase and have no ring, so they show none.
+    ringSize() {
+      if (!this.tx || ["miner", "mnode", "gov"].includes(this.tx.type)) {
+        return null;
+      }
+      return 10;
+    },
     can_open(state) {
       const { net_type } = state.gateway.app.config.app;
       return net_type !== "stagenet";
@@ -485,7 +497,7 @@ export default {
       this.editNotes = false;
     },
     formatDate(timestamp) {
-      return date.formatDate(timestamp, "YYYY-MM-DD hh:mm a");
+      return date.formatDate(timestamp, "MMM D, YYYY · h:mm:ss A");
     },
     copyTxJson() {
       clipboard.writeText(this.txJson);
@@ -736,6 +748,13 @@ export default {
     display: flex;
     gap: var(--beldex-space-2);
     justify-content: flex-end;
+    // Keep the buttons off the panel's bottom edge.
+    padding-bottom: var(--beldex-space-5);
+
+    // Design shows "Cancel" / "Save notes" as typed, not the global caps.
+    .beldex-btn {
+      text-transform: none;
+    }
   }
 }
 

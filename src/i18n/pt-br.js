@@ -51,7 +51,7 @@ export default {
     restoreWallet: "RESTAURAR CARTEIRA",
     refresh: "Atualizar",
     save: "SALVAR",
-    saveTxNotes: "SALVAR NOTAS DE TX",
+    saveTxNotes: "Salvar notas de TX",
     selectLocation: "SELECIONAR LOCAL",
     selectWalletFile: "SELECIONAR FICHEIRO DA CARTEIRA",
     send: "ENVIAR",
@@ -757,6 +757,7 @@ export default {
       bannedUntil: "Banido até {time}"
     },
     blockHeight: "Altura",
+    ringSize: "Tamanho do anel",
     height: "Altura",
     cannotSign:
       "Não é possível fazer login com uma carteira somente para visualização.",
