@@ -54,16 +54,16 @@
         <button
           type="button"
           class="master-node-staking__act"
-          :disabled="!areButtonsEnabled()"
-          @click="master_node.amount = minStake(master_node.key)"
+          :disabled="!(Number(minStake()) > 0)"
+          @click="master_node.amount = minStake()"
         >
           {{ $t("buttons.min") }}
         </button>
         <button
           type="button"
           class="master-node-staking__act master-node-staking__act--accent"
-          :disabled="!areButtonsEnabled()"
-          @click="master_node.amount = maxStake(master_node.key)"
+          :disabled="!(Number(maxStake()) > 0)"
+          @click="master_node.amount = maxStake()"
         >
           {{ $t("buttons.max") }}
         </button>
@@ -183,48 +183,45 @@ export default {
       const prefix = (wallet && wallet.address && wallet.address[0]) || "L";
       return `${prefix}..`;
     },
+    our_address: state => {
+      const primary = state.gateway.wallet.address_list.primary[0];
+      return (primary && primary.address) || null;
+    },
     awaiting_master_nodes(state) {
       const nodes = state.gateway.daemon.master_nodes.nodes;
-      // a reserved node is one on which someone is a "contributor" of amount = 0
-      const getOurContribution = node =>
-        node.contributors.find(
-          c => c.address === this.our_address && c.amount > 0
-        );
       const isAwaitingContribution = node =>
         !node.active && !node.funded && node.requested_unlock_height === 0;
-      const isAwaitingContributionNonReserved = node =>
-        isAwaitingContribution(node) && !getOurContribution(node);
-      const isAwaitingContributionReserved = node =>
-        isAwaitingContribution(node) && getOurContribution(node);
+      // only nodes this wallet can still put BDX into: open (unreserved)
+      // room, or a reserved spot held for this wallet
+      const canContribute = node =>
+        isAwaitingContribution(node) && this.getMaxContributionAtomic(node) > 0;
 
-      // we want the reserved nodes sorted by fee at the top
-      const awaitingContributionNodesReserved = nodes
-        .filter(isAwaitingContributionReserved)
-        .map(n => {
-          return {
-            ...n,
-            awaitingContribution: true
-          };
-        });
-      const awaitingContributionNodesNonReserved = nodes
-        .filter(isAwaitingContributionNonReserved)
-        .map(n => {
-          return {
-            ...n,
-            awaitingContribution: true
-          };
-        });
+      const withOurAmount = node => {
+        const ours = this.getOurContributor(node);
+        return {
+          ...node,
+          awaitingContribution: true,
+          // 0 for a reserved-but-unpaid spot (list shows "Reserved")
+          ...(ours ? { ourContributionAmount: ours.amount || 0 } : {})
+        };
+      };
+
+      // nodes where we already contribute or hold a reservation go on top,
+      // each group sorted by fee
+      const ourNodes = [];
+      const otherNodes = [];
+      nodes.filter(canContribute).forEach(node => {
+        (this.getOurContributor(node) ? ourNodes : otherNodes).push(
+          withOurAmount(node)
+        );
+      });
 
       const compareFee = (n1, n2) =>
         this.getFeeDecimal(n1) > this.getFeeDecimal(n2) ? 1 : -1;
-      awaitingContributionNodesReserved.sort(compareFee);
-      awaitingContributionNodesNonReserved.sort(compareFee);
+      ourNodes.sort(compareFee);
+      otherNodes.sort(compareFee);
 
-      const nodesForContribution = [
-        ...awaitingContributionNodesReserved,
-        ...awaitingContributionNodesNonReserved
-      ];
-      return nodesForContribution;
+      return [...ourNodes, ...otherNodes];
     }
   }),
   validations: {
@@ -327,13 +324,16 @@ export default {
       this.master_node.key = key;
       this.master_node.amount = minContribution;
     },
+    // Min/Max return "0.0000" when the key isn't an awaiting node or nothing
+    // is open; the buttons stay disabled until the value is above 0.
     minStake() {
-      const node = this.getNodeWithPubKey();
-      return this.getMinContribution(node);
+      const node = this.selectedNode();
+      return node ? this.getMinContribution(node) : "0.0000";
     },
     maxStake() {
-      const node = this.getNodeWithPubKey();
-      return this.openForContriubtionOxen(node);
+      const node = this.selectedNode();
+      // same value as the node's "Max contribution" in the list
+      return node ? this.getMaxContribution(node) : "0.0000";
     },
     getFeeDecimal(node) {
       const operatorPortion = node.portions_for_operator;
@@ -347,22 +347,6 @@ export default {
         evt.key === "E"
       ) {
         evt.preventDefault();
-      }
-    },
-    getNodeWithPubKey() {
-      const key = this.master_node.key;
-      const nodeOfKey = this.awaiting_master_nodes.find(
-        n => n.master_node_pubkey === key
-      );
-      if (!nodeOfKey) {
-        this.$q.notify({
-          type: "negative",
-          timeout: 1000,
-          message: this.$t("notification.errors.invalidMasterNodeKey")
-        });
-        return;
-      } else {
-        return nodeOfKey;
       }
     },
     onConfirmTransaction() {
@@ -418,12 +402,10 @@ export default {
     buildDialogFieldsSweepAll(txData) {
       this.confirmFields = this.buildDialogFields(txData);
     },
-    areButtonsEnabled() {
-      // if we can find the master node key in the list of master nodes
+    selectedNode() {
+      // the awaiting master node matching the entered key, if any
       const key = this.master_node.key;
-      return !!this.awaiting_master_nodes.find(
-        n => n.master_node_pubkey === key
-      );
+      return this.awaiting_master_nodes.find(n => n.master_node_pubkey === key);
     },
     onChangeVisible(value) {
       this.$emit("onChangeVisible", value);

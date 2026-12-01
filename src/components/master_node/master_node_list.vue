@@ -68,7 +68,7 @@
             {{ $t("strings.masterNodeDetails.minContribution") }}:
             {{ getMinContribution(node) }} BDX ·
             {{ $t("strings.masterNodeDetails.maxContribution") }}:
-            {{ openForContriubtionOxen(node) }} BDX
+            {{ getMaxContribution(node) }} BDX
           </span>
         </div>
         <div class="master-node-list__key beldex-truncate">

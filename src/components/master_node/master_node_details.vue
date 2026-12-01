@@ -109,7 +109,7 @@
         <div
           v-for="contributor in contributors"
           :key="contributor.address"
-          class="master-node-list__row"
+          class="master-node-list__row mn-details__contributor-row"
           @click="openUserWalletInfo(contributor.address)"
         >
           <div class="master-node-list__main mn-details__contributor">
@@ -418,6 +418,16 @@ export default {
   &__value .coin-extensions,
   &__amount .coin-extensions {
     color: inherit;
+  }
+
+  // Contributor rows don't navigate anywhere, so drop the pointer cursor and
+  // hover highlight inherited from .master-node-list__row.
+  &__contributor-row.master-node-list__row {
+    cursor: default;
+
+    &:hover {
+      background-color: transparent;
+    }
   }
 
   // Badge, optional name and address on a single line.
