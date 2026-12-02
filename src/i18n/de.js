@@ -325,6 +325,9 @@ export default {
       message:
         "Die Beldex Wallet ist bereits geöffnet, oder der Port {port} wird bereits verwendet."
     },
+    savePng: {
+      title: "Save image to file"
+    },
     saveCsvReport: {
       title: "CSV-Bericht speichern",
       filterName: "CSV (kommagetrennt)"
@@ -819,6 +822,7 @@ export default {
     encryptedWalletValue: "Verschlüsselter Wallet-Wert",
     encryptedEthAddrValue: "Verschlüsselte ETH-Adresse",
     bns: {
+      nextExpiryHeight: "Height {height}",
       noNamesYet: "Noch keine BNS-Namen vorhanden",
       noNamesHint:
         "Die Namen, die Sie mit diesem Wallet kaufen, werden hier angezeigt.",

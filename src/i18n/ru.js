@@ -319,6 +319,9 @@ export default {
       title: "Ошибка при запуске",
       message: "Beldex Wallet уже запущен, либо порт {port} занят."
     },
+    savePng: {
+      title: "Save image to file"
+    },
     saveCsvReport: {
       title: "Сохранить отчет в формате CSV",
       filterName: "CSV (разделитель — запятая)"
@@ -808,6 +811,7 @@ export default {
     encryptedWalletValue: "Зашифрованное значение кошелька",
     encryptedEthAddrValue: "Зашифрованный ETH-адрес",
     bns: {
+      nextExpiryHeight: "Height {height}",
       noNamesYet: "Пока нет имён BNS",
       noNamesHint:
         "Имена, приобретённые с помощью этого кошелька, появятся здесь.",

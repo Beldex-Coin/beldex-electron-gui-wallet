@@ -306,6 +306,7 @@ export default {
         { value: "pending", label: "titles.swap.statusPending" },
         { value: "waiting", label: "titles.swap.statusWaiting" },
         { value: "failed", label: "titles.swap.statusFailed" },
+        { value: "refunded", label: "titles.swap.statusRefund" },
         { value: "expired", label: "titles.swap.statusExpired" }
       ],
       isLoading: false,

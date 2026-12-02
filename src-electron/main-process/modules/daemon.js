@@ -448,13 +448,19 @@ export class Daemon {
 
     // Current beldexd takes a flat { host, seconds, ban } and rejects the
     // Monero-style { bans: [...] } wrapper with "Invalid params"; older
-    // builds only accept the wrapper, so fall back to it on error.
+    // builds only accept the wrapper, so fall back to it when the request
+    // shape is what was rejected. Any other error (bad host, daemon not
+    // reachable) would fail the same way in either format, so report that
+    // first error instead of retrying and reporting the retry's.
     const flat = { host, seconds, ban: true };
     const legacy = { bans: [flat] };
+    const isInvalidParams = error =>
+      !!error &&
+      (error.code === -32602 || /invalid params/i.test(error.message || ""));
 
     this.sendRPC("set_bans", flat)
       .then(data =>
-        data.hasOwnProperty("error") ? this.sendRPC("set_bans", legacy) : data
+        isInvalidParams(data.error) ? this.sendRPC("set_bans", legacy) : data
       )
       .then(data => {
         if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {

@@ -165,7 +165,11 @@ export default {
       const heights = this.names
         .map(r => r.expiration_height)
         .filter(h => h > 0);
-      return heights.length ? `Height ${Math.min(...heights)}` : "-";
+      return heights.length
+        ? this.$t("strings.bns.nextExpiryHeight", {
+            height: Math.min(...heights)
+          })
+        : "-";
     }
   },
   methods: {

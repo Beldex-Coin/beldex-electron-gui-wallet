@@ -321,6 +321,9 @@ export default {
       title: "Error al iniciar",
       message: "Beldex Wallet ya está abierta, o el puerto {port} está en uso."
     },
+    savePng: {
+      title: "Save image to file"
+    },
     saveCsvReport: {
       title: "Guardar informe CSV",
       filterName: "CSV (delimitado por comas)"
@@ -818,6 +821,7 @@ export default {
     encryptedWalletValue: "Valor cifrado de la billetera",
     encryptedEthAddrValue: "Dirección ETH cifrada",
     bns: {
+      nextExpiryHeight: "Height {height}",
       noNamesYet: "Aún no hay nombres BNS",
       noNamesHint:
         "Los nombres que compres con esta billetera aparecerán aquí.",

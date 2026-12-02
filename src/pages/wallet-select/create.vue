@@ -102,6 +102,19 @@ import { mapState } from "vuex";
 import BeldexField from "components/beldex_field";
 import PasswordInput from "components/password_input";
 import ConfirmDialog from "components/confirm_dialog";
+
+// UI locale -> seed language name as beldex-wallet-rpc's create_wallet
+// accepts it (each checked against the bin/ build; note it rejects
+// "Русский" but takes "русский язык").
+const SEED_LANGUAGE_BY_LOCALE = {
+  de: "Deutsch",
+  es: "Español",
+  fr: "Français",
+  "pt-br": "Português",
+  ru: "русский язык"
+};
+const seedLanguageFor = locale => SEED_LANGUAGE_BY_LOCALE[locale] || "English";
+
 export default {
   components: {
     PasswordInput,
@@ -111,8 +124,9 @@ export default {
     return {
       wallet: {
         name: "",
-        // The design has no seed-language picker on this screen.
-        language: "English",
+        // The design has no seed-language picker on this screen, so the seed
+        // uses the wordlist for the UI language.
+        language: seedLanguageFor(this.$i18n.locale),
         password: "",
         password_confirm: ""
       },

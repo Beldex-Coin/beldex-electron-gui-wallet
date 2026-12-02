@@ -323,6 +323,9 @@ export default {
       title: "Startup error",
       message: "Beldex Wallet is already open, or port {port} is in use"
     },
+    savePng: {
+      title: "Save image to file"
+    },
     saveCsvReport: {
       title: "Save CSV Report",
       filterName: "CSV (Comma delimited)"
@@ -577,7 +580,7 @@ export default {
       invalidPublicAddress: "Invalid public address",
       invalidRestoreDate: "Invalid restore date",
       invalidRestoreHeight: "Invalid restore height",
-      invalidSeedLength: "Invalid seed: it must be 25 words",
+      invalidSeedLength: "Invalid seed: it must be 24 or 25 words",
       invalidMasterNodeCommand:
         "Please enter the master node registration command",
       masterNodeCommandWrongDaemon:
@@ -714,7 +717,6 @@ export default {
     durationYears: "{count} Years",
     changePasswordHint:
       "Use at least 8 characters. You'll need it to open this wallet.",
-    contactAdded: "added {date}",
     aboutPanel: {
       walletVersion: "Wallet version",
       daemonVersion: "Daemon version",
@@ -861,6 +863,7 @@ export default {
     encryptedWalletValue: "Encrypted Wallet Value",
     encryptedEthAddrValue: "Encrypted ETH Address",
     bns: {
+      nextExpiryHeight: "Height {height}",
       noNamesYet: "No BNS names yet",
       noNamesHint: "Names you buy with this wallet will appear here.",
       buyAName: "Buy a name",

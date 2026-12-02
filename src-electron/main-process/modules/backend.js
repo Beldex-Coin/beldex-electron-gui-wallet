@@ -650,10 +650,12 @@ export class Backend {
       case "save_png": {
         dialog
           .showSaveDialog(this.mainWindow, {
+            // params.type is an untranslated label from the renderer, so it
+            // only picks the title and is never shown itself.
             title:
               params.type === "QR Code"
                 ? t("menuItems.saveQR")
-                : "Save " + params.type,
+                : t("dialog.savePng.title"),
             filters: [{ name: "PNG", extensions: ["png"] }],
             defaultPath: os.homedir()
           })

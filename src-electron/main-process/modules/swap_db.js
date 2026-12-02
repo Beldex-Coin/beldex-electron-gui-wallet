@@ -453,6 +453,8 @@ export class SwapDatabaseManager {
         return `${status} = 'waiting'`;
       case "failed":
         return `${status} = 'failed'`;
+      case "refunded":
+        return `${status} = 'refunded'`;
       case "expired":
         return `${status} IN ('expired', 'overdue')`;
       case "pending":

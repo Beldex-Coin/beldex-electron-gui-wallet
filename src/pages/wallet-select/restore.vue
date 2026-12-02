@@ -112,9 +112,14 @@
             </BeldexField>
             <div class="restore-wallet__seed-helper">
               <span>{{ $t("strings.seedWordsHint") }}</span>
-              <span>{{
-                $t("strings.seedWordCount", { count: seedWordCount })
-              }}</span>
+              <span
+                :class="{
+                  'restore-wallet__seed-count--error': seedWordCountError
+                }"
+                >{{
+                  $t("strings.seedWordCount", { count: seedWordCount })
+                }}</span
+              >
             </div>
           </div>
         </q-tab-panel>
@@ -507,6 +512,10 @@ import { clipboard } from "src/shims/electron-renderer";
 const timeStampFirstBlock = 1525305600000;
 const qDateFormat = "YYYY/MM/DD";
 let dateFirstBlock = date.formatDate(timeStampFirstBlock, qDateFormat);
+// Word counts beldex-wallet-rpc's restore_deterministic_wallet accepts: 25
+// (with checksum word) or 24 (without). Any other count fails there with
+// "Invalid seed: unexpected number of words" (checked against bin/ build).
+const SEED_WORD_COUNTS = [24, 25];
 
 export default {
   components: {
@@ -606,17 +615,21 @@ export default {
     },
     seedWordCount() {
       return this.wallet.seed.split(/\s+/).filter(Boolean).length;
+    },
+    // Too many words is flagged as soon as it happens (e.g. a paste with an
+    // extra word); too few only once the field has been left, so the counter
+    // doesn't turn red while the user is still typing.
+    seedWordCountError() {
+      const count = this.seedWordCount;
+      if (count > Math.max(...SEED_WORD_COUNTS)) return true;
+      return (
+        this.$v.wallet.seed.$dirty &&
+        count > 0 &&
+        !SEED_WORD_COUNTS.includes(count)
+      );
     }
   },
   watch: {
-    // Cap the seed at 25 words: drop anything typed/pasted past the 25th
-    // word, keeping the user's own spacing for the words that remain.
-    "wallet.seed"(value) {
-      const match = value.match(/^\s*(?:\S+\s+){24}\S+/);
-      if (match && /\S/.test(value.slice(match[0].length))) {
-        this.wallet.seed = match[0];
-      }
-    },
     tab() {
       this.focusCurrent();
     },
@@ -735,7 +748,7 @@ export default {
         });
         return;
       }
-      if (![24, 25].includes(this.seedWordCount)) {
+      if (!SEED_WORD_COUNTS.includes(this.seedWordCount)) {
         this.$q.notify({
           type: "negative",
           timeout: 1000,
@@ -800,7 +813,7 @@ export default {
         .replace(/\s{2,}/g, " ")
         .split(" ");
       /* eslint-enable no-constant-condition */
-      if (seed.length !== 24 && seed.length !== 25) {
+      if (!SEED_WORD_COUNTS.includes(seed.length)) {
         this.$q.notify({
           type: "negative",
           timeout: 1000,
@@ -1137,6 +1150,10 @@ export default {
     font-size: var(--beldex-text-md);
     line-height: 16px;
     color: var(--beldex-text-faint);
+  }
+
+  &__seed-count--error {
+    color: var(--beldex-danger);
   }
 
   &__point {
