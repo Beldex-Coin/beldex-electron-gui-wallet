@@ -2,6 +2,7 @@
   <q-item
     v-close-popup
     clickable
+    :disable="disable"
     :class="{ 'beldex-menu__danger': danger }"
     @click.native="clickedItem($event)"
   >
@@ -67,10 +68,16 @@ export default {
     danger: {
       type: Boolean,
       default: false
+    },
+    disable: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
     clickedItem(event) {
+      // @click.native still fires on a disabled QItem
+      if (this.disable) return;
       this.$emit("clicked", event);
     }
   }

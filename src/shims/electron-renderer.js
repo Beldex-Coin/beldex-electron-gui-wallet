@@ -2,6 +2,7 @@ const electronAPI = window.electronAPI;
 
 export const clipboard = {
   writeText: text => electronAPI.clipboard.writeText(text),
+  // Async: resolves to "" outside a user click/keypress (see preload).
   readText: () => electronAPI.clipboard.readText(),
   writeImage: image => {
     const dataUrl = image && image.dataUrl ? image.dataUrl : image;

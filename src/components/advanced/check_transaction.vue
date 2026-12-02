@@ -206,8 +206,8 @@ export default {
     }
   },
   methods: {
-    pasteTxid() {
-      const text = (clipboard.readText() || "").trim();
+    async pasteTxid() {
+      const text = ((await clipboard.readText()) || "").trim();
       if (!text) return;
       this.txid = text;
       this.$v.txid.$touch();

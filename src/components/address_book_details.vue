@@ -67,6 +67,7 @@
         v-if="mode == 'edit'"
         type="button"
         class="beldex-square-btn contact__action contact__action--danger"
+        :disabled="!is_ready || busy"
         :aria-label="$t('buttons.delete')"
         @click="openDeletePopUp()"
       >
@@ -136,7 +137,7 @@
           class="beldex-btn"
           unelevated
           no-caps
-          :disable="!is_ready"
+          :disable="!is_ready || (mode == 'edit' && busy)"
           @click="save()"
         >
           <img
@@ -202,13 +203,25 @@ import BeldexField from "components/beldex_field";
 import ConfirmDialog from "components/confirm_dialog";
 import { address } from "src/validators/common";
 import { required } from "vuelidate/lib/validators";
-const ADDED_KEY = "beldex_contact_added";
+
+// Earlier builds kept { <contact address>: <time added> } for every wallet in
+// plaintext localStorage. Contacts belong in the encrypted wallet file only,
+// so delete whatever an earlier build left behind.
+const LEGACY_ADDED_KEY = "beldex_contact_added";
 
 export default {
   name: "AddressBookDetails",
   components: {
     // TxList,
     BeldexField
+  },
+  props: {
+    // An index-based contact change is still being applied (see
+    // pages/wallet/addressbook.vue): row indexes may be stale.
+    busy: {
+      type: Boolean,
+      default: false
+    }
   },
 
   data() {
@@ -248,10 +261,6 @@ export default {
       if (current.starred) {
         parts.push(this.$t("menuItems.favourite"));
       }
-      const added = this.addedDate(current.address);
-      if (added) {
-        parts.push(this.$t("strings.contactAdded", { date: added }));
-      }
       return parts.join(" · ");
     },
     address_book: state => state.gateway.wallet.address_list.address_book,
@@ -273,6 +282,13 @@ export default {
       handler(state) {
         this.$emit("state", state);
       }
+    }
+  },
+  created() {
+    try {
+      localStorage.removeItem(LEGACY_ADDED_KEY);
+    } catch (storageError) {
+      // storage unavailable: nothing to clean up
     }
   },
   validations: {
@@ -298,8 +314,8 @@ export default {
     }
   },
   methods: {
-    pasteAddress() {
-      const text = (clipboard.readText() || "").trim();
+    async pasteAddress() {
+      const text = ((await clipboard.readText()) || "").trim();
       if (!text) return;
       this.newEntry.address = text;
       this.$v.newEntry.address.$touch();
@@ -354,37 +370,26 @@ export default {
         }
       }
 
-      if (this.mode === "new") {
-        this.rememberAdded(this.newEntry.address);
+      if (this.mode === "edit") {
+        // wallet-rpc.js edits by deleting the row at this index and adding it
+        // again, so it has the same stale-index risk as a delete.
+        if (this.busy) return;
+        if (!this.isEdited()) {
+          this.close();
+          return;
+        }
+        this.$emit("changeSent");
       }
       this.$gateway.send("wallet", "add_address_book", this.newEntry);
       this.close();
     },
-    // wallet-rpc keeps no creation date for address book rows, so the date a
-    // contact was added here is remembered per address in this browser only.
-    rememberAdded(address) {
-      try {
-        const added = JSON.parse(localStorage.getItem(ADDED_KEY) || "{}");
-        added[address] = Date.now();
-        localStorage.setItem(ADDED_KEY, JSON.stringify(added));
-      } catch (e) {
-        // storage unavailable: the date is simply not shown
-      }
-    },
-    addedDate(address) {
-      try {
-        const time = JSON.parse(localStorage.getItem(ADDED_KEY) || "{}")[
-          address
-        ];
-        if (!time) return "";
-        return new Date(time).toLocaleDateString(this.$i18n.locale, {
-          month: "short",
-          day: "numeric",
-          year: "numeric"
-        });
-      } catch (e) {
-        return "";
-      }
+    isEdited() {
+      const before = this.entry || {};
+      return (
+        ["address", "name", "description"].some(
+          key => (before[key] || "") !== (this.newEntry[key] || "")
+        ) || !!before.starred !== !!this.newEntry.starred
+      );
     },
     copyAddress() {
       clipboard.writeText(this.entry.address);
@@ -395,6 +400,8 @@ export default {
       });
     },
     deleteEntry() {
+      if (this.busy) return;
+      this.$emit("changeSent");
       this.$gateway.send("wallet", "delete_address_book", this.newEntry);
       this.close();
     },
@@ -423,7 +430,9 @@ export default {
     },
     edit() {
       this.mode = "edit";
-      this.newEntry = this.entry;
+      // Edit a copy: the entry is the store's own row, and typing into it
+      // would change the list before Save (and stay changed after Cancel).
+      this.newEntry = { ...this.entry };
     },
     cancelEdit() {
       this.mode = "view";

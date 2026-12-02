@@ -29,7 +29,7 @@
         <button
           type="button"
           class="beldex-square-btn wallet-pane__icon"
-          :disabled="!is_ready"
+          :disabled="!is_ready || contactsBusy"
           :aria-label="$t('buttons.edit')"
           @click="$refs.contacts.editCurrent()"
         >
@@ -41,6 +41,7 @@
         <button
           type="button"
           class="beldex-square-btn wallet-pane__icon wallet-pane__icon--danger"
+          :disabled="!is_ready || contactsBusy"
           :aria-label="$t('buttons.delete')"
           @click="$refs.contacts.deleteCurrent()"
         >
@@ -72,7 +73,11 @@
           <Receive />
         </div>
         <div v-else>
-          <Adressbook ref="contacts" @state="contactState = $event" />
+          <Adressbook
+            ref="contacts"
+            @state="contactState = $event"
+            @busy="contactsBusy = $event"
+          />
         </div>
       </keep-alive>
     </div>
@@ -93,7 +98,7 @@ export default {
     Adressbook
   },
   data() {
-    return { contactState: "" };
+    return { contactState: "", contactsBusy: false };
   },
   computed: mapState({
     is_ready() {

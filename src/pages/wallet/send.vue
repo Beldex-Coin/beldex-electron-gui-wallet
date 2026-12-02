@@ -399,8 +399,8 @@ export default {
     addAddress() {
       this.newTx.address_book.save = !this.newTx.address_book.save;
     },
-    pasteAddress() {
-      const text = (clipboard.readText() || "").trim();
+    async pasteAddress() {
+      const text = ((await clipboard.readText()) || "").trim();
       if (!text) return;
       this.newTx.address = text;
       this.$v.newTx.address.$touch();

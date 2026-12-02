@@ -10,6 +10,7 @@
           :i18n="item.i18n"
           :icon="item.icon"
           :danger="item.danger"
+          :disable="!!item.disabled"
           @clicked="clickedMenu(item, $event)"
         />
       </div>

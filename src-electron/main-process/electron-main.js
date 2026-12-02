@@ -1,5 +1,6 @@
 import {
   app,
+  clipboard,
   ipcMain,
   BrowserWindow,
   Menu,
@@ -157,9 +158,10 @@ function getContentSecurityPolicy() {
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     `style-src ${styleSrc.join(" ")}`,
-    // Currency icons only ever come from Changelly/QuickEx - see the
-    // matching hostname allowlist in currencyDropDown.vue's safeImageSrc().
-    "img-src 'self' data: https://changelly.com https://*.changelly.com https://quickex.io https://*.quickex.io",
+    // Every image is bundled with the app; currencyDropDown.vue draws letter
+    // badges instead of provider logos. If remote logos ever come back, add
+    // their hosts here together with a hostname check where they render.
+    "img-src 'self' data:",
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(" ")}`,
     "object-src 'none'",
@@ -399,6 +401,23 @@ ipcMain.handle("dialog:selectFile", async (event, options = {}) => {
 
 ipcMain.handle("dialog:selectDirectory", async (event, options = {}) => {
   return selectPath(options.title || "Select folder", "openDirectory");
+});
+
+// Paste buttons read the clipboard through here rather than the preload, so
+// page script cannot poll it: users copy seeds and keys through it. The
+// preload already requires a real click/keypress (navigator.userActivation);
+// this also requires the request to come from our own focused window.
+ipcMain.handle("clipboard:readText", event => {
+  if (
+    !mainWindow ||
+    mainWindow.isDestroyed() ||
+    event.sender !== mainWindow.webContents ||
+    event.senderFrame !== event.sender.mainFrame ||
+    !mainWindow.isFocused()
+  ) {
+    return "";
+  }
+  return clipboard.readText();
 });
 
 powerMonitor.on("suspend", () => {

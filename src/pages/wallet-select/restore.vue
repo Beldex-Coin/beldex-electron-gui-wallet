@@ -697,8 +697,8 @@ export default {
         if (input && input.focus) input.focus();
       }, 200);
     },
-    paste(field) {
-      const text = (clipboard.readText() || "").trim();
+    async paste(field) {
+      const text = ((await clipboard.readText()) || "").trim();
       if (!text) return;
       if (field === "seed") {
         this.wallet.seed = text;

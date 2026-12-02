@@ -308,8 +308,8 @@ export default {
     }
   },
   methods: {
-    pasteKey() {
-      const text = (clipboard.readText() || "").trim();
+    async pasteKey() {
+      const text = ((await clipboard.readText()) || "").trim();
       if (!text) return;
       this.master_node.key = text;
       this.$v.master_node.key.$touch();

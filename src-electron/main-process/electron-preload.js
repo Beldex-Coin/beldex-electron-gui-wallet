@@ -198,7 +198,19 @@ function toPageString(value) {
 const electronAPI = {
   clipboard: {
     writeText: text => clipboard.writeText(text),
-    readText: () => clipboard.readText(),
+    // Resolves to "" unless the page has a live user activation (a real
+    // click or keypress in the last few seconds, which page script cannot
+    // forge) and has focus; the main process re-checks focus and sender.
+    readText: () => {
+      const activation = navigator.userActivation;
+      if (!activation || !activation.isActive || !document.hasFocus()) {
+        return Promise.resolve("");
+      }
+      return ipcRenderer
+        .invoke("clipboard:readText")
+        .then(text => toPageString(typeof text === "string" ? text : ""))
+        .catch(() => "");
+    },
     writeImageFromDataUrl: dataUrl => {
       const image = nativeImage.createFromDataURL(dataUrl);
       clipboard.writeImage(image);

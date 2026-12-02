@@ -87,7 +87,7 @@
               </q-tooltip>
             </button>
             <ContextMenu
-              :menu-items="menuItems"
+              :menu-items="contactMenuItems"
               menu-class="beldex-menu--contact"
               @showDetails="details(entry)"
               @sendToAddress="sendToAddress(entry, $event)"
@@ -116,6 +116,8 @@
     <section>
       <AddressBookDetails
         ref="addressBookDetails"
+        :busy="contactsBusy"
+        @changeSent="beginContactChange"
         @isvisible="displayAddressList"
         @state="$emit('state', $event)"
       />
@@ -133,6 +135,23 @@ import ConfirmDialog from "components/confirm_dialog";
 // the production CSP blocks.
 import lottie from "lottie-web/build/player/lottie_light";
 import emptyAnimation from "assets/animations/beldex-empty-contacts.json";
+
+// How long a sent contact change keeps delete/edit locked if no refreshed
+// address book arrives (e.g. the RPC call failed).
+const CONTACT_CHANGE_TIMEOUT_MS = 60000;
+
+// One string that changes whenever any contact's row index or content
+// changes, so the watcher can tell a refreshed address book from a stale one.
+const contactsSignature = contactList =>
+  JSON.stringify(
+    contactList.map(contact => [
+      contact.index,
+      contact.address,
+      contact.name,
+      contact.description,
+      Boolean(contact.starred)
+    ])
+  );
 
 export default {
   components: {
@@ -174,11 +193,23 @@ export default {
     return {
       menuItems,
       isvisible: true,
-      query: ""
+      query: "",
+      // True from sending an index-based change (delete, or an edit, which
+      // wallet-rpc.js does as delete + add) until the refreshed list arrives.
+      contactsBusy: false
     };
   },
   computed: mapState({
     theme: state => state.gateway.app.config.appearance.theme,
+    is_ready() {
+      return this.$store.getters["gateway/isReady"];
+    },
+    contactMenuItems() {
+      const locked = !this.is_ready || this.contactsBusy;
+      return this.menuItems.map(item =>
+        item.action === "deleteContact" ? { ...item, disabled: locked } : item
+      );
+    },
     view_only: state => state.gateway.wallet.info.view_only,
     address_book: state => state.gateway.wallet.address_list.address_book,
     address_book_starred: state =>
@@ -200,6 +231,19 @@ export default {
       );
     }
   }),
+  watch: {
+    // The heartbeat also sends the address book, and one requested before the
+    // change can still arrive after it, so only unlock once the list differs
+    // from what it was when the change was sent.
+    address_book_combined(list) {
+      if (this.contactsBusy && contactsSignature(list) !== this.busySignature) {
+        this.endContactChange();
+      }
+    },
+    contactsBusy(busy) {
+      this.$emit("busy", busy);
+    }
+  },
   mounted() {
     this.syncEmptyAnimation();
   },
@@ -208,8 +252,28 @@ export default {
   },
   beforeDestroy() {
     this.destroyEmptyAnimation();
+    clearTimeout(this.busyTimer);
   },
   methods: {
+    // Address book rows are deleted by index, and wallet2 shifts every later
+    // row up by one, so no second index-based change may be sent until the
+    // list (and with it every row's index) has been refreshed.
+    beginContactChange() {
+      this.busySignature = contactsSignature(this.address_book_combined);
+      this.contactsBusy = true;
+      clearTimeout(this.busyTimer);
+      // Fallback if the change fails and no new list ever arrives.
+      this.busyTimer = setTimeout(
+        () => this.endContactChange(),
+        CONTACT_CHANGE_TIMEOUT_MS
+      );
+    },
+    endContactChange() {
+      clearTimeout(this.busyTimer);
+      this.busyTimer = null;
+      this.busySignature = null;
+      this.contactsBusy = false;
+    },
     // The empty state is a v-else branch, so its container comes and goes.
     syncEmptyAnimation() {
       const el = this.$refs.emptyArt;
@@ -249,6 +313,15 @@ export default {
       this.deleteContact(this.$refs.addressBookDetails.entry);
     },
     deleteContact(entry) {
+      if (!entry || this.contactsBusy) return;
+      if (!this.is_ready) {
+        this.$q.notify({
+          type: "negative",
+          timeout: 2000,
+          message: this.$t("notification.errors.contactsWaitForSync")
+        });
+        return;
+      }
       this.$q
         .dialog({
           component: ConfirmDialog,
@@ -265,6 +338,9 @@ export default {
           okIcon: "trash"
         })
         .onOk(() => {
+          // Re-check: another change may have been sent while the dialog was open
+          if (this.contactsBusy) return;
+          this.beginContactChange();
           this.$gateway.send("wallet", "delete_address_book", {
             index: entry.index
           });
