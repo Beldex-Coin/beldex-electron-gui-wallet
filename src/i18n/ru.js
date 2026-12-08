@@ -1,20 +1,20 @@
 export default {
   buttons: {
     // All button text is uppercased in the gui
-    advanced: "Передовой",
+    advanced: "Дополнительно",
     new: "Создать",
     addAddressBook: "Добавить в адресную книгу",
     addWallet: "Добавить кошелек",
     all: "Все",
     back: "Назад",
-    browse: "Просматривать",
+    browse: "Обзор",
     cancel: "Отмена",
-    change: "Изменять",
+    change: "Изменить",
     changePassword: "Изменить пароль",
-    check: "Проверять",
-    clear: "прозрачный",
+    check: "Проверить",
+    clear: "Очистить",
     clearAll: "Очистить все",
-    close: "Закрывать",
+    close: "Закрыть",
     ok: "ОК",
     prev: "Назад",
     importWalletAction: "Импортировать кошелёк",
@@ -28,46 +28,46 @@ export default {
     createWallet: "Создать кошелек",
     decrypt: "Расшифровать",
     addRecord: "Добавить БНС",
-    delete: "УДАЛИТЬ",
+    delete: "Удалить",
     done: "Готово",
     edit: "Редактировать",
     editNotes: "Редактировать примечания",
     enter: "Входить",
-    export: "ЭКСПОРТИРОВАТЬ",
+    export: "Экспорт",
     fromBlockheight: "Из Блокхайта",
-    generate: "Создать",
+    generate: "Сгенерировать",
     import: "Импорт",
-    importWallet: "ИИмпорт кошелька | Импорт кошельков",
+    importWallet: "Импорт кошелька | Импорт кошельков",
     bns: "Служба имен BELDEX",
-    next: "ДАЛЕЕ",
+    next: "Далее",
     min: "Мин.",
     max: "Макс",
     paste: "Вставить",
     openWallet: "Открыть кошелек",
     purchase: "Покупка",
-    receive: "Получать",
+    receive: "Получить",
     registerMasterNode: "Зарегистрировать мастер-ноду",
     renew: "Продлить",
-    rescan: "Повторное сканирование",
+    rescan: "Повторно сканировать",
     restoreWallet: "Восстановить кошелек",
     refresh: "Обновить",
-    save: "Сохранять",
+    save: "Сохранить",
     saveTxNotes: "Сохранить заметки",
     selectLocation: "Расположение",
-    selectWalletFile: "Выберите файл",
-    send: "Отправлять",
+    selectWalletFile: "Обзор",
+    send: "Отправить",
     sendCoins: "Отправить монеты",
-    masterNode: "Главный узел",
+    masterNode: "Мастернода",
     settings: "Настройки",
     showQRCode: "Показать QR-код",
     showTxDetails: "Подробности транзакции",
     sign: "Знак",
-    stake: "Ставка",
-    sweepAll: "разверткаВсе",
+    stake: "Стейк",
+    sweepAll: "Списать все",
     unlock: "Разблокировать",
     update: "Обновлять",
     verify: "Проверять",
-    viewOnExplorer: "Посмотреть в проводнике",
+    viewOnExplorer: "Просмотреть в проводнике",
     copyId: "Копировать ID",
     copiedId: "ID скопирован",
     saveContact: "Сохранить контакт",
@@ -81,7 +81,7 @@ export default {
     goToStake: "Перейти к стейкингу",
     clearForm: "Очистить всё",
     authorizeTransfer: "Авторизовать перевод",
-    startOver: "Начать сначала",
+    startOver: "Начать заново",
     generateProof: "Создать доказательство"
   },
   dialog: {
@@ -132,7 +132,7 @@ export default {
     confirmPurchase: {
       title: "Подтвердить покупку",
       message: "Проверьте запись BNS перед оплатой.",
-      ok: "Подтвердить"
+      ok: "Подтвердить и оплатить"
     },
     deleteAddress: {
       title: "Удалить адрес",
@@ -167,7 +167,7 @@ export default {
     exit: {
       title: "Выйти",
       message: "Вы уверены, что хотите выйти из кошелька?",
-      ok: "ВЫЙТИ",
+      ok: "Выйти из кошелька",
       heading: "Выйти из кошелька",
       question: "Вы уверены, что хотите выйти из кошелька?",
       confirm: "Выход"
@@ -190,11 +190,11 @@ export default {
     noPassword: {
       title: "Пароль не задан",
       message: "Вы уверены, что хотите создать кошелек без пароля?",
-      ok: "СОЗДАТЬ"
+      ok: "Да"
     },
     password: {
       title: "Введите пароль своего кошелька",
-      message: "Введите пароль кошелька",
+      message: "Если вы не устанавливали пароль, просто нажмите «Enter» :)",
       heading: "Введите пароль кошелька",
       subtitle: "Введите пароль вашего кошелька, чтобы продолжить.",
       unlocking: "Разблокировка · {name}",
@@ -218,7 +218,7 @@ export default {
     registerMasterNode: {
       title: "Регистрация сервисной ноды",
       message: "Вы уверены, что хотите зарегистрировать сервисную ноду?",
-      ok: "ЗАРЕГИСТРИРОВАТЬ"
+      ok: "Зарегистрировать"
     },
     rescan: {
       title: "Пересканировать кошелек",
@@ -229,34 +229,34 @@ export default {
     restart: {
       title: "ПЕРЕЗАГРУЗИТЬ",
       message: "Изменения требуют перезагрузки. Выполнить сейчас?",
-      ok: "ПЕРЕЗАГРУЗИТЬ",
+      ok: "Перезапустить кошелек",
       heading: "Перезапустить кошелек",
       confirm: "Перезапустить"
     },
     showPrivateKeys: {
-      title: "Показать приватные ключи",
+      title: "Показать закрытые ключи",
       message: "Вы уверены, что хотите посмотреть приватные ключи?",
-      ok: "ПОКАЗАТЬ",
+      ok: "Показать ключи",
       subtitle: "Введите пароль кошелька, чтобы показать ключи."
     },
     stake: {
       title: "Стейк",
       message: "Вы уверены, что хотите начать стейк ноды?",
-      ok: "ПРОДОЛЖИТЬ"
+      ok: "Стейк"
     },
     sweepAll: {
-      title: "Очистить все",
-      message: "Вы хотите всё подмести?",
-      ok: "ПРОВЕРИТЬ ВСЕ"
+      title: "Перевести все средства",
+      message: "Вы хотите перевести все средства?",
+      ok: "Перевести все средства"
     },
     sweepAllWarning: {
-      title: "Отмените все предупреждения",
+      title: "Предупреждение: объединение всех средств (sweep all)",
       message:
-        "Вы собираетесь объединить все свои неизрасходованные средства, отправив транзакцию самому себе. В вашем кошельке временно может отображаться баланс 0. После 10 блоков ваши средства разблокируются, и вы сможете продолжить стейкинг в обычном режиме.",
-      ok: "ПРОДОЛЖАТЬ"
+        "Вы собираетесь объединить все свои неиспользованные средства, отправив транзакцию самому себе. На время обработки ваш баланс может отображаться как 0; через 10 блоков средства станут доступны, и вы сможете снова использовать их для стейкинга.",
+      ok: "Продолжить"
     },
     switchWallet: {
-      title: "Переключить кошельки",
+      title: "Сменить кошелек",
       closeMessage: "Вы уверены, что хотите закрыть текущий кошелек?",
       restartWalletMessage:
         "Вы уверены, что хотите закрыть и перезапустить кошелек?",
@@ -266,12 +266,12 @@ export default {
     transactionDetails: {
       title: "Детали транзакции",
       subtitle: "Необработанные данные, полученные от кошелька",
-      ok: "ЗАКРЫТЬ"
+      ok: "Закрыть"
     },
     transfer: {
       title: "Перевод",
       message: "Вы уверены, что хотите отправить эту транзакцию?",
-      ok: "ОТПАРВИТЬ"
+      ok: "Отправить"
     },
     confirmTransaction: {
       title: "Подтвердить отправку",
@@ -281,11 +281,11 @@ export default {
     },
     confirmUpdate: {
       title: "Подтвердить обновление",
-      ok: "ОБНОВИТЬ"
+      ok: "Обновить"
     },
     confirmRenew: {
       title: "Подтвердить обновление",
-      ok: "ОБНОВИТЬ"
+      ok: "Обновить"
     },
     unlockConfirm: {
       title: "Подтвердить разблокировку",
@@ -295,13 +295,13 @@ export default {
       title: "Разблокировать сервисную ноду",
       confirmTitle: "Подтверждение разблокировки",
       message: "Вы уверены, что хотите разблокировать сервисную ноду?",
-      ok: "РАЗБЛОКИРОВАТЬ"
+      ok: "Разблокировать"
     },
     unlockMasterNodeWarning: {
       title: "Предупреждение о разблокировке главного узла",
       message:
         "Разблокировка частичной доли в узле также приведет к снятию стейкинга с других участников. Если вы размещаете средства в общем узле, лучше всего сообщить об этом оператору и другим участникам.",
-      ok: "ПРОДОЛЖАТЬ"
+      ok: "Продолжить"
     },
     update: {
       availableTitle: "Доступно обновление Beldex Electron Wallet",
@@ -320,7 +320,7 @@ export default {
       message: "Beldex Wallet уже запущен, либо порт {port} занят."
     },
     savePng: {
-      title: "Save image to file"
+      title: "Сохранить образ в файл"
     },
     saveCsvReport: {
       title: "Сохранить отчет в формате CSV",
@@ -343,7 +343,7 @@ export default {
     // Field labels are also all uppercased
     address: "Адрес",
     recipientAddress: "Адрес получателя",
-    amount: "Количество",
+    amount: "Сумма",
     bchatIdTitle: "Идентификатор BChat",
     ethAddress: "Адрес ETH",
     daemon: "Демон:",
@@ -355,10 +355,10 @@ export default {
     belnetId: "Идентификатор Белнета",
     eth: "ЭТХ",
     backupOwner: "Владелец резервной копии",
-    confirmPassword: "Подтвердите пароль (необязательно)",
-    daemonLogLevel: "Уровень журнала демона",
-    daemonP2pPort: "Демон P2P-порт",
-    dataStoragePath: "Хранение данных",
+    confirmPassword: "Подтвердить пароль (необязательно)",
+    daemonLogLevel: "Уровень логирования демона",
+    daemonP2pPort: "Порт Daemon P2P",
+    dataStoragePath: "Хранилище данных",
     decryptRecord: "Добавить запись",
     expirationHeight: " Высота истечения срока действия",
     data: "Данные",
@@ -367,48 +367,48 @@ export default {
     endDate: "Дата окончания",
     filterTransactionType: "ТИП ТРАНЗАКЦИИ",
     transactionType: "Тип транзакции",
-    internalWalletPort: "Внутренний порт кошелька",
+    internalWalletPort: "Порт внутреннего кошелька",
     keyImages: {
-      exportDirectory: "Каталог экспорта ключевых изображений",
-      importFile: "Файл импорта ключевого изображения"
+      exportDirectory: "Директория для экспорта образов ключей (Key Images)",
+      importFile: "Файл для импорта образов ключей (Key Images)"
     },
-    limitDownloadRate: "Ограничить скорость загрузки",
-    limitUploadRate: "ОГРАНИЧИТЬ СКОРОСТЬ АПЛОАДА",
+    limitDownloadRate: "Ограничение скорости загрузки",
+    limitUploadRate: "Ограничение скорости отдачи",
     bnsType: "ТИП ЗАПИСИ BNS",
     localDaemonIP: "IP-адрес локального демона",
-    localDaemonPort: "Локальный порт демона",
+    localDaemonPort: "Порт локального демона",
     belnetFullAddress: "ПОЛНЫЙ АДРЕС БЕЛНЕТА",
-    maxIncomingPeers: "Максимальное количество входящих пользователей",
-    maxOutgoingPeers: "Максимальное количество исходящих коллег",
+    maxIncomingPeers: "Макс. число входящих соединений",
+    maxOutgoingPeers: "Макс. число исходящих соединений",
     message: "Сообщение",
-    mnemonicSeed: "Семя восстановления",
-    name: "ИМЯ",
+    mnemonicSeed: "Мнемоническая фраза для восстановления",
+    name: "Имя",
     nameHash: "Хэш имени",
-    newWalletName: "Имя кошелька",
-    notes: "Примечания",
+    newWalletName: "Название кошелька",
+    notes: "Заметки",
     addressBookNotes: "Примечания к адресной книге",
-    optional: "необязательный",
+    optional: "необязательно",
     owner: "Владелец",
-    password: "ПАРОЛЬ (НЕОБЯЗАТЕЛЬНО)",
+    password: "Пароль (необязательно)",
     paymentId: "ИДЕНТИФИКАТОР ПЛАТЕЖА",
     priority: "Приоритет",
-    remoteNodeHost: "Хост удаленного узла",
-    remoteNodePort: "Порт удаленного узла",
-    restoreFromBlockHeight: "Восстановить с высоты блока",
-    restoreFromDate: "Восстановить с даты",
+    remoteNodeHost: "Хост удаленной ноды",
+    remoteNodePort: "Порт удаленной ноды",
+    restoreFromBlockHeight: "Восстановление с указанной высоты блока",
+    restoreFromDate: "Восстановление с указанной даты",
     seedLanguage: "Семенной язык",
-    masterNodeCommand: "Команда главного узла",
-    masterNodeKey: "Ключ главного узла",
+    masterNodeCommand: "Команда для мастер-ноды",
+    masterNodeKey: "Ключ мастерноды",
     bchatId: "БЧАТ-идентификатор",
     signature: "Подпись",
     totalBalance: "Итоговый баланс",
     transactionId: "ID транзакции",
     to: "К",
     walletFile: "Файл кошелька",
-    walletLogLevel: "Уровень журнала кошелька",
+    walletLogLevel: "Уровень логирования кошелька",
     walletName: "Имя кошелька",
-    walletRPCPort: "Порт RPC кошелька",
-    walletStoragePath: "Хранение кошелька",
+    walletRPCPort: "RPC-порт кошелька",
+    walletStoragePath: "Хранилище кошелька",
     confirmNewPassword: "Подтвердите Новый Пароль",
     newPassword: "Новый Пароль",
     oldPassword: "Старый Пароль",
@@ -431,6 +431,7 @@ export default {
     recipientAddressBns: "Адрес получателя / имя BNS"
   },
   footer: {
+    offline: "Пожалуйста, подключитесь к интернету",
     ready: "Синхронизировано",
     scanning: "Сканирование",
     status: "Статус",
@@ -441,27 +442,27 @@ export default {
   },
   menuItems: {
     about: "Информация",
-    changePassword: "Сменить Пароль",
+    changePassword: "Сменить пароль",
     copyAddress: "Копировать адрес",
     copySeed: "Копировать семя",
     copyBackupOwner: "Копировать владельца резервной копии",
     copyBelnetAddress: "Скопировать адрес Belnet",
     copyBelnetName: "Скопировать имя бельнет",
     copyName: "Копировать имя",
-    copyWalletName: "Копировать имя кошелька",
+    copyWalletName: "Копировать название кошелька",
     copyOwner: "Копировать владельца",
     copyQR: "Копировать QR код",
     copySeedWords: "Копировать Семя-фразу",
     copySpendKey: "Копировать Ключ Отправки",
-    copyMasterNodeKey: "Копировать ключ главного узла",
+    copyMasterNodeKey: "Скопировать ключ мастерноды",
     copyTransactionId: "Копировать ID транзакции",
     copyViewKey: "Копировать Ключ Просмотра",
     createNewWallet: "Создать новый кошелек",
     deleteContact: "Удалить контакт",
-    deleteWallet: "Удалить Кошелек",
+    deleteWallet: "Удалить кошелек",
     exit: "Выход из кошелька",
     importOldGUIWallet: "Импортировать кошельки из старого GUI",
-    manageKeyImages: "Управлять Ключевыми Образами",
+    manageKeyImages: "Ключевые образы (key images)",
     openWallet: "Открыть кошелек",
     rescanWallet: "Пересканировать кошелек",
     restoreWalletFile: "Восстановить кошелек из файла",
@@ -514,8 +515,7 @@ export default {
       qrCopied: "QR код скопирован в буфер",
       registerMasterNodeSuccess: "Сервисная нода успешно зарегистрирована",
       sendSuccess: "Транзакция успешно отправлена",
-      masterNodeInfoFilled:
-        "Ключ главного узла и минимальное количество заполнены",
+      masterNodeInfoFilled: "Ключ мастерноды и минимальная сумма заполнены",
       bchatIdCopied: "Идентификатор Bchat скопирован в буфер обмена",
       signatureCopied: "Подпись скопирована в буфер обмена",
       signatureVerified: "Подпись проверена",
@@ -578,11 +578,12 @@ export default {
       invalidPublicAddress: "Неверный публичный адрес",
       invalidRestoreDate: "Неверная дата восстановления",
       invalidRestoreHeight: "Неверная высота блока восстановления",
-      invalidSeedLength: "Неверная длина Семя-фразы",
+      invalidSeedLength:
+        "Некорректная сид-фраза: она должна состоять из 24 или 25 слов",
       invalidMasterNodeCommand:
         "Пожалуйста введите команду регистрации сервисной ноды",
       masterNodeCommandWrongDaemon:
-        "Подготовьте эту команду в демоне с помощью команды {prepareCommand}. Она должна выполняться из демона, который будет работать как мастер-нода.",
+        "Подготовьте эту команду в демоне, используя {prepareCommand}. Ее необходимо выполнить в том демоне, который будет выступать в качестве мастер-ноды.",
       invalidMasterNodeKey: "Ключ сервисной ноды указан неверно",
       invalidBchatId: "Идентификатор Bchat недействителен",
       invalidBelnetId: "Недействительный идентификатор Belnet",
@@ -673,10 +674,10 @@ export default {
     addPrivateNote: "Добавьте личную заметку - Её видите только вы",
     addressBookName: "Имя для этого адреса",
     addressOfSigner: "Публичный адрес кошелька подписавшего",
-    beldexAddress: "Введите адрес или название BNS",
+    beldexAddress: "Введите адрес Beldex или имя в формате .bdx",
     dataToSign:
       "Данные, которые вы хотите подписать закрытым ключом вашего основного адреса",
-    filterTx: "Введите идентификатор, имя, адрес или сумму",
+    filterTx: "Поиск по ID, имени, адресу или сумме",
     hexCharacters: "Шестнадцатеричных символов: {count}",
     bnsName: "Название, которое можно приобрести через Beldex Name Service",
     bnsOwner: "Адрес кошелька владельца",
@@ -691,23 +692,23 @@ export default {
     enteroldPassword: "Введите старый пароль",
     enterNewPassword: "Введите новый пароль",
     createWalletPassword: "Введите новый пароль",
-    reEnterPassword: "Повторно введите пароль",
-    mnemonicSeed: "Семя-фраза, состоящая из 25 или 24 слов",
+    reEnterPassword: "Введите новый пароль еще раз",
+    mnemonicSeed: "Введите вашу мнемоническую фразу для восстановления",
     restoreSeed: "Введите вашу фразу восстановления из 25 слов",
     pasteTransactionId: "Вставить идентификатор транзакции",
     pasteTransactionProof: "Вставить подтверждение транзакции",
     proveOptionalMessage:
       "Необязательное сообщение, против которого подписывается подпись",
     recipientWalletAddress: "Адрес кошелька получателя",
-    selectAFile: "Пожалуйста, выберите файл",
+    selectAFile: "Выберите файл",
     bchatId: "Идентификатор Bchat для привязки к службе имен Beldex",
     signature: "Подпись для проверки",
     unsignedData:
       "Данные, как они должны выглядеть до того, как они были подписаны",
     transactionNotes: "Дополнительные заметки для приосединения к транзакции",
-    walletName: "Имя вашего кошелька",
+    walletName: "Введите название кошелька",
     hexKey: "64-символьный hex-ключ",
-    walletPassword: "Пароль кошелька (необязательно)",
+    walletPassword: "Введите пароль",
     reEnterWalletPassword: "Повторно введите пароль",
     enterEthAddress: "Введите свой ETH-адрес",
     enterBelnetId: "Введите свой идентификационный номер Belnet.",
@@ -719,7 +720,7 @@ export default {
     dataThatWasSigned: "Подписанные данные",
     searchContacts: "Поиск контактов",
     bnsOwnerShort: "Адрес кошелька владельца",
-    bnsBackupOwnerShort: "Резервный адрес владельца",
+    bnsBackupOwnerShort: "Адрес владельца резервной копии",
     bnsValueBchat: "Введите значение BChat ID",
     bnsValueBelnet: "Введите значение Belnet ID",
     bnsValueAddress: "Введите значение адреса",
@@ -728,12 +729,11 @@ export default {
   strings: {
     csvReport: "CSV-отчёт",
     transactionNotesHint:
-      "Заметки сохраняются для описания деталей транзакции. Вы можете изменить их, нажав «Редактировать заметки».",
+      "Заметки сохраняются для уточнения деталей транзакции. Вы можете изменить их, нажав «Редактировать заметку».",
     durationYear: "{count} год",
     durationYears: "{count} лет",
     changePasswordHint:
       "Используйте не менее 8 символов. Этот пароль понадобится для открытия кошелька.",
-    contactAdded: "добавлено {date}",
     addAddressBookEntry: "Добавить запись в адресную книгу",
     addContact: "Добавить контакт",
     contactsStoredNote:
@@ -748,8 +748,8 @@ export default {
       "Неиспользуемые субадреса появятся здесь после полной синхронизации кошелька.",
     addresses: {
       myPrimaryAddress: "Мой основной адрес",
-      myUnusedAddresses: "Мои неиспользованные адреса",
-      myUsedAddresses: "Мои использованные адреса",
+      myUnusedAddresses: "Неиспользованный адрес",
+      myUsedAddresses: "Использованные адреса",
       primaryAddress: "Основной адрес",
       // primaryAddress: "Основной адрес",
       subAddress: "Суб-адрес",
@@ -757,7 +757,7 @@ export default {
       primaryAccount: "Основная учетная запись",
       scanToSend: "Отсканируйте, чтобы отправить BDX на этот кошелёк"
     },
-    advancedOptions: "Расширенные настройки",
+    advancedOptions: "Дополнительные настройки",
     awaitingConfirmation: "Ожидание подтверждения",
     bannedPeers: {
       title: "Забаненные пиры (баны будут сняты при перезагрузке кошелька)",
@@ -773,8 +773,8 @@ export default {
         "Убедитесь, что средства были переведены на указанный адрес, предоставив идентификатор транзакции, адрес получателя, сообщение, использованное для подписи, и подпись.\nДля подтверждения расходования средств адрес получателя указывать не нужно.",
       infoTitles: {
         confirmations: "Подтверждения",
-        inPool: "В бассейне",
-        validTransaction: "Действительная транзакция",
+        inPool: "В пуле",
+        validTransaction: "Корректная транзакция",
         received: "Полученная сумма"
       },
       validTransaction: {
@@ -793,7 +793,7 @@ export default {
           "Полная безопасность, кошелек загрузит весь блокчейн. Вы не сможете совершать платежи до завершения синхронизации."
       },
       localRemote: {
-        title: "Локальная + Удаленная Нода",
+        title: "Локальный режим + только удаленная нода (daemon)",
         description:
           "Начните рабоать с кошельком быстрее, используя эту опцию (по-умолчанию). Кошелек загрузит весь блокчейн, но до окончания синхронизации будет использовать удаленную ноду."
       },
@@ -809,9 +809,9 @@ export default {
     encryptedBchatValue: "Зашифрованное значение Bchat",
     encryptedBelnetValue: "Зашифрованное значение Belnet",
     encryptedWalletValue: "Зашифрованное значение кошелька",
-    encryptedEthAddrValue: "Зашифрованный ETH-адрес",
+    encryptedEthAddrValue: "Зашифрованный адрес ETH",
     bns: {
-      nextExpiryHeight: "Height {height}",
+      nextExpiryHeight: "Высота {height}",
       noNamesYet: "Пока нет имён BNS",
       noNamesHint:
         "Имена, приобретённые с помощью этого кошелька, появятся здесь.",
@@ -835,9 +835,9 @@ export default {
     bnsPurchaseDescription:
       "Приобретите или обновите запись в BNS. Если вы приобретаете имя, может потребоваться одна-две минуты, чтобы оно появилось в списке.",
     bnsDescription:
-      "Здесь вы можете найти все имена BNS, принадлежащие этому кошельку. Расшифровка принадлежащей вам записи вернет имя и значение этой записи BNS.",
+      "Здесь отображаются все имена BNS, принадлежащие этому кошельку. При расшифровке записи, которой вы владеете, будут показаны имя и значение этой BNS-записи.",
     bnsUpdateDescription:
-      " Вы можете обновить только адрес владельца или значения одновременно. Если вы хотите обновить оба, вы можете либо обновить значение до передачи прав собственности, либо после передачи прав собственности.",
+      "Вы можете изменить либо владельца, либо параметры, но не то и другое одновременно. Чтобы изменить и то, и другое, сначала обновите параметры, а затем передайте право собственности.",
     loadingSettings: "Загрузка настроек",
     oxenBalance: "Баланс",
     belnetNameDescription:
@@ -845,7 +845,7 @@ export default {
     oxenUnlockedBalance: "Разблокированый баланс",
     oxenUnlockedShort: "Разблокировано",
     me: "Мне",
-    noTransactionsFound: "Транзакции не найдены",
+    noTransactionsFound: "Транзакций пока нет!",
     notes: "Заметки",
     numberOfUnspentOutputs: "Количество непотраченных выходов",
     operator: "Оператор",
@@ -856,7 +856,7 @@ export default {
     peerStateSynchronizing: "Синхронизация",
     peerStateConnecting: "Подключение",
     proveTransactionDescription:
-      "Создайте подтверждение входящего/исходящего платежа, указав идентификатор транзакции, адрес получателя и, при желании, сообщение. В случае исходящих платежей вы можете получить «Подтверждение расходования», которое доказывает авторство транзакции. В этом случае указывать адрес получателя не требуется.",
+      "Создайте подтверждение входящего или исходящего платежа, указав идентификатор транзакции (ID), адрес получателя и (по желанию) сообщение. Для исходящих платежей создается «подтверждение расхода» (spend proof), которое доказывает, что транзакция была совершена вами; в этом случае указывать адрес получателя не требуется.",
     priorityOptions: {
       automatic: "Автоматически",
       slow: "Медленно",
@@ -865,31 +865,31 @@ export default {
       fastest: "Очень быстро",
       flash: "вспышка"
     },
-    readingWalletList: "Получение списка кошельков",
+    readingWalletList: "Загрузка кошельков",
     recentIncomingTransactionsToAddress:
       "Недавние входящие транзакции на этот адрес",
-    recentTransactionsWithAddress: "Недавние транзакции с этим адресом",
+    recentTransactionsWithAddress: "Недавние транзакции",
     rescanModalDescription:
-      "Выберите полное пересканирование или персканирование только потраченных выходов.",
+      "Выберите полное повторное сканирование (rescan) или сканирование только потраченных выходов (spent outputs).",
     saveSeedWarning:
       "Пожалуйста, скопируйте фразу и храните ее в безопасном месте!",
     saveToAddressBook: "Сохранить в адресной книге",
     keysAvailableAfterSync:
       "Будет доступно после завершения синхронизации кошелька.",
-    seedWords: "Семя-фраза",
+    seedWords: "Мнемоническая фраза для восстановления",
     walletCreated: "Кошелек создан",
     selectLanguage: "Выберите язык",
     masterNodeContributionDescription:
-      "Стейкинг способствует безопасности сети Beldex. За ваш вклад вы получаете BDX. После размещения стейкинга вам придется подождать 15 или 30 дней, пока ваши BDX будут разблокированы, в зависимости от того, был ли стейкинг разблокирован участником сети или узел был дерегистрирован. Для получения дополнительной информации о стейкинге, пожалуйста, ознакомьтесь с документацией",
+      "Внесите BDX в мастерноду и получайте часть вознаграждений. Введите ключ мастерноды, предоставленный ее оператором.",
     masterNodeRegistrationDescription:
-      'Введите команду {registerCommand}, созданную демоном при регистрации Сервисной Ноды с помощью команды "{prepareCommand}"',
+      "Введите команду {registerCommand}, сформированную демоном, который регистрируется в качестве мастерноды (с использованием команды {prepareCommand}).",
     masterNodeRegistrationNote:
       "Регистрация отправляет стейкинговую транзакцию из этого кошелька. Убедитесь, что команда была создана в течение последних 2 недель.",
     masterNodeStartStakingDescription:
       "Для начала обучения, пожалуйста, посетите",
     masterNodeStartStakingDescription1: "Вкладка -->",
     noMasterNodesCurrentlyAvailable:
-      "В настоящее время нет доступных для добавления главных узлов.",
+      "В данный момент нет мастернод, доступных для внесения средств.",
     masterNodeDetails: {
       contributors: "Авторы",
       lastRewardBlockHeight: "Высота последней награды",
@@ -908,7 +908,7 @@ export default {
     },
     signAndVerifyDescription:
       "Подписывайте данные закрытым ключом вашего основного адреса или проверяйте подпись по общедоступному адресу.",
-    spendKey: "Ключ Отправки",
+    spendKey: "Ключ для расходования средств (Spend key)",
     spendKeyHint:
       "Если ключ для совершения транзакций не будет предоставлен, кошелек будет восстановлен в режиме только для просмотра.",
     startingDaemon: "Запуск демона",
@@ -952,11 +952,11 @@ export default {
         pending: "Ожидающие",
         pendingIncoming: "Ожидающие входящие",
         pendingOutgoing: "Ожидающие исходящие",
-        miner: "Майнинг",
+        miner: "Майнер",
         masterNode: "Сервисная Нода",
         governance: "Управление",
         bns: "Бнс",
-        stake: "Стейк",
+        stake: "Стейкинг (блокировка средств)",
         failed: "Не удавшиеся"
       },
       tabs: {
@@ -974,7 +974,7 @@ export default {
     userNotUsedAddress: "Вы не использовали этот адрес",
     userUsedAddress: "Вы использовали этот адрес",
     version: "Версия",
-    viewKey: "Ключ Просмотра",
+    viewKey: "Ключ просмотра (View Key)",
     viewOnlyMode:
       "Режим просмотра. Пожалуйста загрузите полный кошелек, чтобы отправлять монеты.",
     website: "Веб-сайт",
@@ -993,23 +993,24 @@ export default {
     hideBalance: "Скрыть",
     electronWallet: "Electron Wallet",
     languageDefault: "По умолчанию",
-    walletCount: "{count} кошелек | {count} кошельков",
-    selectWalletToUnlock: "Выберите кошелек для разблокировки",
+    walletCount: "{count} хранилище | {count} хранилищ",
+    selectWalletToUnlock: "Выберите зашифрованное хранилище для разблокировки",
     opened: "Открыт",
     privacyCurrencies: "Приватные валюты",
     allCurrencies: "Все валюты",
     noCoinsFound: "Монеты не найдены",
-    deregisteredNode: "Удалённый узел",
+    deregisteredNode: "Нода исключена из сети (дерегистрирована)",
     deregisteredNodes: "Удалённые узлы",
     none: "Нет",
     pageInternalError: "Внутренняя ошибка",
     newVersionAvailable:
       "Доступна новая версия Beldex Electron Wallet. Пожалуйста, обновите кошелёк с официального сайта Beldex.",
-    walletsStoredIn: "Файлы кошельков хранятся локально в {path}",
-    walletModeSubtitle: "Выберите способ добавления кошелька",
-    createWalletHint: "Сгенерировать новую seed-фразу",
-    createWalletSubtitle: "Назовите ваш новый кошелек",
-    restoreWalletHint: "Восстановить из 25-словной seed-фразы",
+    walletsStoredIn: "Файлы хранилища сохраняются локально по пути: {path}",
+    walletModeSubtitle:
+      "Выберите способ создания зашифрованного локального хранилища",
+    createWalletHint: "Создать новый ключ хранилища",
+    createWalletSubtitle: "Инициализировать параметры зашифрованного хранилища",
+    restoreWalletHint: "Восстановить с помощью фразы из 24 или 25 слов",
     restoreWalletSubtitle:
       "Восстановить зашифрованное хранилище из seed-фразы или ключей",
     viewOnlyBadge: "Только для просмотра",
@@ -1031,11 +1032,11 @@ export default {
     restoreFromKeysTab: "Восстановить с помощью ключей",
     seedWordsHint: "Разделяйте слова пробелами",
     seedWordCount: "{count} / 25 слов",
-    importWalletHint: "Импортировать файл кошелька .keys",
+    importWalletHint: "Файлы .keys, .wallet или зашифрованный JSON-блок",
     languageRegional: "Региональный",
     networkActive: "{network} активна",
     connectionTopology: "Выберите топологию подключения",
-    ringCtEnforced: "Шифрование: Ring-CT включено",
+    ringCtEnforced: "Шифрование: принудительное использование Ring-CT",
     netTypes: {
       mainnet: "Основная сеть",
       stagenet: "Промежуточная сеть",
@@ -1052,7 +1053,7 @@ export default {
     totalStaked: "Всего в стейкинге",
     rewardsEarned: "Полученные награды",
     activeStakes: "Активные стейки",
-    deregisteredStakes: "Регистрация отменена",
+    deregisteredStakes: "Исключена из сети",
     unlockPeriod: "Период разблокировки",
     unlockPeriodValue: "15 / 30 д",
     stakingUnlockNote:
@@ -1060,10 +1061,10 @@ export default {
     masterNodesHint: "Мастерноды",
     noActiveStakes: "Нет активных стейков",
     stakingSummaryNote:
-      "Стейкинг способствует безопасности сети Beldex. После размещения, BDX разблокируется через 15 или 30 дней, в зависимости от того, был ли стейк разблокирован участником или отменена регистрация узла.",
+      "Стейкинг способствует безопасности сети Beldex. После того как токены BDX были заблокированы в стейкинге, они становятся доступными через 15 или 30 дней — в зависимости от того, были ли они разблокированы самим участником или же нода была исключена из сети.",
     readStakingDocs: "Прочтите документацию по стейкингу",
     noActiveStakesHint:
-      "Чтобы начать стейкинг, откройте вкладку «Стейк» и внесите BDX в мастерноду.",
+      "Чтобы начать стейкинг, откройте вкладку «Стейкинг» (Stake) и внесите BDX в мастерноду.",
     bnsServiceHint: "Служба имен Beldex (BNS)",
     encryptedRecord: "Зашифрованная запись",
     purchaseSummary: "Сводка о покупке",
@@ -1071,7 +1072,7 @@ export default {
     price: "Цена",
     total: "Итого",
     bnsPurchaseNote:
-      "Появление нового имени в разделе «Мои BNS» может занять пару минут.",
+      "Может потребоваться минута или две, прежде чем новое имя отобразится в разделе «Мои BNS».",
     yourNames: "Ваши имена",
     activeNames: "Активные",
     expiringSoon: "Скоро истекает срок действия",
@@ -1080,7 +1081,7 @@ export default {
     bnsRenewExtendNote:
       "Продление увеличивает высоту блока истечения срока действия относительно текущего срока, а не от сегодняшней даты.",
     masterNodeRegistered: "Зарегистрирован",
-    masterNodeDeregistered: "Регистрация отменена",
+    masterNodeDeregistered: "Исключена из сети",
     keyImage: "Образ ключа",
     signature: "Подпись",
     operatorFee: "Комиссия оператора",
@@ -1094,8 +1095,8 @@ export default {
     contactBook: "Контактная книга",
     advanced: {
       checkTransaction: "Проверить транзакцию",
-      prove: "Доказывать",
-      signAndVerify: "Подписать/ Подтвердить",
+      prove: "Подтверждение",
+      signAndVerify: "Подписать / Проверить",
       sign: "знак",
       verify: "Проверять",
       proofsHowTitle: "Как работают доказательства",
@@ -1107,10 +1108,10 @@ export default {
       proofsNote:
         "Доказательства никогда не раскрывают ваши приватные ключи. Делитесь ими только с тем, кто их запросил."
     },
-    availableForContribution: "Главные узлы доступны для внесения вклада",
+    availableForContribution: "Мастерноды, доступные для внесения средств",
     changePassword: "Сменить пароль",
     configure: "Параметры конфигурации",
-    currentlyStakedNodes: "Текущие застейканные узлы",
+    currentlyStakedNodes: "Узлы, участвующие в стейкинге",
     bnsRecordDetails: "Детали записи BNS",
     bnsBchatRecords: "Бчат записи",
     bnsBelnetRecords: "Рекорды Белнета",
@@ -1124,9 +1125,9 @@ export default {
       myBns: "Мой БНС"
     },
     masterNode: {
-      registration: "РЕГИСТРАЦИЯ",
-      staking: "СТЕЙК",
-      myStakes: "Мои ставки"
+      registration: "Зарегистрировать",
+      staking: "Стейкинг",
+      myStakes: "Мои стейки"
     },
     masterNodeDetails: "Подробная информация о мастерноде",
     settings: {
@@ -1149,7 +1150,7 @@ export default {
       walletImported: "Кошелек импортирован",
       importFromFile: "Импортировать кошелек из файла",
       useExistingWallet: "Использовать существующий кошелек",
-      restore: "Восстановить",
+      restore: "Восстановление",
       importFromLegacyGUI: "Импортировать кошелек из предыдущего GUI",
       importFromOldGUI: "Импортировать кошелек из старого  GUI",
       restoreFromSeed: "Восстановить кошелек из Семя-фразы",
@@ -1221,7 +1222,7 @@ export default {
         "Вы всегда можете проверить статус этой транзакции в транзакции",
       transactionPreview: "Предварительный просмотр транзакции",
       transactionID: "ID транзакции",
-      changellyAddress: "Адрес Чангли",
+      changellyAddress: "Адрес биржи",
       completed: "Завершенный",
       amountTo: "Равняться",
       amountReceived: "Полученная сумма",
@@ -1256,7 +1257,7 @@ export default {
       payment: "Оплата",
       paymentDisc: "Внесите необходимую для обмена сумму",
       exchangeDisc: "Дождитесь завершения транзакции",
-      paymentConfirm: "Подтвердите и произведите оплату",
+      paymentConfirm: "Подтвердить и выполнить платеж",
       minimumAmtChanged: "Минимальное значение суммы изменено, новое значение ",
       maximumAmtChanged:
         "Максимальное значение суммы изменено, новое значение равно ",
@@ -1268,7 +1269,7 @@ export default {
         "Пожалуйста, укажите {extraId} для вашего адреса получения {coin}, если ваш кошелек его предоставляет. Если вы не укажете этот идентификатор, транзакция не будет выполнена. Если ваш кошелек не требует {extraId}, снимите галочку.",
       blocksCount: "{count} блоков",
       youSent: "Вы отправили",
-      ratesRefresh: "Курсы обновляются каждые 30 сек.",
+      ratesRefresh: "Курсы обновляются каждые 30 с",
       confirmingDeposit: "Подтверждение депозита",
       inProgress: "В процессе",
       waitHereDesc:
@@ -1290,7 +1291,7 @@ export default {
       statusFilterLabel: "Статус: {status}",
       noMatchingSwaps: "Нет обменов по этому фильтру",
       noMatchingSwapsDisc:
-        "Ни у одного из ваших обменов ({count}) нет статуса {status}. Выберите другой статус или сбросьте фильтр.",
+        "Ни один из ваших {count} обменов не имеет статус «{status}». Попробуйте выбрать другой статус или сбросьте фильтр.",
       clearFilter: "Сбросить фильтр",
       swapStatus: "Статус обмена",
       depositWindowExpired: "Окно депозита истекло через 3 часа",

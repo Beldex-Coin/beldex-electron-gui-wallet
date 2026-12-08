@@ -6,16 +6,16 @@ export default {
     addAddressBook: "Ajouter au carnet d'adresses",
     addWallet: "Ajouter un portefeuille",
 
-    all: "TOUT",
-    back: "RETOUR",
-    browse: "NAVIGUER",
-    cancel: "ANNULER",
-    change: "CHANGER",
+    all: "Tout",
+    back: "Retour",
+    browse: "Parcourir",
+    cancel: "Annuler",
+    change: "Modifier",
     changePassword: "Changer le mot de passe",
     check: "Vérifier",
-    clear: "Claire",
+    clear: "Effacer",
     clearAll: "Tout effacer",
-    close: "FERMER",
+    close: "Fermer",
     ok: "OK",
     prev: "Précédent",
     importWalletAction: "Importer un portefeuille",
@@ -24,52 +24,52 @@ export default {
     contacts: "Contacts",
     copy: "copie",
     copyJson: "Copier JSON",
-    copyAddress: "ADRESSE DE COPIE",
+    copyAddress: "Copier l'adresse",
     copyData: "Copier les données",
-    copySignature: "COPY SIGNATURE",
-    createWallet: "CRÉER UN PORTEFEUILLE",
-    decrypt: "Décrypter",
+    copySignature: "Copier la signature",
+    createWallet: "Créer un portefeuille",
+    decrypt: "Déchiffrer",
     addRecord: "Ajouter un BNS",
-    delete: "SUPPRIMER",
-    done: "FAIT",
-    edit: "MODIFIER",
+    delete: "Supprimer",
+    done: "Terminé",
+    edit: "Modifier",
     editNotes: "Modifier les notes",
     enter: "Entrer",
-    export: "EXPORTER",
+    export: "Exporter",
     fromBlockheight: "De la hauteur du bloc",
     generate: "Générer",
-    import: "IMPORTER",
-    importWallet: "IMPORTER UN PORTEFEUILLE | IMPORTER DES PORTEFEUILLE",
+    import: "Importer",
+    importWallet: "Importer un portefeuille | Importer des portefeuilles",
     bns: "Service de noms BELDEX",
     min: "min",
     max: "Max",
     paste: "Coller",
-    next: "SUIVANT",
-    openWallet: "OUVRIR LE PORTEFEUILLE",
+    next: "Suivant",
+    openWallet: "Ouvrir un portefeuille",
     purchase: "Achat",
-    receive: "RECEVOIR",
-    registerMasterNode: "ENREGISTRER UN NOEUD DE MASTER",
+    receive: "Recevoir",
+    registerMasterNode: "Enregistrer un nœud maître (Master Node)",
     renew: "Renouveler",
-    rescan: "RÉANALYSER",
-    restoreWallet: "RESTAURER LE PORTEFEUILLE",
+    rescan: "Analyser à nouveau (Rescan)",
+    restoreWallet: "Restaurer un portefeuille",
     refresh: "Rafraîchir",
-    save: "SAUVEGARDER",
+    save: "Enregistrer",
     saveTxNotes: "Sauvegarder les notes de transaction",
-    selectLocation: "SÉLECTIONNEZ L'EMPLACEMENT",
-    selectWalletFile: "SÉLECTIONNER LE FICHIER PORTEFEUILLE",
-    send: "ENVOYER",
+    selectLocation: "Emplacement",
+    selectWalletFile: "Parcourir",
+    send: "Envoyer",
     sendCoins: "ENVOYER DES PIECES",
-    masterNode: "NOEUD DE MASTER",
+    masterNode: "Masternode",
     settings: "RÉGLAGES",
     showQRCode: "AFFICHER LE QR CODE",
     showTxDetails: "Détails TXN",
     sign: "Signe",
-    stake: "Miser",
-    sweepAll: "Tout balayer",
-    unlock: "Ouvrir",
+    stake: "Staker (Participer au staking)",
+    sweepAll: "Tout transférer (Sweep All)",
+    unlock: "Déverrouiller",
     update: "Mise à jour",
     verify: "Vérifier",
-    viewOnExplorer: "Afficher dans l'explorateur",
+    viewOnExplorer: "Voir dans l'explorateur",
     copyId: "Copier l'identifiant",
     copiedId: "Identifiant copié",
     saveContact: "Enregistrer le contact",
@@ -98,7 +98,7 @@ export default {
     // Generic buttons
     buttons: {
       ok: "OK",
-      cancel: "ANNULER",
+      cancel: "Annuler",
       open: "OUVRIR"
     },
 
@@ -133,7 +133,7 @@ export default {
     confirmPurchase: {
       title: "Confirmer l'achat",
       message: "Consultez le dossier BNS avant de payer.",
-      ok: "Confirmer"
+      ok: "Confirmer et payer"
     },
 
     deleteAddress: {
@@ -147,7 +147,7 @@ export default {
       message: "Êtes-vous sûr de vouloir supprimer la modification ?",
       ok: "Continuer",
       cancel: "Annuler",
-      heading: "Ignorer les modifications ?",
+      heading: "Abandonner les modifications ?",
       question: "Vous avez des modifications non enregistrées pour ce contact.",
       keepEditing: "Continuer l'édition"
     },
@@ -169,7 +169,7 @@ export default {
     exit: {
       title: "Quitter",
       message: "Êtes-vous sûr de vouloir quitter le portefeuille ?",
-      ok: "Quitter",
+      ok: "Quitter le portefeuille",
       heading: "Quitter le portefeuille",
       question: "Êtes-vous sûr de vouloir quitter le portefeuille ?",
       confirm: "Quitter"
@@ -193,11 +193,12 @@ export default {
       title: "Aucun mot de passe défini",
       message:
         "Êtes-vous sûr de vouloir créer un portefeuille sans mot de passe ?",
-      ok: "OUI"
+      ok: "Oui"
     },
     password: {
       title: "Entrez votre mot de passe de portefeuille",
-      message: "Entrez le mot de passe du portefeuille pour continuer.",
+      message:
+        "Appuyez simplement sur « Entrée » si vous n'avez pas défini de mot de passe :)",
       heading: "Entrez le mot de passe du portefeuille",
       subtitle: "Entrez le mot de passe de votre portefeuille pour continuer.",
       unlocking: "Déverrouillage · {name}",
@@ -221,7 +222,7 @@ export default {
     registerMasterNode: {
       title: "Enregistrer le nœud de master",
       message: "Voulez-vous enregistrer le nœud de master ?",
-      ok: "ENREGISTRER"
+      ok: "S'inscrire"
     },
     rescan: {
       title: "Réanalyser le portefeuille",
@@ -233,35 +234,35 @@ export default {
       title: "REDÉMARRER",
       message:
         "Les modifications nécessitent un redémarrage. Voulez-vous redémarrer maintenant ?",
-      ok: "REDÉMARRER",
+      ok: "Redémarrer le portefeuille",
       heading: "Redémarrer le portefeuille",
       confirm: "Redémarrer"
     },
     showPrivateKeys: {
-      title: "AFFICHER LES CLÉS PRIVÉES",
+      title: "Afficher les clés privées",
       message: "Voulez-vous afficher vos clés privées ?",
-      ok: "AFFICHER",
+      ok: "Afficher les clés",
       subtitle:
         "Entrez le mot de passe de votre portefeuille pour révéler les clés."
     },
     stake: {
-      title: "Miser",
+      title: "Staker",
       message: "Voulez-vous miser ?",
-      ok: "Miser"
+      ok: "Staker"
     },
     sweepAll: {
-      title: "Tout balayer",
-      message: "Voulez-vous tout balayer?",
-      ok: "TOUT BALAYER"
+      title: "Tout transférer (Sweep all)",
+      message: "Voulez-vous tout transférer ?",
+      ok: "Tout transférer"
     },
     sweepAllWarning: {
-      title: "Sweep all warning",
+      title: "Avertissement concernant le regroupement des fonds (« Sweep »)",
       message:
-        "You are about to combine all of your unspent funds by sending a transaction to yourself, your wallet may show a balance of 0 temporarily, after 10 blocks your funds will unlock and you may stake normally.",
-      ok: "CONTINUE"
+        "Vous êtes sur le point de regrouper tous vos fonds non dépensés en effectuant une transaction vers vous-même. Votre portefeuille pourrait afficher temporairement un solde de 0 ; après 10 blocs, vos fonds seront débloqués et vous pourrez reprendre le « staking » normalement.",
+      ok: "Continuer"
     },
     switchWallet: {
-      title: "CHANGER DE PORTEFEUILLE",
+      title: "Changer de portefeuille",
       closeMessage: "Êtes-vous sûr de vouloir fermer le portefeuille actuel ?",
       restartWalletMessage:
         "Êtes-vous sûr de vouloir fermer et redémarrer le portefeuille ?",
@@ -271,12 +272,12 @@ export default {
     transactionDetails: {
       title: "Détails de la transaction",
       subtitle: "Données brutes renvoyées par le portefeuille",
-      ok: "FERMER"
+      ok: "Fermer"
     },
     transfer: {
       title: "Transfert",
       message: "Voulez-vous envoyer la transaction ?",
-      ok: "ENVOYER"
+      ok: "Envoyer"
     },
     confirmTransaction: {
       title: "Confirmer l'envoi",
@@ -300,7 +301,7 @@ export default {
       title: "Déverrouiller le nœud de master",
       confirmTitle: "Confirmer le déverrouillage",
       message: "Voulez-vous déverrouiller le nœud de master ?",
-      ok: "Desbloquear"
+      ok: "Déverrouiller"
     },
     unlockMasterNodeWarning: {
       title: "Avertissement de déverrouillage du nœud maître",
@@ -326,7 +327,7 @@ export default {
       message: "Beldex Wallet est déjà ouvert, ou le port {port} est utilisé."
     },
     savePng: {
-      title: "Save image to file"
+      title: "Enregistrer l'image dans un fichier"
     },
     saveCsvReport: {
       title: "Enregistrer le rapport CSV",
@@ -349,7 +350,7 @@ export default {
     // Field labels are also all uppercased
     address: "Adresse",
     recipientAddress: "Adresse du destinataire",
-    amount: "MONTANT",
+    amount: "Montant",
     bchatIdTitle: "Identifiant BChat",
     ethAddress: "Adresse ETH",
     daemon: "Daemon :",
@@ -361,10 +362,10 @@ export default {
     belnetId: "Identifiant Belnet",
     eth: "ETH",
     backupOwner: "Propriétaire de la sauvegarde",
-    confirmPassword: "CONFIRMER LE MOT DE PASSE (FACULTATIF)",
-    daemonLogLevel: "NIVEAU D'IMPORTANCE DU DÉMON",
-    daemonP2pPort: "PORT P2P DU DÉMON",
-    dataStoragePath: "STOCKAGE DE DONNÉES",
+    confirmPassword: "Confirmer le mot de passe (facultatif)",
+    daemonLogLevel: "Niveau de journalisation du démon",
+    daemonP2pPort: "Port P2P du démon",
+    dataStoragePath: "Stockage des données",
     decryptRecord: "Ajouter un enregistrement",
     expirationHeight: "Hauteur d'expiration",
     data: "Donnés",
@@ -373,48 +374,48 @@ export default {
     endDate: "Date de fin",
     filterTransactionType: "FILTRER PAR TYPE DE TRANSACTION",
     transactionType: "Type d'opération",
-    internalWalletPort: "PORT DE PORTEFEUILLE INTERNE",
+    internalWalletPort: "Port interne du portefeuille",
     keyImages: {
-      exportDirectory: "RÉPERTOIRE D'EXPORTATION D'IMAGES CLÉS",
-      importFile: "FICHIER D'IMPORTATION D'IMAGES CLÉS"
+      exportDirectory: "Répertoire d'exportation des « key images »",
+      importFile: "Fichier d'importation des « key images »"
     },
-    limitDownloadRate: "TAUX LIMITE DE TÉLÉCHARGEMENT",
-    limitUploadRate: "TAUX LIMITE D’UPLOAD",
+    limitDownloadRate: "Limiter le débit de téléchargement",
+    limitUploadRate: "Limiter le débit d'envoi",
     bnsType: "Propriétaire de la sauvegarde",
-    localDaemonIP: "IP DU DÉMON LOCAL",
-    localDaemonPort: "PORT DU DÉMON LOCAL",
+    localDaemonIP: "IP du démon local",
+    localDaemonPort: "Port du démon local",
     belnetFullAddress: "ADRESSE COMPLÈTE DE BELNET",
-    maxIncomingPeers: "MAXIMUM DE PAIRS ENTRANTS",
-    maxOutgoingPeers: "NOMBRE MAXIMUM DE PAIRS SORTANTS",
+    maxIncomingPeers: "Nombre maximal de pairs entrants",
+    maxOutgoingPeers: "Nombre maximal de pairs sortants",
     message: "Message",
-    mnemonicSeed: "MOT MNÉMONIQUE",
-    name: "NOM",
+    mnemonicSeed: "Phrase de récupération (Recovery Seed)",
+    name: "Nom",
     nameHash: "Hash de nom",
-    newWalletName: "NOUVEAU NOM DU PORTEFEUILLE",
-    notes: "Remarques",
+    newWalletName: "Nom du portefeuille",
+    notes: "Notes",
     addressBookNotes: "Remarques du carnet d'adresses",
-    optional: "Facultatif",
+    optional: "facultatif",
     owner: "Propriétaire",
-    password: "MOT DE PASSE (FACULTATIF)",
+    password: "Mot de passe (facultatif)",
     paymentId: "ID DE PAIEMENT",
-    priority: "PRIORITÉ",
-    remoteNodeHost: "HÔTE À DISTANCE DE NOEUD",
-    remoteNodePort: "PORT DE NOEUD DISTANT",
-    restoreFromBlockHeight: "RESTAURATION DE LA HAUTEUR DU BLOC",
-    restoreFromDate: "RESTAURATION A PARTIR DE LA DATE",
+    priority: "Priorité",
+    remoteNodeHost: "Hôte du nœud distant",
+    remoteNodePort: "Port du nœud distant",
+    restoreFromBlockHeight: "Restaurer à partir d'une hauteur de bloc",
+    restoreFromDate: "Restaurer à partir d'une date",
     bchatId: "Identifiant BCHAT",
     seedLanguage: "LANGAGE SEED",
     totalBalance: "Solde total",
     to: "Pour",
-    masterNodeCommand: "COMMANDE DE NŒUD DE MASTER",
-    masterNodeKey: "CLÉ DE MASTER NODE",
+    masterNodeCommand: "Commande de nœud maître (Master Node)",
+    masterNodeKey: "Clé de masternode",
     signature: "Signature",
-    transactionId: "Identifiant de transaction",
-    walletFile: "DOSSIER DU PORTEFEUILLE",
-    walletLogLevel: "NIVEAU D'IMPORTANCE DU PORTEFEUILLE",
-    walletName: "NOM DU PORTEFEUILLE",
-    walletRPCPort: "PORT RPC DU PORTEFEUILLE",
-    walletStoragePath: "STOCKAGE DU PORTEFEUILLE",
+    transactionId: "ID de transaction",
+    walletFile: "Fichier de portefeuille",
+    walletLogLevel: "Niveau de journalisation du portefeuille",
+    walletName: "Nom du portefeuille",
+    walletRPCPort: "Port RPC du portefeuille",
+    walletStoragePath: "Stockage du portefeuille",
 
     // These are specific labels which do not get uppercased
     confirmNewPassword: "Confirmez le nouveau mot de passe",
@@ -443,10 +444,11 @@ export default {
     recipientAddressBns: "Adresse du destinataire / nom BNS"
   },
   footer: {
-    ready: "PRÊT",
-    scanning: "ANALYSE",
+    offline: "Veuillez vous connecter à internet",
+    ready: "Synchronisé",
+    scanning: "Analyse",
     status: "Statut",
-    syncing: "SYNCHRONISATION",
+    syncing: "Synchronisation",
     remote: "Nœuds éloignés",
     wallet: "Portefeuille",
     updateRequired: "MISE À JOUR REQUISE"
@@ -465,7 +467,7 @@ export default {
     copyQR: "Copier le QR code",
     copySeedWords: "Copier les mots clés",
     copySpendKey: "Copier la clé de dépense",
-    copyMasterNodeKey: "Copy master node key",
+    copyMasterNodeKey: "Copier la clé du masternode",
     copyTransactionId: "Copier l'ID de transaction",
     copyViewKey: "Copier la clé de visibilité",
     createNewWallet: "Créer un nouveau portefeuille",
@@ -473,7 +475,7 @@ export default {
     deleteWallet: "Supprimer le portefeuille",
     exit: "Quitter le portefeuille",
     importOldGUIWallet: "Importer le portefeuille depuis l’ancien GUI",
-    manageKeyImages: "Gérer les images clés",
+    manageKeyImages: "Images des clés",
     openWallet: "Ouvrir le portefeuille",
     rescanWallet: "Nouvelle analyse du portefeuille",
     restoreWalletFile: "Restaurer le portefeuille à partir d'un fichier",
@@ -527,7 +529,7 @@ export default {
       qrCopied: "QR code copié dans le presse-papier",
       registerMasterNodeSuccess: "Nœud de master enregistré avec succès",
       sendSuccess: "Transaction envoyée avec succès",
-      masterNodeInfoFilled: "Master node key and min amount filled",
+      masterNodeInfoFilled: "Clé du masternode et montant minimal renseignés",
       bchatIdCopied: "Identifiant Bchat copié dans le presse-papiers",
       signatureCopied: "Signature copiée dans le presse-papiers",
       signatureVerified: "Signature vérifiée",
@@ -591,11 +593,12 @@ export default {
       invalidPublicAddress: "Adresse publique non valide",
       invalidRestoreDate: "Date de restauration non valide",
       invalidRestoreHeight: "Hauteur de restauration non valide",
-      invalidSeedLength: "Longueur de mot clé non valide",
+      invalidSeedLength:
+        "Graine (seed) invalide : elle doit comporter 24 ou 25 mots",
       invalidMasterNodeCommand:
         "Veuillez entrer la commande d'inscription d'un nœud de master",
       masterNodeCommandWrongDaemon:
-        "Préparez cette commande dans le daemon avec la commande {prepareCommand}. Elle doit être exécutée depuis le daemon qui servira de nœud maître.",
+        "Préparez cette commande dans le démon (daemon) en utilisant la commande {prepareCommand}. Elle doit être exécutée depuis le démon qui servira de nœud maître.",
       invalidMasterNodeKey: "Clé du nœud de master non valide",
       invalidBchatId: "Identifiant Bchat non valide",
       invalidBelnetId: "Identifiant Belnet invalide",
@@ -618,7 +621,7 @@ export default {
       notEnoughBalance: "Pas assez de solde débloqué",
       passwordNoMatch: "Les mots de passe ne correspondent pas",
       remoteCannotBeReached: "La démon distant ne peut pas être atteint",
-      selectWalletFile: "Select a wallet file",
+      selectWalletFile: "Sélectionner un fichier de portefeuille",
       unknownError: "Une erreur inconnue s'est produite",
       walletAlreadyExists: "Un portefeuille avec ce nom existe déjà",
       walletPathNotFound:
@@ -690,7 +693,7 @@ export default {
     addPrivateNote: "Ajouter une note privée - Vous seul pouvez la voir",
     addressBookName: "Nom rattaché à cette adresse",
     addressOfSigner: "Adresse du portefeuille public du signataire",
-    beldexAddress: "Saisissez l'adresse ou le nom BNS",
+    beldexAddress: "Saisissez une adresse Beldex ou un nom .bdx",
     bnsName: "Le nom à acheter via Beldex Name Service",
     bnsOwner: "L'adresse du portefeuille du propriétaire",
     bnsBackupOwner:
@@ -704,11 +707,11 @@ export default {
     enterAddress: "Entrer l'adresse",
     enteroldPassword: "Entrez l'ancien mot de passe",
     enterNewPassword: "Entrez un nouveau mot de passe",
-    createWalletPassword: "Entrez un nouveau mot de passe",
-    reEnterPassword: "Entrez à nouveau le mot de passe",
-    filterTx: "Saisissez un identifiant, un nom, une adresse ou un montant",
+    createWalletPassword: "Saisir un nouveau mot de passe",
+    reEnterPassword: "Saisir à nouveau le nouveau mot de passe",
+    filterTx: "Rechercher par ID, nom, adresse ou montant",
     hexCharacters: "{count} caractères hexadécimaux",
-    mnemonicSeed: "25 (ou 24) mot mnémonique",
+    mnemonicSeed: "Saisissez votre phrase de récupération",
     restoreSeed: "Entrez votre graine de récupération de 25 mots",
     pasteTransactionId: "Coller l'ID de transaction",
     pasteTransactionProof: "Coller la preuve de transaction",
@@ -718,15 +721,15 @@ export default {
       "Données que vous souhaitez signer avec la clé privée de votre adresse principale",
     recipientWalletAddress: "Adresse du portefeuille du destinataire",
     reEnterWalletPassword: "Entrez à nouveau le mot de passe",
-    selectAFile: "Veuillez sélectionner un fichier",
+    selectAFile: "Choisir un fichier",
     bchatId: "L'identifiant Bchat à lier au service de noms Beldex",
     signature: "Signature à vérifier",
     transactionNotes: "Notes additionnelles attachées à la transaction",
     unsignedData:
       "Les données telles qu'elles devraient apparaître avant leur signature",
-    walletName: "Un nom pour votre portefeuille",
+    walletName: "Saisissez le nom de votre portefeuille",
     hexKey: "Clé hexadécimale de 64 caractères",
-    walletPassword: "Un mot de passe optionnel pour votre portefeuille",
+    walletPassword: "Saisissez le mot de passe",
     enterEthAddress: "Saisissez votre adresse ETH",
     enterBelnetId: "Saisissez votre identifiant Belnet",
     enterBchatId: "Saisissez votre identifiant BChat",
@@ -737,7 +740,7 @@ export default {
     dataThatWasSigned: "Données signées",
     searchContacts: "Rechercher des contacts",
     bnsOwnerShort: "Adresse du portefeuille propriétaire",
-    bnsBackupOwnerShort: "Adresse de secours du propriétaire",
+    bnsBackupOwnerShort: "Adresse du propriétaire de la sauvegarde",
     bnsValueBchat: "Entrez la valeur de l'ID BChat",
     bnsValueBelnet: "Entrez la valeur de l'ID Belnet",
     bnsValueAddress: "Entrez la valeur de l'adresse",
@@ -746,12 +749,11 @@ export default {
   strings: {
     csvReport: "Rapport CSV",
     transactionNotesHint:
-      "Les notes sont enregistrées pour consigner les détails de la transaction. Vous pouvez les modifier en cliquant sur modifier les notes.",
+      "Des notes peuvent être ajoutées pour préciser les détails d'une transaction. Vous pouvez les modifier en sélectionnant « Modifier la note ».",
     durationYear: "{count} an",
-    durationYears: "{count} ans",
+    durationYears: "{count} an(s)",
     changePasswordHint:
       "Utilisez au moins 8 caractères. Vous en aurez besoin pour ouvrir ce portefeuille.",
-    contactAdded: "ajouté {date}",
     addAddressBookEntry: "Ajoutez une entrée de carnet d'adresses",
     addContact: "Ajouter un contact",
     contactsStoredNote:
@@ -766,8 +768,8 @@ export default {
     addressBookDetails: "Détails du carnet d’adresse",
     addresses: {
       myPrimaryAddress: "Mon adresse principale",
-      myUnusedAddresses: "Mes adresses non utilisées",
-      myUsedAddresses: "Mes adresses utilisées",
+      myUnusedAddresses: "Adresse inutilisée",
+      myUsedAddresses: "Adresses utilisées",
       primaryAddress: "Adresse principale",
       // primaryAddress: "Adresse principale",
       subAddress: "Sous adresse",
@@ -775,14 +777,14 @@ export default {
       primaryAccount: "Compte principal",
       scanToSend: "Scannez pour envoyer des BDX à ce portefeuille"
     },
-    advancedOptions: "Options avancées",
+    advancedOptions: "Paramètres avancés",
     awaitingConfirmation: "En attente de confirmation",
     bannedPeers: {
       title:
         "Les pairs exclus (les exclusions seront effacées si le portefeuille est redémarré)",
       bannedUntil: "Exclu jusqu'au {time}"
     },
-    blockHeight: "Hauteur",
+    blockHeight: "Hauteur de bloc",
     ringSize: "Taille de l’anneau",
     height: "Hauteur",
     cannotSign:
@@ -792,13 +794,13 @@ export default {
         "Vérifiez que les fonds ont été versés à une adresse en fournissant l'identifiant de transaction, l'adresse du destinataire, le message utilisé pour la signature et la signature. Pour une « preuve de dépense », vous n'avez pas besoin de fournir l'adresse du destinataire.",
       infoTitles: {
         confirmations: "Confirmations",
-        inPool: "In pool",
-        validTransaction: "Valid transaction",
-        received: "Received amount"
+        inPool: "Dans le pool",
+        validTransaction: "Transaction valide",
+        received: "Montant reçu"
       },
       validTransaction: {
-        no: "NO",
-        yes: "YES"
+        no: "NON",
+        yes: "OUI"
       }
     },
     closing: "Fermeture",
@@ -812,7 +814,7 @@ export default {
           "Sécurité totale, le portefeuille téléchargera la chaîne de blocs entière. Vous ne pourrez pas faire de transactions jusqu'à ce que la synchronisation soit complète."
       },
       localRemote: {
-        title: "Local + démon distant",
+        title: "Démon local et distant uniquement",
         description:
           "Vous pourrez utiliser rapidement le portefeuille avec cette option par défaut. Le portefeuille téléchargera la chaîne de blocs entière, mais utilise un nœud distant pendant la synchronisation."
       },
@@ -827,10 +829,10 @@ export default {
     expirationHeight: "Hauteur d'expiration",
     encryptedBchatValue: "Valeur Bchat chiffrée",
     encryptedBelnetValue: "Valeur Belnet chiffrée",
-    encryptedWalletValue: "Valeur portefeuille chiffrée",
+    encryptedWalletValue: "Valeur du portefeuille chiffrée",
     encryptedEthAddrValue: "Adresse ETH chiffrée",
     bns: {
-      nextExpiryHeight: "Height {height}",
+      nextExpiryHeight: "Hauteur {height}",
       noNamesYet: "Aucun nom BNS pour l'instant",
       noNamesHint:
         "Les noms que vous achetez avec ce portefeuille apparaîtront ici.",
@@ -843,8 +845,7 @@ export default {
       bnsRegistration: "Nom BNS pour l'enregistrement",
       ownerNotes:
         "Utilisez l'adresse actuelle (laissez vide si c'est le même portefeuille) ou spécifiez l'adresse s'il s'agit d'un portefeuille différent",
-      ethNotes:
-        "Notre adresse Ethereum est compatible avec toutes les chaînes EVM",
+      ethNotes: "Notre adresse ETH est compatible avec toutes les chaînes EVM.",
       records: "Enregistrements BNS",
       addRecord: "Ajouter un enregistrement",
       fetchNewRecord:
@@ -857,9 +858,9 @@ export default {
     bnsPurchaseDescription:
       "Achetez ou mettez à jour une fiche BNS. Si vous achetez un nom, son affichage dans la liste peut prendre une ou deux minutes.",
     bnsDescription:
-      "Vous trouverez ici tous les noms BNS détenus par ce portefeuille. Le déchiffrement d'un enregistrement vous appartenant vous renverra le nom et la valeur de cet enregistrement BNS.",
+      "Vous trouverez ici tous les noms BNS détenus par ce portefeuille. Le déchiffrement d'un enregistrement dont vous êtes propriétaire révèle le nom et la valeur de cet enregistrement BNS.",
     bnsUpdateDescription:
-      " Vous pouvez uniquement mettre à jour l'adresse du propriétaire ou les valeurs à la fois. Si vous voulez mettre à jour les deux, vous pouvez soit mettre à jour la valeur avant la propriété, soit après avoir transféré la propriété.",
+      "Vous pouvez modifier le propriétaire ou les valeurs, mais pas les deux simultanément. Pour effectuer les deux changements, mettez à jour les valeurs avant de transférer la propriété.",
     loadingSettings: "Chargement des réglages",
     oxenBalance: "Solde",
     belnetNameDescription:
@@ -867,7 +868,7 @@ export default {
     oxenUnlockedBalance: "Solde débloqué",
     oxenUnlockedShort: "Débloqué",
     me: "Moi",
-    noTransactionsFound: "Aucune transaction trouvée",
+    noTransactionsFound: "Aucune transaction pour le moment !",
     notes: "Notes",
     numberOfUnspentOutputs: "Nombre de sorties non dépensées",
     operator: "Opérateur",
@@ -886,32 +887,32 @@ export default {
       flash: "éclair"
     },
     proveTransactionDescription:
-      "Générez une preuve de votre paiement entrant/sortant en fournissant l'identifiant de transaction, l'adresse du destinataire et un message facultatif. Pour les paiements sortants, vous pouvez obtenir une « preuve de dépense » attestant de la transaction. Dans ce cas, il n'est pas nécessaire de préciser l'adresse du destinataire.",
-    readingWalletList: "Liste des portefeuilles lisibles",
+      "Générez une preuve de votre paiement entrant ou sortant en fournissant l'identifiant de la transaction, l'adresse du destinataire et, éventuellement, un message. Pour les paiements sortants, vous obtenez une « preuve de dépense » (Spend proof) qui atteste que vous êtes à l'origine de la transaction ; il n'est pas nécessaire de préciser l'adresse du destinataire.",
+    readingWalletList: "Chargement des portefeuilles",
     recentIncomingTransactionsToAddress:
       "Transactions récentes entrantes vers cette adresse",
-    recentTransactionsWithAddress: "Transactions récentes avec cette adresse",
+    recentTransactionsWithAddress: "Transactions récentes",
     rescanModalDescription:
-      "Sélectionnez une nouvelle analyse complète ou une nouvelle analyse des sorties dépensées seulement.",
+      "Choisissez entre une analyse complète (rescan) ou une analyse limitée aux sorties dépensées.",
     saveSeedWarning:
       "Veuillez copier et enregistrer cela dans un lieu sécurisé !",
     saveToAddressBook: "Enregistrez dans le carnet d'adresses",
     keysAvailableAfterSync:
       "Disponible lorsque le portefeuille aura terminé sa synchronisation.",
-    seedWords: "Mots clés",
+    seedWords: "Phrase de récupération (Recovery Seed)",
     walletCreated: "Portefeuille créé",
     selectLanguage: "Sélectionnez une langue",
     masterNodeContributionDescription:
-      "Le staking contribue à la sécurité du réseau Beldex. En contrepartie de votre contribution, vous gagnez des BDX. Une fois vos BDX mis en staking, vous devrez attendre 15 ou 30 jours pour les débloquer, selon que le déblocage ait été effectué par un contributeur ou que le nœud ait été désenregistré. Pour en savoir plus sur le staking, veuillez consulter la documentation.",
+      "Contribuez en BDX à un masternode et percevez une part de ses récompenses. Saisissez la clé de masternode fournie par l'opérateur.",
     masterNodeRegistrationDescription:
-      'Entrez la commande {registerCommand} produite par le démon qui est enregistrée pour devenir un noeud de master en utilisant la commande "{prepareCommand}"',
+      "Saisissez la commande {registerCommand} générée par le démon qui s'enregistre pour devenir un masternode via la commande {prepareCommand}.",
     masterNodeRegistrationNote:
       "L'enregistrement diffuse une transaction de « staking » (mise en jeu) depuis ce portefeuille. Assurez-vous que la commande a été générée au cours des deux dernières semaines.",
     masterNodeStartStakingDescription:
       "Pour commencer le stage, veuillez visiter",
     masterNodeStartStakingDescription1: "Onglet -->",
     noMasterNodesCurrentlyAvailable:
-      "Aucun nœud maître n'est actuellement disponible pour la contribution.",
+      "Aucun masternode n'est actuellement disponible pour une contribution.",
     masterNodeDetails: {
       contributors: "Contributeurs",
       lastRewardBlockHeight: "Hauteur de la dernière récompense",
@@ -930,7 +931,7 @@ export default {
     },
     signAndVerifyDescription:
       "Signez des données avec la clé privée de votre adresse principale ou vérifiez une signature par rapport à une adresse publique",
-    spendKey: "Clé dépensée",
+    spendKey: "Clé de dépense (Spend key)",
     spendKeyHint: `Si la clé de dépense n'est pas fournie, le portefeuille sera restauré en mode lecture seule.`,
     startingDaemon: "Démarrage du démon",
     startingWallet: "Démarrage du portefeuille",
@@ -974,11 +975,11 @@ export default {
         pending: "En attente",
         pendingIncoming: "Envoyé",
         pendingOutgoing: "Recevoir",
-        miner: "Miner",
+        miner: "Mineur",
         masterNode: "Noeud de master",
         governance: "Gouvernance",
         bns: "Bns",
-        stake: "Stake",
+        stake: "Mise en jeu (staking)",
         failed: "Echouées"
       },
       tabs: {
@@ -996,7 +997,7 @@ export default {
     userNotUsedAddress: "Vous n'avez pas utilisé cette adresse",
     userUsedAddress: "Vous avez utilisé cette adresse",
     version: "Version",
-    viewKey: "Clé de visibilité",
+    viewKey: "Clé de visualisation",
     viewOnlyMode:
       "Mode d'affichage seulement. Veuillez charger le portefeuille complet pour envoyer des pièces.",
     website: "site web",
@@ -1015,24 +1016,25 @@ export default {
     hideBalance: "Masquer",
     electronWallet: "Electron Wallet",
     languageDefault: "Par défaut",
-    walletCount: "{count} portefeuille | {count} portefeuilles",
-    selectWalletToUnlock: "Sélectionnez un portefeuille à déverrouiller",
+    walletCount: "{count} coffre-fort | {count} coffres-forts",
+    selectWalletToUnlock: "Sélectionnez un coffre-fort chiffré à déverrouiller",
     opened: "Ouvert",
     privacyCurrencies: "Cryptomonnaies axées sur la confidentialité",
     allCurrencies: "Toutes les devises",
     noCoinsFound: "Aucune pièce trouvée",
-    deregisteredNode: "Nœud désinscrit",
+    deregisteredNode: "Nœud désenregistré",
     deregisteredNodes: "Nœuds désinscrits",
     none: "Aucun",
     pageInternalError: "Erreur interne",
     newVersionAvailable:
       "Une nouvelle version du portefeuille Beldex Electron est disponible. Veuillez mettre à jour votre portefeuille depuis le site officiel de Beldex.",
     walletsStoredIn:
-      "Les fichiers du portefeuille sont stockés localement dans {path}",
-    walletModeSubtitle: "Choisissez comment ajouter un portefeuille",
-    createWalletHint: "Générer une nouvelle phrase de récupération",
-    createWalletSubtitle: "Nommez votre nouveau portefeuille",
-    restoreWalletHint: "Restaurer à partir de votre phrase de 25 mots",
+      "Les fichiers du coffre-fort sont stockés localement dans {path}",
+    walletModeSubtitle:
+      "Choisissez la méthode d'approvisionnement pour le coffre-fort local chiffré",
+    createWalletHint: "Fournir une nouvelle clé de coffre-fort",
+    createWalletSubtitle: "Initialiser les paramètres du coffre-fort chiffré",
+    restoreWalletHint: "Restaurer via un mot-clé de 24 ou 25 mots",
     restoreWalletSubtitle:
       "Restaurer un coffre-fort chiffré à partir de graines ou de clés",
     viewOnlyBadge: "Lecture seule",
@@ -1054,7 +1056,7 @@ export default {
     restoreFromKeysTab: "Restaurer à partir des clés",
     seedWordsHint: "Séparez les mots par des espaces",
     seedWordCount: "{count} / 25 mots",
-    importWalletHint: "Importer un fichier de portefeuille .keys",
+    importWalletHint: ".keys, .wallet ou blob JSON chiffré",
     languageRegional: "Régional",
     networkActive: "{network} actif",
     connectionTopology: "Sélectionnez la topologie de connexion",
@@ -1076,7 +1078,7 @@ export default {
     totalStaked: "Total staké",
     rewardsEarned: "Récompenses gagnées",
     activeStakes: "Stakes actifs",
-    deregisteredStakes: "Désinscrit",
+    deregisteredStakes: "Désenregistré",
     unlockPeriod: "Période de déverrouillage",
     unlockPeriodValue: "15 / 30 j",
     stakingUnlockNote:
@@ -1084,10 +1086,10 @@ export default {
     masterNodesHint: "Masternodes",
     noActiveStakes: "Aucun stake actif",
     stakingSummaryNote:
-      "Le staking contribue à la sécurité du réseau Beldex. Une fois staké, le BDX se déverrouille après 15 ou 30 jours, selon que le stake a été déverrouillé par un contributeur ou que le nœud a été désinscrit.",
+      "Le « staking » (mise en jeu) contribue à la sécurité du réseau Beldex. Une fois mis en jeu, les BDX sont débloqués après 15 ou 30 jours, selon que les fonds ont été retirés par un contributeur ou que le nœud a été désenregistré.",
     readStakingDocs: "Lisez la documentation sur le staking",
     noActiveStakesHint:
-      "Pour commencer le staking, ouvrez l'onglet Stake et contribuez des BDX à un masternode.",
+      "Pour commencer le « staking », ouvrez l'onglet « Stake » et contribuez en BDX à un masternode.",
     bnsServiceHint: "Service de Noms Beldex",
     encryptedRecord: "Enregistrement chiffré",
     purchaseSummary: "Résumé de l'achat",
@@ -1095,7 +1097,7 @@ export default {
     price: "Prix",
     total: "Total",
     bnsPurchaseNote:
-      "L'apparition d'un nouveau nom dans Mes BNS peut prendre une minute ou deux.",
+      "Il peut s'écouler une ou deux minutes avant qu'un nouveau nom n'apparaisse dans « My BNS ».",
     yourNames: "Vos noms",
     activeNames: "Actif",
     expiringSoon: "Expire bientôt",
@@ -1105,7 +1107,7 @@ export default {
     bnsRenewExtendNote:
       "Le renouvellement prolonge la durée de validité à partir de la date d'expiration actuelle, et non à partir d'aujourd'hui.",
     masterNodeRegistered: "Enregistré",
-    masterNodeDeregistered: "Désinscrit",
+    masterNodeDeregistered: "Désenregistré",
     keyImage: "Image de clé",
     signature: "Signature",
     operatorFee: "Frais de l'opérateur",
@@ -1118,9 +1120,9 @@ export default {
     addressDetails: "Détails de l'adresse",
     contactBook: "Contacter Réserver",
     advanced: {
-      checkTransaction: "Chèque Transaction",
-      prove: "Prouver",
-      signAndVerify: "Signer/Vérifier",
+      checkTransaction: "Vérifier la transaction",
+      prove: "Preuve",
+      signAndVerify: "Signer / Vérifier",
       sign: "Signe",
       verify: "Vérifier",
       proofsHowTitle: "Comment fonctionnent les preuves",
@@ -1133,10 +1135,10 @@ export default {
       proofsNote:
         "Les preuves ne révèlent jamais vos clés privées. Ne les partagez qu'avec la personne qui les a demandées."
     },
-    availableForContribution: "Nœuds maîtres disponibles pour contribution",
+    availableForContribution: "Masternodes disponibles pour une contribution",
     changePassword: "Changer de mot de passe",
     configure: "Paramètres de configuration",
-    currentlyStakedNodes: "Currently staked nodes",
+    currentlyStakedNodes: "Nœuds actuellement utilisés pour le « staking »",
     bnsRecordDetails: "Détails de l'enregistrement BNS",
     bnsBchatRecords: "Enregistrements Bchat",
     bnsBelnetRecords: "Enregistrements Belnet",
@@ -1150,9 +1152,9 @@ export default {
       myBns: "Mon BNS"
     },
     masterNode: {
-      registration: "ENREGISTREMENT",
-      staking: "STAKING",
-      myStakes: "Mes mises"
+      registration: "Enregistrer",
+      staking: "Mise (Stake)",
+      myStakes: "Mes participations"
     },
     masterNodeDetails: "Détails du masternode",
     settings: {
@@ -1175,7 +1177,7 @@ export default {
       walletImported: "Portefeuille importé",
       importFromFile: "Importer un portefeuille à partir d'un fichier",
       useExistingWallet: "Utiliser un portefeuille existant",
-      restore: "RESTAURER",
+      restore: "Restaurer",
       importFromLegacyGUI:
         "Importer un portefeuille à partir d'un héritage GUI",
       importFromOldGUI: "Importer un portefeuille à partir d'un ancien GUI",
@@ -1248,9 +1250,9 @@ export default {
       checkStatus:
         "Vous pouvez toujours vérifier le statut de cette transaction dans transaction",
       // history: "history",
-      transactionPreview: "Aperçu des transactions",
-      transactionID: "identifiant de transaction",
-      changellyAddress: "Adresse de l'échange",
+      transactionPreview: "Aperçu de la transaction",
+      transactionID: "ID de transaction",
+      changellyAddress: "Adresse d'échange",
       completed: "Complété",
       amountTo: "S'élever à",
       amountReceived: "Montant reçu",
@@ -1299,14 +1301,14 @@ export default {
         "Veuillez indiquer le {extraId} correspondant à votre adresse de réception {coin}, si votre portefeuille le propose. Votre transaction ne pourra pas aboutir si vous l'omettez. Si votre portefeuille ne nécessite pas de {extraId}, décochez la case.",
       blocksCount: "{count} blocs",
       youSent: "Vous avez envoyé",
-      ratesRefresh: "Les taux sont actualisés toutes les 30 s",
+      ratesRefresh: "Les taux sont actualisés toutes les 30 secondes",
       confirmingDeposit: "Confirmation du dépôt",
       inProgress: "En cours",
       waitHereDesc:
         "Vous pouvez démarrer une nouvelle transaction et vérifier le statut de celle-ci à tout moment dans",
       depositAddress: "Adresse de dépôt",
       swapHistory: "Historique des swaps",
-      swaps: "swaps",
+      swaps: "Échanges (swaps)",
       noSwapsYet: "Aucun échange (swap) pour l'instant",
       noSwapsYetDisc:
         "Échangez des BDX contre plus de 100 autres cryptomonnaies. Chaque échange que vous effectuez apparaîtra ici, accompagné de son état en temps réel.",
@@ -1321,7 +1323,7 @@ export default {
       statusFilterLabel: "Statut : {status}",
       noMatchingSwaps: "Aucun échange ne correspond à ce filtre",
       noMatchingSwapsDisc:
-        "Aucun de vos {count} échanges n'a le statut {status}. Essayez un autre statut ou effacez le filtre.",
+        "Aucun de vos {count} échanges ne présente le statut {status}. Essayez un autre statut ou effacez le filtre.",
       clearFilter: "Effacer le filtre",
       swapStatus: "Statut du swap",
       depositWindowExpired: "La fenêtre de dépôt a expiré après 3 heures",
