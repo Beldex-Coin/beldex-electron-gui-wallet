@@ -433,6 +433,7 @@ export default {
     memo: "Memo"
   },
   footer: {
+    offline: "Please connect to the internet",
     ready: "Synchronized",
     scanning: "Scanning",
     status: "Status",
@@ -781,7 +782,7 @@ export default {
     walletModeSubtitle: "Choose provisioning method for encrypted local vault",
     createWalletHint: "Provision Fresh Vault Key",
     createWalletSubtitle: "Initialize encrypted vault params",
-    restoreWalletHint: "Restore via 24 word Keyword",
+    restoreWalletHint: "Restore via 24 or 25 word Keyword",
     restoreWalletSubtitle: "Restore an encrypted vault from seed or keys",
     viewOnlyBadge: "View-only",
     viewOnlyTitle: "This wallet is view-only",

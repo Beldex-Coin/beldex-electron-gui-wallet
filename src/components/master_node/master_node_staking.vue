@@ -73,7 +73,7 @@
           class="beldex-btn beldex-btn--ghost"
           unelevated
           no-caps
-          :disable="!is_able_to_send"
+          :disable="!is_able_to_sweep_all"
           @click="sweepAllWarning()"
         >
           <img src="~assets/icons/sweep-all.svg" alt="" />
@@ -177,6 +177,11 @@ export default {
     },
     is_able_to_send() {
       return this.$store.getters["gateway/isAbleToSend"];
+    },
+    // sweep_all with no unlocked balance can only fail, and only after a
+    // slow round trip to wallet-rpc, so don't offer it.
+    is_able_to_sweep_all() {
+      return this.is_able_to_send && Number(this.unlocked_balance) > 0;
     },
     address_placeholder(state) {
       const wallet = state.gateway.wallet.info;

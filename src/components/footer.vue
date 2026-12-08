@@ -48,7 +48,9 @@ import { mapState } from "vuex";
 export default {
   name: "StatusFooter",
   data() {
-    return {};
+    return {
+      isOnline: navigator.onLine
+    };
   },
   computed: mapState({
     config: state => state.gateway.app.config,
@@ -120,6 +122,11 @@ export default {
         this.wallet_height === 0 ||
         this.toSafeHeight(this.daemon.info.height) === 0;
 
+      if (!this.isOnline) {
+        // i18n string and class of statusbar
+        return "offline";
+      }
+
       if (this.update_required) {
         // i18n string and class of statusbar
         return "updateRequired";
@@ -146,7 +153,18 @@ export default {
       }
     }
   }),
+  mounted() {
+    window.addEventListener("online", this.updateOnlineStatus);
+    window.addEventListener("offline", this.updateOnlineStatus);
+  },
+  beforeDestroy() {
+    window.removeEventListener("online", this.updateOnlineStatus);
+    window.removeEventListener("offline", this.updateOnlineStatus);
+  },
   methods: {
+    updateOnlineStatus() {
+      this.isOnline = navigator.onLine;
+    },
     toSafeHeight(value) {
       const parsed = Number(value);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
@@ -237,7 +255,8 @@ export default {
       box-shadow: none;
     }
 
-    &.updateRequired {
+    &.updateRequired,
+    &.offline {
       background-color: var(--beldex-danger);
       box-shadow: none;
     }
@@ -254,8 +273,15 @@ export default {
       color: var(--beldex-warning);
     }
 
-    &.updateRequired {
+    &.updateRequired,
+    &.offline {
       color: var(--beldex-danger);
+    }
+
+    // Show the offline hint as written ("Please connect to the internet").
+    &.offline {
+      letter-spacing: normal;
+      text-transform: none;
     }
   }
 
@@ -283,7 +309,8 @@ export default {
       background-color: var(--beldex-warning);
     }
 
-    &.updateRequired div {
+    &.updateRequired div,
+    &.offline div {
       background-color: var(--beldex-danger);
     }
   }

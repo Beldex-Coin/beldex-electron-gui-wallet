@@ -737,7 +737,7 @@ export default {
     margin: 0;
     font-size: var(--beldex-text-md);
     line-height: 18px;
-    color: var(--beldex-text-muted);
+    color: var(--beldex-text-secondary);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-word;

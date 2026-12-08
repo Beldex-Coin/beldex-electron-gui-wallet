@@ -965,11 +965,10 @@ body.beldex-app {
     }
   }
 
-  // Large input (create / restore / import, frames 421:2077, 421:2111).
   .beldex-field--hero {
     .content {
-      min-height: 64px;
-      padding: 0 14px;
+      min-height: 52px;
+      padding: 0 15px;
       background: var(--beldex-bg);
     }
 
@@ -979,17 +978,20 @@ body.beldex-app {
 
     .q-field__control,
     .q-field__marginal {
-      height: 63px;
+      height: 51px;
     }
 
+    // 16px to match the restore-from-seed fields (restore.vue).
     .q-field__native {
-      font-size: var(--beldex-text-xl);
+      font-size: var(--beldex-text-lg);
       font-weight: 300;
+      line-height: 21px;
+      letter-spacing: 0;
       text-align: left;
     }
 
     .q-field__native::placeholder {
-      color: var(--beldex-text-faint);
+      color: var(--beldex-text-muted);
     }
   }
 

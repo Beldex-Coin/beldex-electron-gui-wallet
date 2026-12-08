@@ -38,11 +38,7 @@
             :aria-pressed="balanceHidden ? 'true' : 'false'"
             @click="toggleBalance"
           >
-            <span
-              class="wallet-details__eye"
-              :class="{ 'wallet-details__eye--off': balanceHidden }"
-              aria-hidden="true"
-            />
+            <BalanceEyeIcon :closed="!balanceHidden" />
             {{
               balanceHidden
                 ? $t("strings.showBalance")
@@ -71,11 +67,7 @@
             :aria-pressed="balanceHidden ? 'true' : 'false'"
             @click="toggleBalance"
           >
-            <span
-              class="wallet-details__eye"
-              :class="{ 'wallet-details__eye--off': balanceHidden }"
-              aria-hidden="true"
-            />
+            <BalanceEyeIcon :closed="!balanceHidden" />
             {{
               balanceHidden
                 ? $t("strings.showBalance")
@@ -218,6 +210,7 @@ import { clipboard } from "src/shims/electron-renderer";
 import { mapState } from "vuex";
 import FormatBeldex from "components/format_beldex";
 import ConfirmDialog from "components/confirm_dialog";
+import BalanceEyeIcon from "components/icons/balance_eye_icon";
 
 const RESCAN_ICON = require("assets/icons/rescan-dialog.svg");
 // import CopyIcon from "components/icons/copy_icon";
@@ -227,7 +220,8 @@ const BALANCE_HIDDEN_KEY = "beldex.balanceHidden";
 export default {
   name: "WalletDetails",
   components: {
-    FormatBeldex
+    FormatBeldex,
+    BalanceEyeIcon
     // CopyIcon
   },
   data() {
@@ -424,23 +418,6 @@ export default {
     &:focus-visible {
       color: var(--beldex-text);
       border-color: var(--beldex-text-muted);
-    }
-  }
-
-  // Eye icon drawn as a mask so it inherits the button's text colour
-  // (and therefore follows the hover state). Closed eye when balance is hidden.
-  &__eye {
-    flex: none;
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    background-color: currentColor;
-    -webkit-mask: url("~assets/icons/eye.svg") center / contain no-repeat;
-    mask: url("~assets/icons/eye.svg") center / contain no-repeat;
-
-    &--off {
-      -webkit-mask-image: url("~assets/icons/eye-off.svg");
-      mask-image: url("~assets/icons/eye-off.svg");
     }
   }
 
