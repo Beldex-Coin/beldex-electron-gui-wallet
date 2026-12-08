@@ -3021,22 +3021,23 @@ export class WalletRPC {
 
   deregisterImages(password) {
     this.derivePasswordHash(password, (err, password_hash) => {
+      // The master node password dialog shows these errors inline and stays
+      // open (it shows the toast itself), so they are reported as a result.
       if (err) {
-        this.sendGateway("show_notification", {
-          type: "negative",
-          i18n: "notification.errors.internalError",
-          timeout: 2000
+        this.sendGateway("set_master_node_unlock_result", {
+          success: false,
+          i18n: "notification.errors.internalError"
         });
         return;
       }
       if (!this.isValidPasswordHash(password_hash)) {
-        this.sendGateway("show_notification", {
-          type: "negative",
-          i18n: "notification.errors.invalidPassword",
-          timeout: 2000
+        this.sendGateway("set_master_node_unlock_result", {
+          success: false,
+          i18n: "notification.errors.invalidPassword"
         });
         return;
       }
+      this.sendGateway("set_master_node_unlock_result", { success: true });
       this.sendRPC("export_key_images")
         .then(data => {
           if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {

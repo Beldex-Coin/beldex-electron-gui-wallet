@@ -243,13 +243,36 @@ export default {
       handler(val, old) {
         if (val.code == old.code) return;
         const { code, message } = val;
+        // Set while the unlock dialog waits on open_wallet: it reports the
+        // outcome there instead of through the overlay/toast below.
+        const resolveUnlock = this.resolveUnlock;
         switch (code) {
           case 0: // Wallet loaded
+            if (resolveUnlock) {
+              this.resolveUnlock = null;
+              resolveUnlock(null);
+            }
             this.$q.loading.hide();
             this.$router.replace({ path: "/wallet" });
             break;
           case -1: // Error
           case -22:
+            if (resolveUnlock) {
+              this.resolveUnlock = null;
+              // Wrong password: the dialog stays open with a red field and
+              // shows the toast itself. Any other failure closes it and falls
+              // through to the usual toast.
+              resolveUnlock(code === -22 ? message : null);
+              if (code === -22) {
+                this.$q.loading.hide();
+                this.$store.commit("gateway/set_wallet_data", {
+                  status: {
+                    code: 1 // Reset to 1 (ready for action)
+                  }
+                });
+                break;
+              }
+            }
             this.$q.loading.hide();
             this.$q.notify({
               type: "negative",
@@ -268,6 +291,8 @@ export default {
     }
   },
   created() {
+    // Not reactive on purpose: a pending unlock dialog's verify() resolver.
+    this.resolveUnlock = null;
     this.$q.loading.hide();
     this.$gateway.send("wallet", "list_wallets");
   },
@@ -278,19 +303,14 @@ export default {
           .dialog({
             component: UnlockWalletDialog,
             parent: this,
-            walletName: wallet.name
+            walletName: wallet.name,
+            verify: password => this.verifyAndOpenWallet(wallet.name, password)
           })
-          .onOk(password => {
-            this.$q.loading.show({
-              delay: 0,
-              spinnerColor: "positive"
-            });
-            this.$gateway.send("wallet", "open_wallet", {
-              name: wallet.name,
-              password: password
-            });
+          .onOk(() => {})
+          .onCancel(() => {
+            // Closed mid-open: report the result through the watcher's toast.
+            this.resolveUnlock = null;
           })
-          .onCancel(() => {})
           .onDismiss(() => {});
       } else {
         this.$q.loading.show({
@@ -302,6 +322,19 @@ export default {
           password: ""
         });
       }
+    },
+    // Sends open_wallet (the dialog swaps itself for the full-screen loader if
+    // this takes a moment) and resolves with the error message on a wrong
+    // password, or null once the wallet opened (or failed for another
+    // reason, which the status watcher toasts as before).
+    verifyAndOpenWallet(walletName, password) {
+      return new Promise(resolve => {
+        this.resolveUnlock = resolve;
+        this.$gateway.send("wallet", "open_wallet", {
+          name: walletName,
+          password
+        });
+      });
     },
     createNewWallet() {
       this.$router.replace({ path: "wallet-select/create" });

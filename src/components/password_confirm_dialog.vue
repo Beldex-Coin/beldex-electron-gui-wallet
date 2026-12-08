@@ -32,7 +32,10 @@
         <template v-if="hasPassword">
           <div>
             <span class="beldex-label">{{ $t("fieldLabels.password") }}</span>
-            <div class="beldex-input unlock-dialog__input q-mt-sm">
+            <div
+              class="beldex-input unlock-dialog__input q-mt-sm"
+              :class="{ 'beldex-input--error': !!error }"
+            >
               <input
                 ref="input"
                 v-model="password"
@@ -40,6 +43,7 @@
                 :type="revealed ? 'text' : 'password'"
                 :placeholder="$t('dialog.password.placeholder')"
                 :aria-label="$t('fieldLabels.password')"
+                :aria-invalid="!!error"
                 autocomplete="off"
                 @keyup.enter="onOk"
               />
@@ -71,7 +75,13 @@
       </div>
 
       <div class="beldex-dialog__actions">
-        <q-btn class="beldex-btn" unelevated no-caps @click="onOk">
+        <q-btn
+          class="beldex-btn"
+          unelevated
+          no-caps
+          :loading="verifying"
+          @click="onOk"
+        >
           {{ okLabel }}
           <img src="~assets/icons/unlock-arrow.svg" alt="" />
         </q-btn>
@@ -85,6 +95,9 @@
 // `showPasswordConfirmation` mixin with `$q.dialog({ component, parent, ... })`
 // so callers keep their `.onOk(password => ...)` chains unchanged. With no
 // wallet password set the field is hidden and OK resolves with "".
+// With a `verify` prop, OK first awaits verify(password): a returned error
+// message turns the field red, shows as a toast and keeps the dialog open; it
+// only emits "ok" and closes once verify resolves without an error.
 export default {
   name: "PasswordConfirmDialog",
   props: {
@@ -116,13 +129,25 @@ export default {
       type: Boolean,
       required: false,
       default: false
+    },
+    verify: {
+      type: Function,
+      required: false,
+      default: null
     }
   },
   data() {
     return {
       password: "",
-      revealed: false
+      revealed: false,
+      error: "",
+      verifying: false
     };
+  },
+  watch: {
+    password() {
+      this.error = "";
+    }
   },
   methods: {
     show() {
@@ -138,10 +163,35 @@ export default {
     },
     onDialogHide() {
       this.password = "";
+      this.error = "";
       this.$emit("hide");
     },
-    onOk() {
-      this.$emit("ok", this.hasPassword ? this.password : "");
+    async onOk() {
+      if (this.verifying) return;
+      const password = this.hasPassword ? this.password : "";
+      if (this.verify) {
+        this.verifying = true;
+        this.error = "";
+        let errorMessage = null;
+        try {
+          errorMessage = await this.verify(password);
+        } catch (verifyError) {
+          errorMessage = this.$t("notification.errors.internalError");
+        } finally {
+          this.verifying = false;
+        }
+        if (errorMessage) {
+          this.error = errorMessage;
+          this.$q.notify({
+            type: "negative",
+            timeout: 2000,
+            message: errorMessage
+          });
+          this.$nextTick(this.focusInput);
+          return;
+        }
+      }
+      this.$emit("ok", password);
       this.hide();
     },
     onCancel() {

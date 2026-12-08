@@ -86,7 +86,8 @@ export default {
         title,
         subtitle,
         ok,
-        noRouteDismiss
+        noRouteDismiss,
+        verify
       } = options;
       return this.hasPassword()
         .then(hasPassword =>
@@ -98,7 +99,8 @@ export default {
             okLabel: (ok && ok.label) || this.$t("dialog.password.unlock"),
             hasPassword,
             noPasswordMessage,
-            noRouteDismiss: !!noRouteDismiss
+            noRouteDismiss: !!noRouteDismiss,
+            verify: verify || null
           })
         )
         .catch(() => null);

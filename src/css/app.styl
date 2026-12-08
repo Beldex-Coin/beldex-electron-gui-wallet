@@ -776,7 +776,11 @@ body.beldex-app {
       border: 1px solid var(--beldex-border);
     }
 
-    &--error {
+    // Also on hover/focus: the wrong-password dialog refocuses the field, and
+    // the plain :focus-within rule above would otherwise win.
+    &--error,
+    &--error:hover,
+    &--error:focus-within {
       border-color: var(--beldex-danger);
     }
 
@@ -2023,6 +2027,14 @@ body.beldex-app {
       border-color: var(--beldex-hover-border);
     }
 
+    // Unlock dialog while the wallet is opening.
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      background-color: transparent;
+      border-color: transparent;
+    }
+
     // The glyph is 15px artwork inside a 20px icon frame.
     img {
       flex: none;
@@ -2622,6 +2634,11 @@ footer {
   opacity: 1;
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
+}
+// Unlock dialog while its wallet opens: hide the whole dialog (scrim too) and
+// let the full-screen loader show alone; it reappears on a wrong password.
+.q-dialog:has(.unlock-dialog--busy) {
+  visibility: hidden;
 }
 .q-loading + .modal {
   z-index: 9999 !important;

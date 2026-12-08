@@ -255,6 +255,10 @@ import RightPane from "app/src/layouts/wallet/rightPane.vue";
 import { version } from "../../../package.json";
 import WalletPassword from "src/mixins/wallet_password";
 
+// How long the master node password dialog waits for the backend to check
+// the password before showing an error instead of spinning forever.
+const MASTER_NODE_UNLOCK_TIMEOUT_MS = 30000;
+
 export default {
   name: "LayoutDefault",
   components: {
@@ -322,6 +326,40 @@ export default {
         message: this.$t("notification.positive.linkCopied")
       });
     },
+    // Sends the master node password to the backend and resolves with an
+    // error message for the dialog to show (it stays open), or null
+    // once the password is accepted and the dialog may close.
+    verifyMasterNodePassword(password) {
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = errorMessage => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          this.$gateway.off("master_node_unlock_result", onResult);
+          resolve(errorMessage);
+        };
+        const onResult = result => {
+          if (result && result.success) {
+            finish(null);
+          } else {
+            finish(
+              this.$t(
+                (result && result.i18n) || "notification.errors.invalidPassword"
+              )
+            );
+          }
+        };
+        // gateway.send() drops the message while the socket is reconnecting;
+        // don't leave the dialog spinning forever.
+        const timeoutId = setTimeout(
+          () => finish(this.$t("notification.errors.internalError")),
+          MASTER_NODE_UNLOCK_TIMEOUT_MS
+        );
+        this.$gateway.on("master_node_unlock_result", onResult);
+        this.$gateway.send("wallet", "deregister_images", { password });
+      });
+    },
     async doKeyImages() {
       // const type = this.$t(
       //   `dialog.keyImages.${this.key_image.type.toLowerCase()}`
@@ -341,17 +379,13 @@ export default {
         },
         dark: this.theme == "dark",
         color: this.theme == "dark" ? "white" : "dark",
-        noRouteDismiss: true
+        noRouteDismiss: true,
+        verify: password => this.verifyMasterNodePassword(password || "")
       });
+      // The password was already sent and accepted by verify above, so OK
+      // only closes the dialog.
       passwordDialog
-        .onOk(password => {
-          // if no password set
-          password = password || "";
-          this.$gateway.send("wallet", "deregister_images", {
-            password: password
-            // path: this.modals.key_image.export_path
-          });
-        })
+        .onOk(() => {})
         .onCancel(() => {
           this.$router.go(-1);
         })
