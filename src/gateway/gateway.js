@@ -376,6 +376,9 @@ export class Gateway extends EventEmitter {
       case "set_has_password":
         this.emit("has_password", decrypted_data.data);
         break;
+      case "set_password_valid":
+        this.emit("password_valid", decrypted_data.data);
+        break;
       case "set_valid_address":
         this.emit("validate_address", decrypted_data.data);
         break;

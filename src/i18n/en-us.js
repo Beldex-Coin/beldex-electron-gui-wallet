@@ -531,6 +531,8 @@ export default {
       swapNoSubAccount:
         "No sub-account available right now. Please try again later.",
       swapCreateFailed: "Could not create the swap. Please try again.",
+      swapProviderUnavailable:
+        "The exchange service is temporarily unavailable. Please try again later.",
       addressAlreadyExists: "Address already exists!",
       pleaseEnterName: "Please enter the name",
       enterNameCorrectly: "Please enter the name correctly.",

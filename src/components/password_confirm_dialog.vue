@@ -45,7 +45,6 @@
                 :aria-label="$t('fieldLabels.password')"
                 :aria-invalid="!!error"
                 autocomplete="off"
-                @keyup.enter="onOk"
               />
               <button
                 type="button"

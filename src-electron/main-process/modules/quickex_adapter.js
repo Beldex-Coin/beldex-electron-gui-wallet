@@ -35,6 +35,18 @@ function _buildAuthHeaders(body, queryStr) {
 function _handleError(method, err, errorData, params) {
   const errMessage = errorData?.message || err.message || "Unknown error";
   console.error("[quickex_adapter] error:", method, errMessage);
+  // 401 means QuickEx rejected the app's signed API credentials, which the
+  // user can't fix - show a generic provider message instead of "Unauthorized".
+  if (err?.response?.status === 401) {
+    return {
+      status: false,
+      method,
+      error: {
+        message: errMessage,
+        i18n: "notification.errors.swapProviderUnavailable"
+      }
+    };
+  }
   const targets = [
     errorData?.data?.details,
     errorData?.details,

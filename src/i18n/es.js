@@ -543,6 +543,8 @@ export default {
         "No hay subcuentas disponibles en este momento. Por favor, inténtalo de nuevo más tarde.",
       swapCreateFailed:
         "No se pudo crear el intercambio. Por favor, inténtalo de nuevo.",
+      swapProviderUnavailable:
+        "El servicio de intercambio no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.",
       addressAlreadyExists: "¡La dirección ya existe!",
       pleaseEnterName: "Por favor, introduce el nombre",
       cannotAccessRemoteNode:

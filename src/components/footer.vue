@@ -169,7 +169,7 @@ export default {
       const parsed = Number(value);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
     },
-    // One decimal for fractions ("99.9"), none for whole numbers ("0", "100").
+    // Whole numbers ("0", "99", "100"); a stray fraction keeps one decimal.
     formatPercent(value) {
       const fixed = Number(value).toFixed(1);
       return fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
@@ -182,12 +182,14 @@ export default {
         return 0;
       }
 
-      const rawPercent = (100 * current) / target;
-      if (rawPercent >= 100) {
-        return current < target ? 99.9 : 100;
+      if (current >= target) {
+        return 100;
       }
 
-      return Math.max(0, rawPercent).toFixed(1);
+      // Round down to a whole number so 99.99% shows "99", never "100",
+      // until the heights are actually equal.
+      const rawPercent = (100 * current) / target;
+      return Math.min(99, Math.max(0, Math.floor(rawPercent)));
     }
   }
 };

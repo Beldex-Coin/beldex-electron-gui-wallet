@@ -10,6 +10,8 @@ import PasswordConfirmDialog from "components/password_confirm_dialog";
 // (eg. opening the Send password dialog) returns that same dead
 // promise for the rest of the wallet's session.
 const HAS_PASSWORD_TIMEOUT_MS = 15000;
+// Deriving the hash takes a moment; same reasoning as above for the timeout.
+const VERIFY_PASSWORD_TIMEOUT_MS = 15000;
 
 export default {
   data() {
@@ -76,6 +78,31 @@ export default {
       return cache.pending;
     },
 
+    // Resolves with an error message for a wrong password (or a failed
+    // check), or null when it matches. Used as the password popup's verify()
+    // so a wrong password keeps the popup open instead of closing it.
+    verifyWalletPassword(password) {
+      return new Promise(resolve => {
+        const onPasswordValid = isValid => {
+          clearTimeout(timeoutId);
+          if (isValid === true) {
+            resolve(null);
+          } else if (isValid === false) {
+            resolve(this.$t("notification.errors.invalidPassword"));
+          } else {
+            resolve(this.$t("notification.errors.internalError"));
+          }
+        };
+        const timeoutId = setTimeout(() => {
+          this.$gateway.removeListener("password_valid", onPasswordValid);
+          resolve(this.$t("notification.errors.internalError"));
+        }, VERIFY_PASSWORD_TIMEOUT_MS);
+
+        this.$gateway.once("password_valid", onPasswordValid);
+        this.$gateway.send("wallet", "verify_password", { password });
+      });
+    },
+
     primePasswordConfirmation() {
       return this.hasPassword().catch(() => {});
     },
@@ -100,7 +127,13 @@ export default {
             hasPassword,
             noPasswordMessage,
             noRouteDismiss: !!noRouteDismiss,
-            verify: verify || null
+            // A wrong password keeps the popup open (with an error) rather
+            // than closing it and failing afterwards.
+            verify:
+              verify ||
+              (hasPassword
+                ? password => this.verifyWalletPassword(password)
+                : null)
           })
         )
         .catch(() => null);

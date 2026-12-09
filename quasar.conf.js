@@ -40,6 +40,7 @@ module.exports = function() {
       "i18n",
       "axios",
       "vuelidate",
+      "dialog-enter-submit",
       "gateway",
       "timeago"
     ],

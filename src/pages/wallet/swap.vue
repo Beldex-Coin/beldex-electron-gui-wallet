@@ -974,6 +974,12 @@ export default {
       // The min/max warning is local, so update it per keystroke; the quote
       // requests go to the exchange API, so wait until typing pauses.
       this.minMaxAmoutValidator(newvalue);
+      // Drop the quote for the previous amount now, not when the debounced
+      // re-quote runs: until then "You get" would show it next to the new
+      // amount and Next would stay enabled (a fixed-rate order would reuse
+      // its rateId with the new amount).
+      this.$store.commit("gateway/set_exchangeAmount", { result: [] });
+      this.$store.commit("gateway/set_fixedExchangeRate", { result: [] });
       this.scheduleAmountRequote();
     },
     pairsMinMax(newVal) {

@@ -529,6 +529,8 @@ export default {
       swapNoSubAccount:
         "Nenhuma subconta disponível no momento. Tente novamente mais tarde.",
       swapCreateFailed: "Não foi possível criar a troca. Tente novamente.",
+      swapProviderUnavailable:
+        "O serviço de câmbio está temporariamente indisponível. Tente novamente mais tarde.",
       addressAlreadyExists: "O endereço já existe!",
       pleaseEnterName: "Por favor, insira o nome",
       cannotAccessRemoteNode:

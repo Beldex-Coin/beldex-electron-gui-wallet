@@ -531,6 +531,8 @@ export default {
         "Сейчас нет доступных субаккаунтов. Пожалуйста, попробуйте позже.",
       swapCreateFailed:
         "Не удалось создать обмен. Пожалуйста, попробуйте ещё раз.",
+      swapProviderUnavailable:
+        "Сервис обмена временно недоступен. Пожалуйста, попробуйте позже.",
       addressAlreadyExists: "Этот адрес уже существует!",
       pleaseEnterName: "Пожалуйста, введите имя",
       cannotAccessRemoteNode:

@@ -45,7 +45,6 @@
             :aria-invalid="!!error"
             :disabled="verifying"
             autocomplete="off"
-            @keyup.enter="onOk"
           />
           <button
             type="button"

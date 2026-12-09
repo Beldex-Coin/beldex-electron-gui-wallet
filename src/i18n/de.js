@@ -542,6 +542,8 @@ export default {
         "Derzeit ist kein Unterkonto verfügbar. Bitte versuchen Sie es später erneut.",
       swapCreateFailed:
         "Der Tausch konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      swapProviderUnavailable:
+        "Der Umtauschservice ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später noch einmal.",
       addressAlreadyExists: "Adresse existiert bereits!",
       pleaseEnterName: "Bitte geben Sie den Namen ein",
       cannotAccessRemoteNode:
