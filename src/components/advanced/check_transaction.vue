@@ -161,7 +161,8 @@ export default {
         this.txid !== "" ||
         this.address !== "" ||
         this.message !== "" ||
-        this.signature != ""
+        this.signature != "" ||
+        !!this.status.state.txid
       );
     },
     validTransaction() {
@@ -261,6 +262,12 @@ export default {
       this.message = "";
       this.signature = "";
       this.$v.$reset();
+      this.$store.commit("gateway/set_check_transaction_status", {
+        code: 0,
+        message: "",
+        i18n: "",
+        state: {}
+      });
     }
   }
 };

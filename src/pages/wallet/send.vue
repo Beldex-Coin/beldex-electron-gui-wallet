@@ -45,12 +45,20 @@
               {{ $t("buttons.paste") }}
             </button>
           </BeldexField>
-          <button type="button" class="send__link" @click="addAddress">
+          <button
+            v-if="!isAddressSaved"
+            type="button"
+            class="send__link"
+            @click="addAddress"
+          >
             + {{ $t("buttons.addAddressBook") }}
           </button>
         </div>
 
-        <div v-if="newTx.address_book.save" class="send__field">
+        <div
+          v-if="newTx.address_book.save && !isAddressSaved"
+          class="send__field"
+        >
           <BeldexField :label="$t('fieldLabels.name')" optional>
             <q-input
               v-model="newTx.address_book.name"
@@ -261,6 +269,13 @@ export default {
           starred: true
         }));
         return [...starred, ...this.address_book];
+      },
+      isAddressSaved() {
+        const recipientAddress = (this.newTx.address || "").trim();
+        if (!recipientAddress) return false;
+        return this.address_book_combined.some(
+          contact => contact.address === recipientAddress
+        );
       },
       is_ready() {
         return this.$store.getters["gateway/isReady"];
@@ -473,7 +488,14 @@ export default {
     },
     async send() {
       this.$v.newTx.$touch();
-      // console.log("address_book_combined", this.address_book_combined);
+      if (this.$v.newTx.address.$error) {
+        this.$q.notify({
+          type: "negative",
+          timeout: 1000,
+          message: this.$t("notification.errors.invalidAddress")
+        });
+        return;
+      }
       if (this.newTx.amount < 0) {
         this.$q.notify({
           type: "negative",
@@ -504,30 +526,9 @@ export default {
         return;
       }
 
-      if (this.newTx.address_book.save) {
-        let addressIsExist =
-          this.address_book_combined.filter(
-            // item =>  console.log('filter item',item.address)
-            item => item.address === this.newTx.address
-          ).length > 0;
-        // console.log('address_book_combined filter ::',addressIsExist)
-        if (addressIsExist) {
-          this.$q.notify({
-            type: "negative",
-            timeout: 1000,
-            message: this.$t("notification.errors.addressAlreadyExists")
-          });
-          return;
-        }
-      }
-
-      if (this.$v.newTx.address.$error) {
-        this.$q.notify({
-          type: "negative",
-          timeout: 1000,
-          message: this.$t("notification.errors.invalidAddress")
-        });
-        return;
+      // Already a contact: send anyway, just don't add it again.
+      if (this.newTx.address_book.save && this.isAddressSaved) {
+        this.newTx.address_book.save = false;
       }
 
       // must wait for the dialog to be returned

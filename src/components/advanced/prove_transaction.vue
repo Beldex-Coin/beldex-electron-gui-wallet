@@ -112,7 +112,12 @@ export default {
     theme: state => state.gateway.app.config.appearance.theme,
     status: state => state.gateway.prove_transaction_status,
     canClear() {
-      return this.txid !== "" || this.address !== "" || this.message !== "";
+      return (
+        this.txid !== "" ||
+        this.address !== "" ||
+        this.message !== "" ||
+        !!this.status.state.signature
+      );
     }
   }),
   validations: {
@@ -194,6 +199,12 @@ export default {
       this.address = "";
       this.message = "";
       this.$v.$reset();
+      this.$store.commit("gateway/set_prove_transaction_status", {
+        code: 0,
+        message: "",
+        i18n: "",
+        state: {}
+      });
     },
     copy() {
       clipboard.writeText(this.status.state.signature);
