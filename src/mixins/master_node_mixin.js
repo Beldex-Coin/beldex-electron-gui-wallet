@@ -73,7 +73,16 @@ export default {
       return ceilBdx(this.getMinContributionAtomic(node));
     },
     getMaxContribution(node) {
-      return floorBdx(this.getMaxContributionAtomic(node));
+      const maxContribution = floorBdx(this.getMaxContributionAtomic(node));
+      const minContribution = this.getMinContribution(node);
+      // On the last open slot (or a reserved spot with nothing else open) min
+      // and max are the same atomic amount, so rounding max down would put it
+      // below the minimum, which wallet-rpc rejects. wallet-rpc trims a stake
+      // above the maximum down to it (check_stake_allowed), so use the
+      // rounded-up minimum there.
+      return Number(maxContribution) < Number(minContribution)
+        ? minContribution
+        : maxContribution;
     }
   }
 };

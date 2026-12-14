@@ -165,7 +165,9 @@
             >
           </td>
           <td v-if="item" class="cursor swapHistory__muted">
-            {{ formatTime(item.createdAt || item.created_at) }}
+            {{
+              formatTime(item.createdAt || item.created_at, { localized: true })
+            }}
           </td>
           <td v-if="item" class="cursor swapHistory__strong uppercase">
             {{ item.amountExpectedFrom }} {{ item.currencyFrom }}
@@ -525,7 +527,10 @@ export default {
       this.txnDetails = "";
     },
 
-    formatTime(value, { utc = false } = {}) {
+    // localized: date and time in the app language's own style, for the
+    // screen. Without it the fixed English "14 Dec 2026 22:30:15" is kept,
+    // which the CSV export relies on.
+    formatTime(value, { utc = false, localized = false } = {}) {
       if (!value) return "N/A";
       let date;
       if (typeof value === "string" && isNaN(value)) {
@@ -545,6 +550,24 @@ export default {
         date = new Date(ms);
       }
       if (isNaN(date.getTime())) return "N/A";
+
+      if (localized) {
+        const locale = this.$i18n.locale;
+        const timeZone = utc ? "UTC" : undefined;
+        const datePart = date.toLocaleDateString(locale, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          timeZone
+        });
+        const timePart = date.toLocaleTimeString(locale, {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+          timeZone
+        });
+        return `${datePart} ${timePart}`;
+      }
 
       const getDay = utc ? date.getUTCDate() : date.getDate();
       const getMonthIdx = utc ? date.getUTCMonth() : date.getMonth();

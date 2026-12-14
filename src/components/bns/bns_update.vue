@@ -35,7 +35,9 @@
         @onSubmit="onSubmit"
       />
       <q-dialog v-model="confirmModal.open">
-        <q-card class="beldex-dialog bns-update-confirm">
+        <!-- data-no-enter-submit: Enter must not press Update here (see
+             boot/dialog-enter-submit.js); it spends BDX. -->
+        <q-card class="beldex-dialog bns-update-confirm" data-no-enter-submit>
           <div class="beldex-dialog__head">
             <div class="beldex-dialog__icon">
               <img src="~assets/icons/dialog-send.svg" alt="" />

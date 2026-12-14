@@ -81,13 +81,7 @@
                 <FormatBeldex :amount="tx.amount || 0" />
               </div>
               <div class="tx-list__date">
-                {{
-                  `${
-                    monthNames[new Date(tx.timestamp * 1000).getMonth()]
-                  } ${new Date(tx.timestamp * 1000).getDate()}, ${new Date(
-                    tx.timestamp * 1000
-                  ).getFullYear()}`
-                }}
+                {{ formatTxDate(tx.timestamp) }}
               </div>
             </div>
 
@@ -191,27 +185,12 @@ export default {
       { action: "copyTxId", i18n: "menuItems.copyTransactionId" },
       { action: "openExplorer", i18n: "menuItems.viewOnExplorer" }
     ];
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ];
 
     return {
       page: 0,
       tx_list_filtered: [],
       tx_list_paged: [],
       menuItems,
-      monthNames,
       isVisible: true
     };
   },
@@ -274,6 +253,12 @@ export default {
     this.destroyEmptyAnimation();
   },
   methods: {
+    formatTxDate(timestampSeconds) {
+      return new Date(timestampSeconds * 1000).toLocaleDateString(
+        this.$i18n.locale,
+        { year: "numeric", month: "long", day: "numeric" }
+      );
+    },
     // The filtered-empty state is a v-if branch, so its container comes and goes.
     syncEmptyAnimation() {
       const el = this.$refs.emptyArt;

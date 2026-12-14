@@ -45,11 +45,19 @@
 <script>
 import { mapState } from "vuex";
 
+// How long a local daemon may have no peers before the footer says offline.
+// It has none for a few seconds after start-up, and can drop to none briefly
+// while it swaps peers, which shouldn't flash the offline status.
+const NO_PEERS_OFFLINE_DELAY_MS = 60000;
+
 export default {
   name: "StatusFooter",
   data() {
     return {
-      isOnline: navigator.onLine
+      isOnline: navigator.onLine,
+      // True once a running local daemon has had no peers for
+      // NO_PEERS_OFFLINE_DELAY_MS, see isLocalDaemonWithoutPeers.
+      hasHadNoPeersTooLong: false
     };
   },
   computed: mapState({
@@ -115,6 +123,19 @@ export default {
 
       return this.wallet_height;
     },
+    // navigator.onLine only turns false when no network interface is up, so
+    // on a LAN or Wi-Fi with no internet it stays true. A local daemon with
+    // no peers can't get new blocks either way, and its heights would then
+    // look equal and show "ready" for a chain that has stopped moving.
+    isLocalDaemonWithoutPeers() {
+      if (this.config_daemon.type !== "local") return false;
+      // Before the first get_info the store holds zeros; that's "scanning".
+      if (this.toSafeHeight(this.daemon.info.height) === 0) return false;
+      const peerCount =
+        this.toSafeHeight(this.daemon.info.incoming_connections_count) +
+        this.toSafeHeight(this.daemon.info.outgoing_connections_count);
+      return peerCount === 0;
+    },
     status() {
       const daemonType = this.config_daemon.type;
       const isSyncing = this.daemon_height < this.target_height;
@@ -122,14 +143,14 @@ export default {
         this.wallet_height === 0 ||
         this.toSafeHeight(this.daemon.info.height) === 0;
 
-      if (!this.isOnline) {
-        // i18n string and class of statusbar
-        return "offline";
-      }
-
       if (this.update_required) {
         // i18n string and class of statusbar
         return "updateRequired";
+      }
+
+      if (!this.isOnline || this.hasHadNoPeersTooLong) {
+        // i18n string and class of statusbar
+        return "offline";
       }
 
       if (isAwaitingHeights) {
@@ -153,11 +174,30 @@ export default {
       }
     }
   }),
+  watch: {
+    isLocalDaemonWithoutPeers: {
+      handler(isWithoutPeers) {
+        // noPeersTimer is not reactive on purpose. It's set here, not in
+        // created(): an immediate watcher runs before created().
+        clearTimeout(this.noPeersTimer);
+        this.noPeersTimer = null;
+        if (!isWithoutPeers) {
+          this.hasHadNoPeersTooLong = false;
+          return;
+        }
+        this.noPeersTimer = setTimeout(() => {
+          this.hasHadNoPeersTooLong = true;
+        }, NO_PEERS_OFFLINE_DELAY_MS);
+      },
+      immediate: true
+    }
+  },
   mounted() {
     window.addEventListener("online", this.updateOnlineStatus);
     window.addEventListener("offline", this.updateOnlineStatus);
   },
   beforeDestroy() {
+    clearTimeout(this.noPeersTimer);
     window.removeEventListener("online", this.updateOnlineStatus);
     window.removeEventListener("offline", this.updateOnlineStatus);
   },

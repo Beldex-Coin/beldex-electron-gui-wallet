@@ -414,7 +414,7 @@ export class WalletRPC {
         break;
 
       case "verify_password":
-        this.verifyPassword(params.password);
+        this.verifyPassword(params.password, params.request_id);
         break;
 
       case "validate_address":
@@ -2658,17 +2658,21 @@ export class WalletRPC {
 
   // Read-only check behind the password popups: lets the renderer keep a
   // popup open on a wrong password. Every action still re-checks the
-  // password itself, so this is not an authorization step.
-  verifyPassword(password) {
+  // password itself, so this is not an authorization step. The reply echoes
+  // the renderer's request_id so a late reply can't answer a newer check.
+  verifyPassword(password, requestId) {
     this.derivePasswordHash(password || "", (hashError, passwordHash) => {
       if (hashError) {
-        this.sendGateway("set_password_valid", null);
+        this.sendGateway("set_password_valid", {
+          request_id: requestId,
+          is_valid: null
+        });
         return;
       }
-      this.sendGateway(
-        "set_password_valid",
-        this.isValidPasswordHash(passwordHash)
-      );
+      this.sendGateway("set_password_valid", {
+        request_id: requestId,
+        is_valid: this.isValidPasswordHash(passwordHash)
+      });
     });
   }
 

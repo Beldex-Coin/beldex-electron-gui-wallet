@@ -10,7 +10,7 @@
         >
           <span class="beldex-icon-btn__glyph">←</span>
         </button>
-        <h1 class="beldex-heading__title">{{ $route.query.title }}</h1>
+        <h1 class="beldex-heading__title">{{ headingTitle }}</h1>
       </div>
 
       <div class="created__rows">
@@ -155,6 +155,15 @@ export default {
     theme: state => state.gateway.app.config.appearance.theme,
     walletName() {
       return `${this.info.name}`;
+    },
+    // The route carries an i18n key, not translated text, so the heading
+    // follows a language change made while this page is open.
+    headingTitle() {
+      const titleKeys = ["walletCreated", "walletImported", "walletRestored"];
+      const titleKey = this.$route.query.title;
+      return titleKeys.includes(titleKey)
+        ? this.$t(`titles.wallet.${titleKey}`)
+        : "";
     },
     // After a restore or import wallet-rpc answers query_key only once its
     // scan is done, so the keys can arrive later than the address. The seed

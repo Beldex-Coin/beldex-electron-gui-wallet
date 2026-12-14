@@ -13,6 +13,10 @@
 //   behaviour. Quasar components that handle Enter themselves (QBtn,
 //   QCheckbox, QSelect...) call preventDefault, which is respected here.
 // - A disabled or loading q-btn doesn't react to the synthetic click.
+// - A dialog containing [data-no-enter-submit] opts out: Enter does nothing
+//   there, so its primary button needs a click. Used where that button
+//   moves funds (confirm transaction, BNS buy/renew/update) or can't be
+//   undone (ConfirmDialog with a danger OK: Delete wallet, Delete contact).
 
 const NATIVE_ENTER_TARGETS = [
   "button",
@@ -76,7 +80,7 @@ const onDialogKeydown = keyEvent => {
   // Each q-dialog is portalled to <body> on its own, so the closest one is
   // the dialog the user is typing in, even when dialogs are nested.
   const dialogElement = target.closest(".q-dialog");
-  if (!dialogElement) {
+  if (!dialogElement || dialogElement.querySelector("[data-no-enter-submit]")) {
     return;
   }
 

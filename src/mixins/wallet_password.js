@@ -12,6 +12,10 @@ import PasswordConfirmDialog from "components/password_confirm_dialog";
 const HAS_PASSWORD_TIMEOUT_MS = 15000;
 // Deriving the hash takes a moment; same reasoning as above for the timeout.
 const VERIFY_PASSWORD_TIMEOUT_MS = 15000;
+// Numbers each verify_password request. The backend echoes it in its reply,
+// so a reply that arrives after its check timed out is ignored instead of
+// answering the next check (which may be for a different password).
+let lastVerifyPasswordRequestId = 0;
 
 export default {
   data() {
@@ -83,8 +87,13 @@ export default {
     // so a wrong password keeps the popup open instead of closing it.
     verifyWalletPassword(password) {
       return new Promise(resolve => {
-        const onPasswordValid = isValid => {
+        lastVerifyPasswordRequestId += 1;
+        const requestId = lastVerifyPasswordRequestId;
+        const onPasswordValid = reply => {
+          if (!reply || reply.request_id !== requestId) return;
           clearTimeout(timeoutId);
+          this.$gateway.removeListener("password_valid", onPasswordValid);
+          const isValid = reply.is_valid;
           if (isValid === true) {
             resolve(null);
           } else if (isValid === false) {
@@ -98,8 +107,11 @@ export default {
           resolve(this.$t("notification.errors.internalError"));
         }, VERIFY_PASSWORD_TIMEOUT_MS);
 
-        this.$gateway.once("password_valid", onPasswordValid);
-        this.$gateway.send("wallet", "verify_password", { password });
+        this.$gateway.on("password_valid", onPasswordValid);
+        this.$gateway.send("wallet", "verify_password", {
+          password,
+          request_id: requestId
+        });
       });
     },
 

@@ -255,10 +255,6 @@ import RightPane from "app/src/layouts/wallet/rightPane.vue";
 import { version } from "../../../package.json";
 import WalletPassword from "src/mixins/wallet_password";
 
-// How long the master node password dialog waits for the backend to check
-// the password before showing an error instead of spinning forever.
-const MASTER_NODE_UNLOCK_TIMEOUT_MS = 30000;
-
 export default {
   name: "LayoutDefault",
   components: {
@@ -326,39 +322,21 @@ export default {
         message: this.$t("notification.positive.linkCopied")
       });
     },
-    // Sends the master node password to the backend and resolves with an
-    // error message for the dialog to show (it stays open), or null
-    // once the password is accepted and the dialog may close.
-    verifyMasterNodePassword(password) {
-      return new Promise(resolve => {
-        let settled = false;
-        const finish = errorMessage => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeoutId);
-          this.$gateway.off("master_node_unlock_result", onResult);
-          resolve(errorMessage);
-        };
-        const onResult = result => {
-          if (result && result.success) {
-            finish(null);
-          } else {
-            finish(
-              this.$t(
-                (result && result.i18n) || "notification.errors.invalidPassword"
-              )
-            );
-          }
-        };
-        // gateway.send() drops the message while the socket is reconnecting;
-        // don't leave the dialog spinning forever.
-        const timeoutId = setTimeout(
-          () => finish(this.$t("notification.errors.internalError")),
-          MASTER_NODE_UNLOCK_TIMEOUT_MS
-        );
-        this.$gateway.on("master_node_unlock_result", onResult);
-        this.$gateway.send("wallet", "deregister_images", { password });
+    // Exports the key images for the master node screen once the dialog has
+    // closed. The backend checks the password again and replies with
+    // master_node_unlock_result; only a failure needs reporting here.
+    sendDeregisterImages(password) {
+      this.$gateway.once("master_node_unlock_result", result => {
+        if (result && result.success) return;
+        this.$q.notify({
+          type: "negative",
+          timeout: 2000,
+          message: this.$t(
+            (result && result.i18n) || "notification.errors.internalError"
+          )
+        });
       });
+      this.$gateway.send("wallet", "deregister_images", { password });
     },
     async doKeyImages() {
       // const type = this.$t(
@@ -379,13 +357,16 @@ export default {
         },
         dark: this.theme == "dark",
         color: this.theme == "dark" ? "white" : "dark",
-        noRouteDismiss: true,
-        verify: password => this.verifyMasterNodePassword(password || "")
+        noRouteDismiss: true
+        // No verify option: the mixin's default verify_password check keeps
+        // the dialog open on a wrong password. The export starts on OK, so a
+        // timed-out check can't leave one running behind the dialog, and a
+        // retry can't start a second one.
       });
-      // The password was already sent and accepted by verify above, so OK
-      // only closes the dialog.
       passwordDialog
-        .onOk(() => {})
+        .onOk(password => {
+          this.sendDeregisterImages(password || "");
+        })
         .onCancel(() => {
           this.$router.go(-1);
         })

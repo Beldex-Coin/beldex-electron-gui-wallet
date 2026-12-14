@@ -77,7 +77,7 @@
       <div class="wallet-select__actions">
         <p class="beldex-hint wallet-select__path">
           <img src="~assets/icons/info.svg" alt="" />
-          <span class="beldex-truncate">
+          <span class="wallet-select__path-text">
             {{
               $t("strings.walletsStoredIn", {
                 path: ($store.state.gateway.app.config.app || {})
@@ -184,6 +184,13 @@ import { mapState } from "vuex";
 import ContextMenu from "components/menus/contextmenu";
 import UnlockWalletDialog from "components/unlock_wallet_dialog";
 
+// How long the Unlock dialog waits for open_wallet's outcome before giving
+// up, so it can't stay stuck with Cancel disabled when the message or its
+// reply is lost (gateway.send() drops messages while the socket reconnects).
+// Long on purpose: a wallet with no cached address only reports "opened"
+// after wallet-rpc's catch-up scan.
+const UNLOCK_WALLET_TIMEOUT_MS = 120000;
+
 export default {
   components: {
     ContextMenu
@@ -251,6 +258,10 @@ export default {
             if (resolveUnlock) {
               this.resolveUnlock = null;
               resolveUnlock(null);
+            } else if (this.unlockDialog) {
+              // Opened after the dialog timed out and came back with an
+              // error: close it on the way to the wallet.
+              this.unlockDialog.hide();
             }
             this.$q.loading.hide();
             this.$router.replace({ path: "/wallet" });
@@ -293,13 +304,15 @@ export default {
   created() {
     // Not reactive on purpose: a pending unlock dialog's verify() resolver.
     this.resolveUnlock = null;
+    // Not reactive either: the open Unlock dialog, so a late open can close it.
+    this.unlockDialog = null;
     this.$q.loading.hide();
     this.$gateway.send("wallet", "list_wallets");
   },
   methods: {
     openWallet(wallet) {
       if (wallet.password_protected !== false) {
-        this.$q
+        this.unlockDialog = this.$q
           .dialog({
             component: UnlockWalletDialog,
             parent: this,
@@ -311,7 +324,9 @@ export default {
             // Closed mid-open: report the result through the watcher's toast.
             this.resolveUnlock = null;
           })
-          .onDismiss(() => {});
+          .onDismiss(() => {
+            this.unlockDialog = null;
+          });
       } else {
         this.$q.loading.show({
           delay: 0,
@@ -326,10 +341,23 @@ export default {
     // Sends open_wallet (the dialog swaps itself for the full-screen loader if
     // this takes a moment) and resolves with the error message on a wrong
     // password, or null once the wallet opened (or failed for another
-    // reason, which the status watcher toasts as before).
+    // reason, which the status watcher toasts as before). Resolves with an
+    // internal error if no outcome arrives in time, so the dialog comes back
+    // with Cancel enabled.
     verifyAndOpenWallet(walletName, password) {
       return new Promise(resolve => {
-        this.resolveUnlock = resolve;
+        let timeoutId = null;
+        const settleUnlock = errorMessage => {
+          clearTimeout(timeoutId);
+          resolve(errorMessage);
+        };
+        timeoutId = setTimeout(() => {
+          // Already settled by the watcher, or replaced by a newer attempt.
+          if (this.resolveUnlock !== settleUnlock) return;
+          this.resolveUnlock = null;
+          resolve(this.$t("notification.errors.internalError"));
+        }, UNLOCK_WALLET_TIMEOUT_MS);
+        this.resolveUnlock = settleUnlock;
         this.$gateway.send("wallet", "open_wallet", {
           name: walletName,
           password
@@ -453,12 +481,21 @@ export default {
   &__path {
     min-width: 0;
     margin: 0;
+    // Long wallet_data_dir paths wrap instead of being cut off; keep the icon
+    // on the first line.
+    align-items: flex-start;
 
     img {
       flex: none;
       width: 11px;
       height: 11px;
+      margin-top: 2.5px;
     }
+  }
+
+  &__path-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   &__actions .beldex-btn {

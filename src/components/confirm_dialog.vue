@@ -1,6 +1,12 @@
 <template>
   <q-dialog ref="dialog" persistent @hide="onDialogHide">
-    <q-card class="beldex-dialog confirm-dialog">
+    <!-- A danger OK (Delete wallet, Delete contact, Exit) opts out of
+         Enter-to-submit (boot/dialog-enter-submit.js), so a stray Enter can't
+         confirm it; null drops the attribute for every other dialog. -->
+    <q-card
+      class="beldex-dialog confirm-dialog"
+      :data-no-enter-submit="okTone === 'danger' ? '' : null"
+    >
       <div class="beldex-dialog__head">
         <div
           class="beldex-dialog__icon"

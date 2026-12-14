@@ -131,7 +131,7 @@ export default {
             this.$router.replace({
               path: "/wallet-select/created",
               query: {
-                title: this.$t("titles.wallet.walletImported")
+                title: "walletImported"
               }
             });
             break;

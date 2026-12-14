@@ -1,6 +1,9 @@
 <template>
   <q-dialog v-model="show" persistent>
-    <q-card class="beldex-dialog">
+    <!-- data-no-enter-submit: Enter must not press Send here (see
+         boot/dialog-enter-submit.js); a stray second Enter after the password
+         popup would otherwise send the funds. -->
+    <q-card class="beldex-dialog" data-no-enter-submit>
       <div class="beldex-dialog__head">
         <div class="beldex-dialog__icon">
           <img src="~assets/icons/dialog-send.svg" alt="" />

@@ -322,7 +322,6 @@
 <script>
 import { clipboard } from "src/shims/electron-renderer";
 import { mapState } from "vuex";
-import { date } from "quasar";
 // import TxTypeIcon from "components/tx_type_icon";
 import FormatBeldex from "components/format_beldex";
 import BeldexField from "components/beldex_field";
@@ -497,7 +496,19 @@ export default {
       this.editNotes = false;
     },
     formatDate(timestamp) {
-      return date.formatDate(timestamp, "MMM D, YYYY · h:mm:ss A");
+      const locale = this.$i18n.locale;
+      const transactionDate = new Date(timestamp);
+      const datePart = transactionDate.toLocaleDateString(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+      const timePart = transactionDate.toLocaleTimeString(locale, {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      return `${datePart} · ${timePart}`;
     },
     copyTxJson() {
       clipboard.writeText(this.txJson);
