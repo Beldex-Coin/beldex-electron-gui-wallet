@@ -247,7 +247,10 @@ export default {
             okLabel: this.$t("dialog.noPassword.ok"),
             cancelLabel: this.$t("dialog.buttons.cancel"),
             icon: "warning",
-            iconTone: "accent"
+            iconTone: "accent",
+            // Danger tone also opts out of Enter-to-confirm: creating a wallet
+            // without a password must be a deliberate click.
+            okTone: "danger"
           })
           .onOk(() => {
             this.createWallet();

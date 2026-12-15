@@ -254,7 +254,25 @@ export default {
         // outcome there instead of through the overlay/toast below.
         const resolveUnlock = this.resolveUnlock;
         switch (code) {
-          case 0: // Wallet loaded
+          case 0: {
+            // Wallet loaded
+            const loadedWalletName = this.$store.state.gateway.wallet.info.name;
+            if (
+              this.unlockWalletName &&
+              loadedWalletName !== this.unlockWalletName
+            ) {
+              // A wallet from an earlier, timed-out unlock finished opening
+              // while another wallet's Unlock dialog is up. Don't let it
+              // settle that dialog or skip its password check: wait for the
+              // newer wallet's own outcome. Reset the code so that outcome
+              // (another code 0) still reaches this watcher.
+              this.$store.commit("gateway/set_wallet_data", {
+                status: {
+                  code: 1 // Reset to 1 (ready for action)
+                }
+              });
+              break;
+            }
             if (resolveUnlock) {
               this.resolveUnlock = null;
               resolveUnlock(null);
@@ -266,6 +284,7 @@ export default {
             this.$q.loading.hide();
             this.$router.replace({ path: "/wallet" });
             break;
+          }
           case -1: // Error
           case -22:
             if (resolveUnlock) {
@@ -306,12 +325,16 @@ export default {
     this.resolveUnlock = null;
     // Not reactive either: the open Unlock dialog, so a late open can close it.
     this.unlockDialog = null;
+    // Not reactive either: the wallet the open Unlock dialog is for, so a
+    // late open of a different wallet is not taken as this one's.
+    this.unlockWalletName = null;
     this.$q.loading.hide();
     this.$gateway.send("wallet", "list_wallets");
   },
   methods: {
     openWallet(wallet) {
       if (wallet.password_protected !== false) {
+        this.unlockWalletName = wallet.name;
         this.unlockDialog = this.$q
           .dialog({
             component: UnlockWalletDialog,
@@ -326,6 +349,7 @@ export default {
           })
           .onDismiss(() => {
             this.unlockDialog = null;
+            this.unlockWalletName = null;
           });
       } else {
         this.$q.loading.show({
