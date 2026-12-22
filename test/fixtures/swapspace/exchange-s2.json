@@ -1,0 +1,47 @@
+{
+  "id": "ThmyZ7bHLfMc",
+  "partner": "exolix",
+  "fixed": false,
+  "timestamps": {
+    "createdAt": "2026-12-16T11:59:52.963Z",
+    "expiresAt": "2026-12-16T12:24:52.929Z"
+  },
+  "from": {
+    "code": "bnb",
+    "network": "bnb",
+    "amount": 100,
+    "preciseAmount": "100",
+    "address": "0x8b322F1Af0bb2420c5bcB54C2e8C638f0A480A7b",
+    "extraId": "",
+    "transactionHash": "",
+    "contractAddress": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "to": {
+    "code": "bdx",
+    "network": "bdx",
+    "amount": 610937.29163952,
+    "preciseAmount": "610937.29163952",
+    "address": "bxch52bnmsbiahSjJiWtEEUfxL61ZiHStZ6Qg7dUsPQRCnaiC8zxB95C3udf35eEsLbqGyJdziCuX8NvqbowA2uC22XVAPaHz",
+    "extraId": "",
+    "transactionHash": "",
+    "contractAddress": ""
+  },
+  "rate": 6109.3729163952,
+  "status": "waiting",
+  "confirmations": -1,
+  "blockExplorerTransactionUrl": {
+    "from": "",
+    "to": ""
+  },
+  "blockExplorerAddressUrl": {
+    "from": "https://bscscan.com/address/0x8b322F1Af0bb2420c5bcB54C2e8C638f0A480A7b",
+    "to": ""
+  },
+  "type": "swap",
+  "routingType": "public",
+  "warnings": {
+    "from": "",
+    "to": ""
+  },
+  "affiliateProfitBtc": "0.00242947164075648731355"
+}

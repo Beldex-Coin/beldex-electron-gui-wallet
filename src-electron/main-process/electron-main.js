@@ -158,10 +158,10 @@ function getContentSecurityPolicy() {
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     `style-src ${styleSrc.join(" ")}`,
-    // Every image is bundled with the app; currencyDropDown.vue draws letter
-    // badges instead of provider logos. If remote logos ever come back, add
-    // their hosts here together with a hostname check where they render.
-    "img-src 'self' data:",
+    // Images are bundled, except SwapSpace token icons, which come from
+    // CoinMarketCap. The renderer (swapIcons.js) and the SwapSpace mapper
+    // both check that host before using such a URL.
+    "img-src 'self' data: https://s2.coinmarketcap.com",
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(" ")}`,
     "object-src 'none'",

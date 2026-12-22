@@ -164,7 +164,8 @@ export class SwapTxnHistory {
       platform_fee: details.platformFee ?? details.changellyFee ?? 0,
       raw_response: details.raw_response ?? details,
       created_at: createdAt,
-      updated_at: now
+      updated_at: now,
+      partner: details.partner || null
     };
   }
 

@@ -1,3 +1,5 @@
+import { getDefaultSwapExchange } from "app/src-electron/main-process/config/config.js";
+
 export default {
   app: {
     status: {
@@ -168,5 +170,11 @@ export default {
     page: 1,
     pageSize: 7
   },
-  activeExchange: "changelly"
+  activeExchange: getDefaultSwapExchange(),
+  // SwapSpace: one offer per partner, partner info keyed by path, the offer
+  // the user picked, and whether the machine has an IP SwapSpace accepts
+  // (null until the main process answers).
+  swapOffers: { status: false, result: [], pending: true },
+  swapPartners: {},
+  selectedSwapOffer: null
 };

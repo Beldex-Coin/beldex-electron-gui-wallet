@@ -567,12 +567,10 @@ export class Gateway extends EventEmitter {
         break;
 
       case "set_currencyList":
-        // console.log("gateway 1");
         this.app.store.commit("gateway/set_currencyList", decrypted_data.data);
 
         break;
       case "set_exchangeAmount":
-        // console.log("gateway 1");
         this.app.store.commit(
           "gateway/set_exchangeAmount",
           decrypted_data.data
@@ -580,7 +578,6 @@ export class Gateway extends EventEmitter {
 
         break;
       case "set_createdTxnDetails":
-        // console.log("gateway 1");
         this.app.store.commit(
           "gateway/set_createdTxnDetails",
           decrypted_data.data
@@ -620,6 +617,18 @@ export class Gateway extends EventEmitter {
         this.app.store.commit(
           "gateway/set_refundAddressValidation",
           decrypted_data.data
+        );
+        break;
+
+      case "set_swapOffers":
+        this.app.store.commit("gateway/set_swapOffers", decrypted_data.data);
+        break;
+
+      case "set_swapPartners":
+        // Only the partner map is kept; a failed load leaves it empty.
+        this.app.store.commit(
+          "gateway/set_swapPartners",
+          decrypted_data.data?.status ? decrypted_data.data.result || {} : {}
         );
         break;
     }
