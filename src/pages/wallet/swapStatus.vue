@@ -61,6 +61,17 @@
       </li>
     </ol>
 
+    <p v-if="partnerName" class="swapStatus__partner">
+      {{ $t("titles.swap.partner") }}: {{ partnerName }}
+    </p>
+    <article
+      v-if="statusDetails.payinWarning"
+      class="warning-wrapper swapStatus__warning"
+    >
+      <q-icon name="warning_amber" size="16px" />
+      <span class="q-ml-sm warn-txt">{{ statusDetails.payinWarning }}</span>
+    </article>
+
     <div class="swapStatus__note">
       <q-icon name="info_outline" size="14px" />
       <span>
@@ -114,6 +125,13 @@ export default {
         return result;
       }
     }),
+
+    partnerName() {
+      const partner = this.statusDetails?.partner;
+      if (!partner) return "";
+      const partners = this.$store.state.gateway.swapPartners || {};
+      return (partners[partner] || {}).name || partner;
+    },
 
     payinHash() {
       return (

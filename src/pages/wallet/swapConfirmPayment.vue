@@ -337,6 +337,11 @@ export default {
     sending: {
       type: Function,
       required: false
+    },
+    // A fixed offer whose partner does not need a refund address.
+    isRefundOptional: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -366,7 +371,7 @@ export default {
       if (this.exchangeType === "float") {
         receiveFund = this.floatingRate.amountTo;
       } else {
-        refundAdd = this.refundAddress;
+        refundAdd = this.isRefundOptional ? true : this.refundAddress;
         receiveFund = this.fixedRate.amountTo;
       }
 

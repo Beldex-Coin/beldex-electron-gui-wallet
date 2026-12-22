@@ -110,6 +110,14 @@
         <div class="swapPayment__address">
           {{ createdTxnDetails.payinAddress }}
         </div>
+        <template v-if="createdTxnDetails.payinExtraId">
+          <div class="swapPayment__label">
+            {{ sendChainDetails.extraIdName || $t("titles.swap.memoTag") }}
+          </div>
+          <div class="swapPayment__address">
+            {{ createdTxnDetails.payinExtraId }}
+          </div>
+        </template>
         <div class="swapPayment__actions">
           <q-btn
             :label="$t('buttons.copyAddress')"
@@ -135,10 +143,29 @@
         {{ $t("titles.swap.once") }}.
       </span>
     </article>
+    <article
+      v-if="exchange === 'swapspace'"
+      class="warning-wrapper swapPayment__warning"
+    >
+      <q-icon name="warning_amber" size="16px" />
+      <span class="q-ml-sm warn-txt">
+        {{
+          $t("titles.swap.networkOnlyWarning", {
+            coin: (createdTxnDetails.currencyFrom || "").toUpperCase(),
+            network: networkLabel
+          })
+        }}
+        <template v-if="createdTxnDetails.payinWarning">
+          {{ createdTxnDetails.payinWarning }}
+        </template>
+      </span>
+    </article>
 
     <div class="swapPayment__status">
       <span class="swapPayment__status-dot" />
-      {{ $t("titles.swap.waitingDeposit") }}
+      <span class="swapPayment__status-text">{{
+        $t("titles.swap.waitingDeposit")
+      }}</span>
       <span class="swapPayment__status-checked">
         {{ $t("titles.swap.checkedAgo", { seconds: checkedSecondsAgo }) }}
       </span>
@@ -187,6 +214,10 @@ export default {
     isPrivacySwap: {
       type: Boolean,
       require: true
+    },
+    exchange: {
+      type: String,
+      default: ""
     }
   },
 
@@ -203,7 +234,11 @@ export default {
   computed: {
     networkLabel() {
       const chain = this.sendChainDetails || {};
-      const label = chain.blockchain || chain.protocol || "";
+      const label =
+        (this.exchange === "swapspace" && this.createdTxnDetails.networkFrom) ||
+        chain.blockchain ||
+        chain.protocol ||
+        "";
       return String(label)
         .replaceAll("_", " ")
         .toUpperCase();
@@ -242,7 +277,13 @@ export default {
       var today;
       let addTime;
 
-      if (this.createdTxnDetails.type == "float") {
+      if (this.exchange === "swapspace") {
+        // SwapSpace says when the deposit window ends, for float and fixed.
+        today = new Date(this.createdTxnDetails.payTill);
+        addTime = today.getTime();
+        // No usable end time: show no countdown rather than NaN.
+        if (isNaN(addTime)) return;
+      } else if (this.createdTxnDetails.type == "float") {
         today = new Date();
         addTime = today.setHours(today.getHours() + 3);
       } else {

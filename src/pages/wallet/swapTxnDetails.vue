@@ -105,6 +105,16 @@
         />
       </div>
 
+      <p v-if="partnerName" class="swapDetails__partner">
+        {{ $t("titles.swap.partner") }}: {{ partnerName }}
+      </p>
+      <article
+        v-if="txnDetails?.payinWarning"
+        class="warning-wrapper swapDetails__warning"
+      >
+        <q-icon name="warning_amber" size="16px" />
+        <span class="q-ml-sm warn-txt">{{ txnDetails.payinWarning }}</span>
+      </article>
       <article v-if="isExpired" class="warning-wrapper swapDetails__warning">
         <q-icon name="warning_amber" size="16px" />
         <span class="q-ml-sm warn-txt">
@@ -162,6 +172,12 @@ export default {
     isExpired() {
       return ["expired", "overdue"].includes(this.txnDetails?.status);
     },
+    partnerName() {
+      const partner = this.txnDetails?.partner;
+      if (!partner) return "";
+      const partners = this.$store.state.gateway.swapPartners || {};
+      return (partners[partner] || {}).name || partner;
+    },
     statusTitle() {
       return this.localizedStatus(this.txnDetails?.status);
     },
@@ -207,7 +223,8 @@ export default {
         refunded: "statusRefund",
         overdue: "statusExpired",
         expired: "statusExpired",
-        waiting: "statusWaiting"
+        waiting: "statusWaiting",
+        verifying: "statusVerifying"
       };
       return this.$t(`titles.swap.${keys[status] || "statusPending"}`);
     },

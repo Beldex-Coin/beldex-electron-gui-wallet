@@ -263,6 +263,7 @@
 
 <script>
 import swapWaitingTxnHistory from "./swapWaitingTxnHistory.vue";
+import { isSwapspaceStatusFinal } from "src/utils/swapspaceOffers";
 import { mapState } from "vuex";
 import SwapTxnDetails from "./swapTxnDetails.vue";
 import SwapTxnCompeleted from "./swapTxnCompeleted.vue";
@@ -459,14 +460,7 @@ export default {
             return acc;
           }, {});
           this.txnDetails = { ...this.txnDetails, ...cleanDetails };
-          const terminalStatuses = [
-            "finished",
-            "failed",
-            "refunded",
-            "expired",
-            "overdue"
-          ];
-          if (terminalStatuses.includes(details.status)) {
+          if (this.isOrderFinal(this.txnDetails)) {
             this.stopTxnStatusPolling();
           }
         }
@@ -512,6 +506,8 @@ export default {
           return { tone: "danger", label: "titles.swap.statusExpired" };
         case "waiting":
           return { tone: "muted", label: "titles.swap.statusWaiting" };
+        case "verifying":
+          return { tone: "warn", label: "titles.swap.statusVerifying" };
         default:
           return { tone: "warn", label: "titles.swap.statusPending" };
       }
@@ -637,19 +633,25 @@ export default {
         walletAddress: this.info?.address
       };
 
-      const terminalStatuses = [
-        "finished",
-        "failed",
-        "refunded",
-        "expired",
-        "overdue"
-      ];
-      if (!terminalStatuses.includes(item.status)) {
+      if (!this.isOrderFinal(item)) {
         this.$gateway.send("swap", "transaction_status", data);
+        // SwapSpace asks for no more than one request a minute.
+        const pollIntervalMs = data.exchange === "swapspace" ? 60000 : 30000;
         this.refreshTxnStatus = setInterval(() => {
           this.$gateway.send("swap", "transaction_status", data);
-        }, 30000);
+        }, pollIntervalMs);
       }
+    },
+    // SwapSpace's "expired" and "failed" can still change for 3 hours after
+    // the order was created.
+    isOrderFinal(order) {
+      if ((order.exchange_type || order.exchange) === "swapspace") {
+        const createdAt = this.getTransactionTimestamp(order);
+        return isSwapspaceStatusFinal(order.status, createdAt, Date.now());
+      }
+      return ["finished", "failed", "refunded", "expired", "overdue"].includes(
+        order.status
+      );
     },
     stopTxnStatusPolling() {
       clearInterval(this.refreshTxnStatus);

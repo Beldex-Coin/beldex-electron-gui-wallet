@@ -1,5 +1,6 @@
 <template>
   <div class="SwapTxnCompeleted">
+    <div ref="confettiArea" class="swapConfetti" aria-hidden="true" />
     <header class="swapDetails__head">
       <div class="swapDetails__title-wrap">
         <button
@@ -193,6 +194,8 @@
 import { clipboard } from "src/shims/electron-renderer";
 import moment from "moment";
 import { mapState } from "vuex";
+import lottie from "lottie-web/build/player/lottie_light";
+import confettiAnimation from "src/assets/animations/beldex-confetti.json";
 
 export default {
   name: "SwapTxnCompeleted",
@@ -243,11 +246,36 @@ export default {
     }
   },
 
+  mounted() {
+    this.playConfetti();
+  },
+
   beforeDestroy() {
+    if (this.confettiPlayer) {
+      this.confettiPlayer.destroy();
+      this.confettiPlayer = null;
+    }
     if (this.setSwapPreview) this.setSwapPreview(null);
   },
 
   methods: {
+    // One-shot celebration over the page; skipped when the OS asks for less motion.
+    playConfetti() {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (reducedMotion || !this.$refs.confettiArea) return;
+      this.confettiPlayer = lottie.loadAnimation({
+        container: this.$refs.confettiArea,
+        renderer: "svg",
+        loop: false,
+        autoplay: true,
+        animationData: confettiAnimation
+      });
+      this.confettiPlayer.addEventListener("complete", () => {
+        if (this.$refs.confettiArea) this.$refs.confettiArea.innerHTML = "";
+      });
+    },
     // Fills the Transaction preview side panel from this order.
     publishPreview() {
       if (!this.setSwapPreview || !this.txnStatus) return;
@@ -326,3 +354,26 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.SwapTxnCompeleted {
+  position: relative;
+}
+/*
+ * The animation is 390x844 and bursts from (195, 365), i.e. 50% across and
+ * 43.25% down. The box keeps that aspect ratio and is offset so the burst
+ * origin lands on the centre of the window. Lower --confetti-width to make
+ * the pieces smaller (they scale with it).
+ */
+.swapConfetti {
+  --confetti-width: 65vw;
+  --confetti-height: calc(var(--confetti-width) * 844 / 390);
+  position: fixed;
+  left: calc(50vw - var(--confetti-width) / 2);
+  top: calc(50vh - var(--confetti-height) * 0.4325);
+  width: var(--confetti-width);
+  height: var(--confetti-height);
+  pointer-events: none;
+  z-index: 3000;
+}
+</style>

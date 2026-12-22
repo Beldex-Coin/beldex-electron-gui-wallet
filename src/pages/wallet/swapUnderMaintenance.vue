@@ -4,13 +4,35 @@
     <div class="swap-maintenance__tabs">
       <div class="beldex-segmented" role="tablist">
         <button
+          v-if="showExchangeTab"
           type="button"
           role="tab"
-          class="beldex-segmented__item beldex-segmented__item--active"
-          aria-selected="true"
+          class="beldex-segmented__item"
+          :class="{
+            'beldex-segmented__item--active': activeTab === 'exchange'
+          }"
+          :aria-selected="activeTab === 'exchange'"
+          @click="$emit('selectTab', 'exchange')"
         >
-          <span class="beldex-segmented__dot" />
+          <span v-if="activeTab === 'exchange'" class="beldex-segmented__dot" />
           {{ $t("titles.swap.exchange") }}
+        </button>
+        <button
+          v-if="showSwapspaceTab"
+          type="button"
+          role="tab"
+          class="beldex-segmented__item"
+          :class="{
+            'beldex-segmented__item--active': activeTab === 'swapspace'
+          }"
+          :aria-selected="activeTab === 'swapspace'"
+          @click="$emit('selectTab', 'swapspace')"
+        >
+          <span
+            v-if="activeTab === 'swapspace'"
+            class="beldex-segmented__dot"
+          />
+          {{ $t("titles.swap.swapspaceTab") }}
         </button>
         <button
           type="button"
@@ -49,7 +71,12 @@
 
 <script>
 export default {
-  name: "SwapUnderMaintenance"
+  name: "SwapUnderMaintenance",
+  props: {
+    activeTab: { type: String, default: "exchange" },
+    showExchangeTab: { type: Boolean, default: true },
+    showSwapspaceTab: { type: Boolean, default: false }
+  }
 };
 </script>
 

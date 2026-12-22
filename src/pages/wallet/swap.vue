@@ -18,14 +18,7 @@
           v-if="routes !== 'txnHistory' && routes !== 'maintenance'"
           class="swap__stepper"
         >
-          <template
-            v-for="(step, index) in [
-              $t('titles.swap.exchangePair'),
-              $t('titles.swap.walletAddress'),
-              $t('titles.swap.payment'),
-              $t('titles.swap.exchange')
-            ]"
-          >
+          <template v-for="(step, index) in stepLabels">
             <span
               :key="`step-${index}`"
               class="swap__step"
@@ -57,10 +50,17 @@
           <div class="flex row justify-between">
             <div class="flex row privacy-swap-container">
               <header class="text-h6 ft-bold q-mr-md">
-                {{ this.$t("titles.swap.exchange") }}
+                {{
+                  isSwapspace
+                    ? $t("titles.swap.swapspaceTab")
+                    : this.$t("titles.swap.exchange")
+                }}
               </header>
+              <span v-if="isSwapspace" class="swap__aggregator">{{
+                $t("titles.swap.aggregatorBadge")
+              }}</span>
               <q-btn
-                v-if="this.currentExchange !== 'quickex'"
+                v-if="capabilities.privacySwap"
                 flat
                 round
                 dense
@@ -122,26 +122,58 @@
                 </q-menu>
               </q-btn>
               <q-toggle
-                v-if="this.currentExchange !== 'quickex'"
+                v-if="capabilities.privacySwap"
                 v-model="privacySwap"
                 :label="$t('titles.swap.privacySwap')"
                 left-label
                 class="privacySwap q-ml-xs"
               />
             </div>
-            <span v-if="exechangeRateType === 'float'" class="swap__refresh">
+            <span v-if="isSwapspace" class="swap__refresh">
+              <q-icon name="schedule" size="14px" />
+              {{ $t("titles.swap.ratesRefreshEvery", { seconds: 60 }) }}
+            </span>
+            <span
+              v-else-if="exechangeRateType === 'float'"
+              class="swap__refresh"
+            >
               <q-icon name="schedule" size="14px" />
               {{ $t("titles.swap.ratesRefresh") }}
             </span>
             <div class="beldex-segmented" role="tablist">
               <button
+                v-if="isExchangeTabAvailable"
                 type="button"
                 role="tab"
-                class="beldex-segmented__item beldex-segmented__item--active"
-                aria-selected="true"
+                class="beldex-segmented__item"
+                :class="{
+                  'beldex-segmented__item--active': swapTab === 'exchange'
+                }"
+                :aria-selected="swapTab === 'exchange'"
+                @click="selectSwapTab('exchange')"
               >
-                <span class="beldex-segmented__dot" />
+                <span
+                  v-if="swapTab === 'exchange'"
+                  class="beldex-segmented__dot"
+                />
                 {{ $t("titles.swap.exchange") }}
+              </button>
+              <button
+                v-if="isSwapspaceEnabled"
+                type="button"
+                role="tab"
+                class="beldex-segmented__item"
+                :class="{
+                  'beldex-segmented__item--active': swapTab === 'swapspace'
+                }"
+                :aria-selected="swapTab === 'swapspace'"
+                @click="selectSwapTab('swapspace')"
+              >
+                <span
+                  v-if="swapTab === 'swapspace'"
+                  class="beldex-segmented__dot"
+                />
+                {{ $t("titles.swap.swapspaceTab") }}
               </button>
               <button
                 type="button"
@@ -163,16 +195,19 @@
                 :error="$v.sendAmount.$error"
               >
                 <q-input
+                  ref="sendAmountInput"
                   v-model="sendAmount"
                   borderless
                   dense
                   type="number"
                   step="any"
-                  :placeholder="0"
+                  :placeholder="$t('placeholders.enterAmount')"
                   @keydown="keyHandler"
                   @blur="$v.sendAmount.$touch"
                 />
-                <Dropdown
+                <SwapCoinPicker
+                  :exchange="currentExchange"
+                  side="send"
                   :filter-currecy-list="
                     this.filtercurrency.filter(
                       item => item.enabledFrom && item.enabled
@@ -187,6 +222,22 @@
                   @searchCurrency="val => searchCurrency(val)"
                 />
               </BeldexField>
+              <button
+                v-if="swapspaceLimitError"
+                type="button"
+                class="swap__minimum swap__minimum--below"
+                @click="useSwapspaceLimit"
+              >
+                {{
+                  swapspaceLimitError.isMinimum
+                    ? $t("titles.swap.minimumAmount")
+                    : $t("titles.swap.maximumAmount")
+                }}
+                <span
+                  >{{ swapspaceLimitError.amount }}
+                  {{ sendAmounType.name }}</span
+                >
+              </button>
 
               <div
                 class="flex"
@@ -200,13 +251,15 @@
                     : 'justify-content: flex-end;'
                 "
               >
+                <!-- SwapSpace shows limits on its offers, not here. -->
                 <div
                   v-if="
-                    this.minMaxWarningContent === 'min' ||
-                      this.minMaxWarningContent === 'max' ||
-                      (this.pairsMinMax?.from &&
-                        !this.pairsMinMax?.minAmountFloat &&
-                        !this.pairsMinMax?.maxAmountFloat)
+                    !isSwapspace &&
+                      (this.minMaxWarningContent === 'min' ||
+                        this.minMaxWarningContent === 'max' ||
+                        (this.pairsMinMax?.from &&
+                          !this.pairsMinMax?.minAmountFloat &&
+                          !this.pairsMinMax?.maxAmountFloat))
                   "
                   class="q-mt-sm validMinMaxAmount-wrapper"
                 >
@@ -310,27 +363,50 @@
               </div>
 
               <BeldexField
-                class="ft-regular swap-amount"
+                class="q-mt-md ft-regular swap-amount"
                 :label="$t('titles.swap.youGet')"
               >
                 <q-input
-                  v-if="this.exechangeRateType === 'float'"
+                  v-if="isSwapspace"
+                  :value="bestSwapOffer ? bestSwapOffer.amountTo : ''"
+                  borderless
+                  dense
+                  :placeholder="isReceiveAmountLoading ? '' : 0"
+                  :prefix="bestSwapOffer && !bestSwapOffer.fixed ? '≈' : ''"
+                  disable
+                >
+                  <template v-if="isReceiveAmountLoading" #prepend>
+                    <beldex-spinner color="primary" size="20" />
+                  </template>
+                </q-input>
+                <q-input
+                  v-else-if="this.exechangeRateType === 'float'"
                   v-model="this.exchange_amount.amountTo"
                   borderless
                   dense
-                  :placeholder="0"
+                  :placeholder="isReceiveAmountLoading ? '' : 0"
                   :prefix="this.exchange_amount.amountTo ? '≈' : ''"
                   disable
-                />
+                >
+                  <template v-if="isReceiveAmountLoading" #prepend>
+                    <beldex-spinner color="primary" size="20" />
+                  </template>
+                </q-input>
                 <q-input
                   v-else
                   v-model="this.fixedExchangeRate.amountTo"
                   borderless
                   dense
-                  :placeholder="0"
+                  :placeholder="isReceiveAmountLoading ? '' : 0"
                   disable
-                />
-                <Dropdown
+                >
+                  <template v-if="isReceiveAmountLoading" #prepend>
+                    <beldex-spinner color="primary" size="20" />
+                  </template>
+                </q-input>
+                <SwapCoinPicker
+                  :exchange="currentExchange"
+                  side="receive"
                   :filter-currecy-list="
                     this.filtercurrency.filter(
                       item => item.enabledTo && item.enabled
@@ -348,7 +424,60 @@
             </article>
           </section>
 
-          <div class="flex row info-wrapper q-mt-md">
+          <div v-if="isSwapspace" class="swapspace-home q-mt-md">
+            <div class="swapspace-home__inset">
+              <span class="swapspace-home__hint">
+                <q-icon name="o_info" size="12px" />
+                {{ $t("titles.swap.allFeesIncluded") }}
+              </span>
+              <span v-if="bestSwapOffer">
+                <span class="swapspace-home__accent">{{
+                  $t("titles.swap.bestOffer")
+                }}</span>
+                {{
+                  swapPartners[bestSwapOffer.partner]?.name ||
+                    bestSwapOffer.partner
+                }}
+                <template v-if="bestSwapOffer.eta">
+                  ·
+                  {{ $t("titles.swap.eta") }}
+                  {{
+                    $t("titles.swap.etaMinutes", {
+                      duration: bestSwapOffer.eta.replace("-", "–")
+                    })
+                  }}
+                </template>
+              </span>
+              <span v-else-if="!isLoadingOffers">{{
+                $t("titles.swap.offersEmpty")
+              }}</span>
+            </div>
+            <div class="swapspace-home__actions">
+              <q-btn
+                class="beldex-btn"
+                unelevated
+                no-caps
+                icon-right="arrow_forward"
+                :label="$t('titles.swap.viewOffers')"
+                :disable="!(Number(sendAmount) > 0)"
+                @click="openOffers"
+              />
+              <q-btn
+                class="beldex-btn beldex-btn--ghost swapspace-home__quick"
+                unelevated
+                no-caps
+                icon-right="arrow_forward"
+                :label="$t('titles.swap.quickExchange')"
+                :disable="!bestSwapOffer"
+                @click="openQuickExchange"
+              />
+            </div>
+            <p class="swapspace-home__note">
+              {{ $t("titles.swap.swapspaceHomeNote") }}
+            </p>
+          </div>
+
+          <div v-if="!isSwapspace" class="flex row info-wrapper q-mt-md">
             <div
               style="width: 4%; padding-top: 5px"
               class="flex justify-center"
@@ -363,11 +492,12 @@
             </div>
           </div>
 
-          <header class="ft-bold q-mt-md">
+          <header v-if="!isSwapspace" class="ft-bold q-mt-md">
             {{ this.$t("titles.swap.walletAddress") }}
           </header>
 
           <BeldexField
+            v-if="!isSwapspace"
             class="q-mt-md ft-regular address-wrapper"
             :label="$t('fieldLabels.recipientAddress')"
             :error="this.recipientAddress.error"
@@ -395,7 +525,7 @@
               size="2em"
             />
           </BeldexField>
-          <div class="flex row info-wrapper q-mt-md">
+          <div v-if="!isSwapspace" class="flex row info-wrapper q-mt-md">
             <div
               style="width: 4%; padding-top: 5px"
               class="flex justify-center"
@@ -407,7 +537,7 @@
             </div>
           </div>
           <div
-            v-if="this.receiveAmountType?.extraIdName"
+            v-if="!isSwapspace && this.receiveAmountType?.extraIdName"
             class="destination-tag-wrapper q-mt-md"
           >
             <span class="ft-Light hint">
@@ -433,19 +563,14 @@
           </div>
 
           <q-input
-            v-if="destinationTag === 'yes'"
+            v-if="!isSwapspace && destinationTag === 'yes'"
             v-model="destinationTagValue"
             class="box-input"
             :placeholder="`Enter ${this.receiveAmountType.extraIdName}`"
             borderless
             dense
           />
-          <article
-            v-if="
-              this.exechangeRateType === 'fixed' ||
-                this.currentExchange === 'quickex'
-            "
-          >
+          <article v-if="!isSwapspace && isRefundAddressAsked()">
             <BeldexField
               class="q-mt-md ft-regular address-wrapper"
               :label="$t('fieldLabels.refundWalletAddress')"
@@ -478,9 +603,10 @@
 
           <div
             v-if="
-              (this.exechangeRateType === 'fixed' ||
-                (this.currentExchange === 'quickex' &&
-                  refundDestinationTag === 'yes')) &&
+              !isSwapspace &&
+                (this.exechangeRateType === 'fixed' ||
+                  (capabilities.refundRule === 'always' &&
+                    refundDestinationTag === 'yes')) &&
                 this.sendAmounType.hasOwnProperty('extraIdName')
             "
             class="destination-tag-wrapper q-mt-md"
@@ -508,14 +634,14 @@
           </div>
 
           <q-input
-            v-if="refundDestinationTag === 'yes'"
+            v-if="!isSwapspace && refundDestinationTag === 'yes'"
             v-model="refundDestinationTagValue"
             :placeholder="`Enter ${this.sendAmounType.extraIdName}`"
             class="box-input"
             borderless
             dense
           />
-          <div class="terms-condition q-mt-md">
+          <div v-if="!isSwapspace" class="terms-condition q-mt-md">
             <q-checkbox
               v-model="agree"
               color="secondary"
@@ -535,7 +661,7 @@
             </span>
           </div>
 
-          <div class="beldex-form-actions q-mt-md">
+          <div v-if="!isSwapspace" class="beldex-form-actions q-mt-md">
             <q-btn
               class="beldex-btn"
               unelevated
@@ -548,19 +674,183 @@
             </q-btn>
           </div>
         </div>
+        <SwapOffers
+          v-if="this.routes === 'offers'"
+          :offers="swapOffers"
+          :partners="swapPartners"
+          :amount-from="sendAmount"
+          :from-name="sendAmounType.name || ''"
+          :to-name="receiveAmountType.name || ''"
+          :refresh-seconds="offerRefreshSecondsLeft"
+          :is-loading="isLoadingOffers"
+          @back="navigation('mainPage', 1)"
+          @editPair="navigation('mainPage', 1)"
+          @select="selectSwapspaceOffer"
+        />
+        <div
+          v-if="this.routes === 'swapspaceAddress'"
+          class="swapspace-address"
+        >
+          <header class="swapspace-address__head">
+            <button
+              type="button"
+              class="beldex-icon-btn"
+              :aria-label="$t('buttons.back')"
+              @click="navigation('offers', 2)"
+            >
+              <span class="beldex-icon-btn__glyph">←</span>
+            </button>
+            <h2 class="swapspace-address__title">
+              {{ $t("titles.swap.walletAddress") }}
+            </h2>
+          </header>
+          <BeldexField
+            class="q-mt-md ft-regular address-wrapper"
+            :label="$t('fieldLabels.recipientAddress')"
+            :error="recipientAddress.error"
+            :error-label="$t('notification.errors.enterValidAddress')"
+          >
+            <q-input
+              :value="recipientAddress.val"
+              borderless
+              dense
+              :placeholder="
+                $t('placeholders.enterRecipientAddress', {
+                  coin: receiveAmountType.name
+                })
+              "
+              @input="address => recipientAddressValidator(address)"
+            />
+            <beldex-spinner v-if="recipientLoader" color="primary" size="2em" />
+          </BeldexField>
+          <q-input
+            v-if="receiveAmountType.extraIdName"
+            v-model="destinationTagValue"
+            class="box-input q-mt-md"
+            borderless
+            dense
+            :placeholder="`${receiveAmountType.extraIdName}`"
+            @input="destinationTag = destinationTagValue ? 'yes' : 'no'"
+          />
+          <button
+            v-if="!isSwapspaceRefundRequired"
+            type="button"
+            class="swapspace-address__toggle q-mt-md"
+            @click="isRefundSectionOpen = !isRefundSectionOpen"
+          >
+            {{ $t("titles.swap.refundAddressOptional") }}
+            <q-icon
+              :name="isRefundSectionOpen ? 'expand_less' : 'expand_more'"
+              size="16px"
+            />
+          </button>
+          <BeldexField
+            v-if="isRefundSectionOpen || isSwapspaceRefundRequired"
+            class="q-mt-md ft-regular address-wrapper"
+            :label="
+              isSwapspaceRefundRequired
+                ? $t('titles.swap.refundAddressRequired')
+                : $t('titles.swap.refundAddressOptional')
+            "
+            :error="refundAddress.error"
+            :error-label="$t('notification.errors.enterValidAddress')"
+          >
+            <q-input
+              :value="refundAddress.val"
+              borderless
+              dense
+              :placeholder="
+                $t('titles.swap.refundPlaceholder', {
+                  coin: sendAmounType.name
+                })
+              "
+              @input="address => refundAddressValidator(address)"
+            />
+            <beldex-spinner v-if="refundLoader" color="primary" size="2em" />
+          </BeldexField>
+          <SwapAgreement
+            class="q-mt-md"
+            :partner="activeSwapOffer ? activeSwapOffer.partner : ''"
+            :partner-name="
+              activeSwapOffer
+                ? (swapPartners[activeSwapOffer.partner] || {}).name ||
+                  activeSwapOffer.partner
+                : ''
+            "
+            :swapspace-links="swapspaceLinks"
+            :partner-accepted.sync="isPartnerAccepted"
+            :swapspace-accepted.sync="isSwapspaceAccepted"
+            @openLink="openExternalLink"
+          />
+          <div class="swapspace-address__foot q-mt-md">
+            <span v-if="activeSwapOffer" class="swapspace-address__partner">
+              {{
+                (swapPartners[activeSwapOffer.partner] || {}).name ||
+                  activeSwapOffer.partner
+              }}
+              ·
+              {{
+                activeSwapOffer.fixed
+                  ? $t("titles.swap.fixedLabel")
+                  : $t("titles.swap.floatLabel")
+              }}
+            </span>
+            <q-btn
+              class="beldex-btn"
+              unelevated
+              no-caps
+              :disable="!canContinueSwapspaceAddress"
+              @click="swapspaceAddressNext"
+            >
+              {{ $t("buttons.next") }}
+              <img src="~assets/icons/arrow-right.svg" alt="" />
+            </q-btn>
+          </div>
+        </div>
+        <SwapQuickExchange
+          v-model="isQuickExchangeOpen"
+          :offer="activeSwapOffer"
+          :offers-count="swapOffers.length"
+          :partner-name="
+            activeSwapOffer
+              ? (swapPartners[activeSwapOffer.partner] || {}).name ||
+                activeSwapOffer.partner
+              : ''
+          "
+          :amount-from="sendAmount"
+          :from-name="sendAmounType.name || ''"
+          :to-name="receiveAmountType.name || ''"
+          :is-own-wallet="isReceivingNativeBdx"
+          :wallet-address="info.address || ''"
+          :recipient-address="recipientAddress"
+          :is-recipient-valid="canUseRecipient"
+          :refund-address="refundAddress"
+          :is-refund-valid="canUseRefund"
+          :is-refund-required="isSwapspaceRefundRequired"
+          :refresh-seconds="offerRefreshSecondsLeft"
+          :swapspace-links="swapspaceLinks"
+          @seeAll="quickExchangeSeeAll"
+          @continue="quickExchangeContinue"
+          @recipientInput="address => recipientAddressValidator(address)"
+          @refundInput="address => refundAddressValidator(address)"
+          @openLink="openExternalLink"
+        />
         <SwapConfirmPayment
           v-if="this.routes === 'makePayment'"
           :exchange-type="this.exechangeRateType"
-          :floating-rate="this.exchange_amount"
-          :fixed-rate="this.fixedExchangeRate"
+          :floating-rate="floatingRateForCheckout"
+          :fixed-rate="fixedRateForCheckout"
+          :is-refund-optional="isSwapspace && !isSwapspaceRefundRequired"
           :recipient-address="this.recipientAddress.val"
           :refund-address="this.refundAddress.val"
           :send-chain-details="this.sendAmounType"
           :receive-chain-dtails="this.receiveAmountType"
-          :pairs-min-max="this.pairsMinMax"
-          :min-max-warning-content="this.minMaxWarningContent"
+          :pairs-min-max="isSwapspace ? {} : this.pairsMinMax"
+          :min-max-warning-content="
+            isSwapspace ? '' : this.minMaxWarningContent
+          "
           @sending="sendAmounts($event)"
-          @goback="navigation('mainPage', 1)"
+          @goback="leaveCheckout"
           @toHistory="navigateToHistory"
           @submit="confirmPayment"
         />
@@ -572,8 +862,9 @@
         <SwapTxnSettlement
           v-if="this.routes === 'settlement' && createdTxnDetails.status"
           :created-txn-details="createdTxnDetails.result"
-          :floating-rate="this.exchange_amount"
-          :fixed-rate="this.fixedExchangeRate"
+          :exchange="createdTxnDetails.exchange_type || currentExchange"
+          :floating-rate="floatingRateForCheckout"
+          :fixed-rate="fixedRateForCheckout"
           :receive-chain-details="this.receiveAmountType"
           :send-chain-details="this.sendAmounType"
           :is-privacy-swap="this.privacySwap"
@@ -611,6 +902,10 @@
 
         <SwapUnderMaintenance
           v-if="this.routes === 'maintenance'"
+          :active-tab="swapTab"
+          :show-exchange-tab="isExchangeTabAvailable"
+          :show-swapspace-tab="isSwapspaceEnabled"
+          @selectTab="selectSwapTab"
           @openHistory="navigateToHistory"
         />
       </div>
@@ -620,6 +915,8 @@
       <aside
         v-if="
           this.routes === 'mainPage' ||
+            this.routes === 'offers' ||
+            this.routes === 'swapspaceAddress' ||
             this.routes === 'makePayment' ||
             this.routes === 'settlement' ||
             this.routes === 'swapStatus' ||
@@ -630,10 +927,14 @@
       >
         <div class="swap__side-head">
           <h2 class="swap__side-title">
-            {{ this.$t("titles.swap.transactionPreview") }}
+            {{
+              isSwapspace && isQuoteRoute
+                ? this.$t("titles.swap.offerPreview")
+                : this.$t("titles.swap.transactionPreview")
+            }}
           </h2>
           <span v-if="this.routes !== 'swapStatus'" class="swap__side-badge">{{
-            this.$t("titles.swap.estimate")
+            previewBadge
           }}</span>
         </div>
         <dl v-if="this.routes === 'swapStatus'" class="swap__order">
@@ -701,6 +1002,10 @@
               {{ historyPreview.to }}
             </td>
           </tr>
+          <tr v-if="historyPreview.partner">
+            <td>{{ this.$t("titles.swap.partner") }}</td>
+            <td>{{ historyPreview.partner }}</td>
+          </tr>
           <tr v-if="historyPreview.networkFee">
             <td>{{ this.$t("titles.swap.networkFee") }}</td>
             <td class="uppercase">
@@ -729,6 +1034,10 @@
             <td class="uppercase">
               {{ historyPreview.amountFrom }} {{ historyPreview.from }}
             </td>
+          </tr>
+          <tr v-if="historyPreview.partner">
+            <td>{{ this.$t("titles.swap.partner") }}</td>
+            <td>{{ historyPreview.partner }}</td>
           </tr>
           <tr v-if="historyPreview.type === 'float'">
             <td>{{ this.$t("titles.swap.exchangeRate") }}</td>
@@ -786,99 +1095,7 @@
           </tr>
         </table>
 
-        <table v-else style="width: 100%" class="txn-fee-details">
-          <tr>
-            <td>{{ this.$t("titles.swap.youSend") }}</td>
-            <td>
-              {{ this.sendAmount > 0 ? this.sendAmount : 0 }}
-              {{ this.sendAmounType.name }}
-            </td>
-          </tr>
-          <tr v-if="this.exechangeRateType === 'float'">
-            <td>{{ this.$t("titles.swap.exchangeRate") }}</td>
-            <td class="uppercase">
-              1
-              {{ this.sendAmounType.name }}
-              ≈
-              {{
-                exchange_amount.rate
-                  ? Number(exchange_amount.rate).toFixed(8)
-                  : "--"
-              }}
-              {{ this.receiveAmountType.name }}
-            </td>
-          </tr>
-          <tr v-else>
-            <td>{{ this.$t("titles.swap.fixedRate") }}</td>
-            <td class="uppercase">
-              <span>
-                1
-                {{ this.sendAmounType.name }}
-                =
-                {{
-                  fixedExchangeRate.result
-                    ? Number(fixedExchangeRate.result).toFixed(8)
-                    : "--"
-                }}
-                {{ this.receiveAmountType.name }}
-              </span>
-              <br />
-              <span class="fixed-rate-hint">
-                {{ this.$t("titles.swap.fixedRateUpdateSec") }}
-              </span>
-            </td>
-          </tr>
-          <tr v-if="this.exechangeRateType == 'float'">
-            <td>{{ this.$t("titles.swap.exchangefee") }}</td>
-            <td class="uppercase">
-              {{ getFeeAmount() }} {{ receiveAmountType.name }}
-            </td>
-          </tr>
-
-          <tr v-else>
-            <td>{{ this.$t("titles.swap.fees") }}</td>
-            <td style="font-size: 12px">
-              {{ this.$t("titles.swap.allTheFees") }}
-            </td>
-          </tr>
-          <tr v-if="this.exechangeRateType == 'float'">
-            <td>{{ this.$t("titles.swap.networkFee") }}</td>
-            <td class="uppercase">
-              {{
-                exchange_amount.networkFee
-                  ? Number(exchange_amount.networkFee).toFixed(8)
-                  : "--"
-              }}
-              {{ this.receiveAmountType.name }}
-            </td>
-          </tr>
-          <tr>
-            <td>{{ this.$t("titles.swap.youGet") }}</td>
-            <td v-if="this.exechangeRateType === 'float'" class="uppercase">
-              ≈
-              {{
-                exchange_amount.amountTo
-                  ? Number(exchange_amount.amountTo).toFixed(8)
-                  : "--"
-              }}
-              {{ this.receiveAmountType.name }}
-            </td>
-            <td v-else class="uppercase">
-              {{
-                fixedExchangeRate.amountTo
-                  ? Number(fixedExchangeRate.amountTo).toFixed(8)
-                  : "--"
-              }}
-              {{ this.receiveAmountType.name }}
-            </td>
-          </tr>
-          <tr v-if="this.routes === 'settlement' && confirmationCount !== null">
-            <td>{{ this.$t("titles.swap.confirmations") }}</td>
-            <td>
-              {{ $t("titles.swap.blocksCount", { count: confirmationCount }) }}
-            </td>
-          </tr>
-        </table>
+        <SwapOfferPreview v-else v-bind="offerPreviewProps" />
       </aside>
     </div>
   </q-page>
@@ -889,6 +1106,7 @@ import moment from "moment";
 
 import { required, decimal } from "vuelidate/lib/validators";
 import BeldexField from "components/beldex_field";
+import ConfirmDialog from "components/confirm_dialog";
 import SwapConfirmPayment from "./swapConfirmPayment.vue";
 import SwapTxnHistory from "./swapTxnHistory.vue";
 import SwapTxnSettlement from "./swapTxnSettlement.vue";
@@ -897,14 +1115,36 @@ import swapStatus from "./swapStatus.vue";
 import SwapTxnCompeleted from "./swapTxnCompeleted.vue";
 import SwapUnderMaintenance from "./swapUnderMaintenance.vue";
 import { mapState } from "vuex";
-import Dropdown from "./currencyDropDown.vue";
+import SwapCoinPicker from "./swapCoinPicker.vue";
+import SwapOffers from "./swapOffers.vue";
+import SwapOfferPreview from "./swapOfferPreview.vue";
+import SwapQuickExchange from "./swapQuickExchange.vue";
+import SwapAgreement from "./swapAgreement.vue";
+import {
+  pickBestOffer,
+  getLowestMinimum,
+  getHighestMaximum,
+  isRefundRequired,
+  isSwapspaceStatusFinal,
+  isNativeBdx,
+  searchCurrencies
+} from "src/utils/swapspaceOffers";
+import {
+  swapExchangeList,
+  getDefaultSwapExchange
+} from "app/src-electron/main-process/config/config.js";
 
 // Pause after the last keystroke in "You send" before re-quoting.
 const AMOUNT_REQUOTE_DEBOUNCE_MS = 500;
+// SwapSpace asks every partner at once, so wait a little longer.
+const SWAPSPACE_REQUOTE_DEBOUNCE_MS = 600;
 
 // How often rates, min/max limits and order status are re-requested from the
 // exchange API, and only while the swap screen is on screen.
 const SWAP_POLL_INTERVAL_MS = 30000;
+// SwapSpace refreshes statuses about once a minute, and its API key's rate
+// limit is shared by every install, so it is polled half as often.
+const SWAPSPACE_POLL_INTERVAL_MS = 60000;
 
 // Order statuses that never change again, so polling for them can stop.
 const FINAL_ORDER_STATUSES = [
@@ -923,7 +1163,26 @@ const EXCHANGE_LINKS = {
   changelly: {
     termsLink: "https://changelly.com/terms-of-use",
     privacyPolicyLink: "https://changelly.com/privacy-policy"
+  },
+  swapspace: {
+    termsLink: "https://swapspace.co/terms",
+    privacyPolicyLink: "https://swapspace.co/privacy-policy"
   }
+};
+
+// What each provider's swap form offers. refundRule: "fixedOnly" asks for a
+// refund address on fixed-rate swaps, "always" on every swap, "partner" when
+// the chosen SwapSpace partner requires one.
+const EXCHANGE_CAPABILITIES = {
+  changelly: { privacySwap: true, refundRule: "fixedOnly", offers: false },
+  quickex: { privacySwap: false, refundRule: "always", offers: false },
+  swapspace: { privacySwap: false, refundRule: "partner", offers: true }
+};
+
+const PROVIDER_NAMES = {
+  changelly: "Changelly",
+  quickex: "QuickEx",
+  swapspace: "SwapSpace"
 };
 
 export default {
@@ -935,7 +1194,11 @@ export default {
     swapStatus,
     SwapTxnCompeleted,
     SwapUnderMaintenance,
-    Dropdown
+    SwapCoinPicker,
+    SwapOffers,
+    SwapOfferPreview,
+    SwapQuickExchange,
+    SwapAgreement
   },
   watch: {
     isValidRecipientAddress(newisValidRecipientAddress) {
@@ -945,7 +1208,11 @@ export default {
         return 0;
       }
       if (newisValidRecipientAddress) {
-        if (newisValidRecipientAddress.result) {
+        // null: no format to check against here; the exchange decides.
+        if (
+          newisValidRecipientAddress.result ||
+          newisValidRecipientAddress.result === null
+        ) {
           this.recipientLoader = false;
           this.recipientAddress.error = false;
         } else {
@@ -961,7 +1228,10 @@ export default {
         return 0;
       }
       if (isValidRefundAddress) {
-        if (isValidRefundAddress.result) {
+        if (
+          isValidRefundAddress.result ||
+          isValidRefundAddress.result === null
+        ) {
           this.refundLoader = false;
           this.refundAddress.error = false;
         } else {
@@ -980,6 +1250,7 @@ export default {
       // its rateId with the new amount).
       this.$store.commit("gateway/set_exchangeAmount", { result: [] });
       this.$store.commit("gateway/set_fixedExchangeRate", { result: [] });
+      this.clearSwapspaceOffers();
       this.scheduleAmountRequote();
     },
     pairsMinMax(newVal) {
@@ -995,6 +1266,14 @@ export default {
     currencyList(newValue) {
       // Check if backend flagged maintenance (API failure)
       const rawCurrencyList = this.$store.state.gateway.currencyList;
+      // A late list for the other tab's provider must not take over this tab.
+      if (
+        rawCurrencyList?.exchange_type &&
+        (rawCurrencyList.exchange_type === "swapspace") !==
+          (this.swapTab === "swapspace")
+      ) {
+        return;
+      }
       if (rawCurrencyList?.maintenance) {
         this.swaploading = false;
         this.underMaintenance = true;
@@ -1003,6 +1282,9 @@ export default {
       }
       if (newValue && newValue.length > 0) {
         this.swaploading = false;
+        if (rawCurrencyList?.exchange_type) {
+          this.currentExchange = rawCurrencyList.exchange_type;
+        }
         newValue.sort(function(a, b) {
           if (a.name.toLowerCase() < b.name.toLowerCase()) {
             return -1;
@@ -1080,6 +1362,19 @@ export default {
           message
         });
         this.$store.commit("gateway/set_createdTxnDetails", {});
+        if (this.isSwapspace) {
+          this.navigation("makePayment", 4);
+          // The fixed rate ran out: quote again and let the user confirm.
+          // Only once: a partner that keeps refusing must not loop.
+          if (
+            newTxn.error?.i18n === "notification.errors.swapRateExpired" &&
+            !this.hasRetriedRateExpired
+          ) {
+            this.hasRetriedRateExpired = true;
+            this.requoteBeforeCreate(true);
+          }
+          return;
+        }
         this.navigation("makePayment", 3);
         return;
       }
@@ -1095,7 +1390,7 @@ export default {
         newStatus.result.length > 0
       ) {
         const status = newStatus.result[0].status;
-        if (FINAL_ORDER_STATUSES.includes(status)) {
+        if (this.isOrderStatusFinal(newStatus.result[0])) {
           if (this.refreshTxnStatus) {
             clearInterval(this.refreshTxnStatus);
             this.refreshTxnStatus = null;
@@ -1106,7 +1401,8 @@ export default {
         } else if (
           status === "confirming" ||
           status === "exchanging" ||
-          status === "sending"
+          status === "sending" ||
+          status === "verifying"
         ) {
           this.navigation("swapStatus", 4);
           if (!this.refreshTxnStatus) {
@@ -1117,6 +1413,28 @@ export default {
     },
     privacySwap() {
       this.clearState();
+    },
+    // A fresh SwapSpace quote arrived: restart the refresh countdown, and
+    // finish a pending pre-create re-quote.
+    "$store.state.gateway.swapOffers"(offers) {
+      if (!this.isSwapspace) return;
+      if (offers && offers.status === false && offers.error?.i18n) {
+        this.swaploading = false;
+        const errorI18n = offers.error.i18n;
+        this.$q.notify({
+          type: "negative",
+          timeout: 4000,
+          message: Array.isArray(errorI18n)
+            ? this.$t(errorI18n[0], errorI18n[1])
+            : this.$t(errorI18n)
+        });
+      }
+      this.offerRefreshSecondsLeft = SWAPSPACE_POLL_INTERVAL_MS / 1000;
+      this.refreshQuickExchangeOffer(offers);
+      if (this.isAwaitingCreateQuote) {
+        this.isAwaitingCreateQuote = false;
+        this.finishCreateRequote(offers);
+      }
     }
   },
 
@@ -1125,9 +1443,20 @@ export default {
     currencyList: state => {
       let data = state.gateway.currencyList.result;
       let pushedData = [];
+      // SwapSpace also lists BDX as a BEP20 token; the wallet side must be
+      // native BDX, so the token is left out.
+      const isSwapspaceList =
+        state.gateway.currencyList.exchange_type === "swapspace";
       if (data) {
         Object.keys(data).length > 0 &&
           data.map(item => {
+            if (
+              isSwapspaceList &&
+              item.ticker === "bdx" &&
+              !isNativeBdx(item)
+            ) {
+              return;
+            }
             item.value = item.ticker;
             pushedData.push(item);
           });
@@ -1198,6 +1527,214 @@ export default {
     info: state => state.gateway.wallet.info,
     exchangeLinks() {
       return EXCHANGE_LINKS[this.currentExchange] ?? EXCHANGE_LINKS.changelly;
+    },
+    capabilities() {
+      return (
+        EXCHANGE_CAPABILITIES[this.currentExchange] ??
+        EXCHANGE_CAPABILITIES.changelly
+      );
+    },
+    isSwapspace() {
+      return this.currentExchange === "swapspace";
+    },
+    isSwapspaceEnabled() {
+      return Boolean(swapExchangeList.swapspace);
+    },
+    // The Exchange tab only exists while Changelly or QuickEx is enabled.
+    isExchangeTabAvailable() {
+      return Boolean(swapExchangeList.changelly || swapExchangeList.quickex);
+    },
+    swapspaceLinks() {
+      return EXCHANGE_LINKS.swapspace;
+    },
+    swapOffers: state =>
+      state.gateway.swapOffers?.status ? state.gateway.swapOffers.result : [],
+    isLoadingOffers: state => state.gateway.swapOffers?.pending === true,
+    // "You get" shows a spinner while the quote for the entered amount is
+    // still being fetched.
+    isReceiveAmountLoading() {
+      if (!(Number(this.sendAmount) > 0)) return false;
+      if (this.isSwapspace) return this.isLoadingOffers;
+      const quote =
+        this.exechangeRateType === "float"
+          ? this.exchange_amount
+          : this.fixedExchangeRate;
+      return !quote?.amountTo && !quote?.hasOwnProperty("error");
+    },
+    swapPartners: state => state.gateway.swapPartners || {},
+    selectedSwapOffer: state => state.gateway.selectedSwapOffer,
+    bestSwapOffer() {
+      return pickBestOffer(this.swapOffers, "all");
+    },
+    // The offer the preview and the order use: the one picked, else the best.
+    activeSwapOffer() {
+      return this.selectedSwapOffer || this.bestSwapOffer;
+    },
+    swapspaceMinimum() {
+      return getLowestMinimum(this.swapOffers);
+    },
+    swapspaceMaximum() {
+      return getHighestMaximum(this.swapOffers);
+    },
+    // Set only while the typed amount is outside what every partner accepts:
+    // the limit to show (and to put into the field on click).
+    swapspaceLimitError() {
+      if (!this.isSwapspace) return null;
+      const amount = Number(this.sendAmount);
+      if (!(amount > 0)) return null;
+      if (this.swapspaceMinimum && amount < Number(this.swapspaceMinimum)) {
+        return { isMinimum: true, amount: this.swapspaceMinimum };
+      }
+      if (this.swapspaceMaximum && amount > this.swapspaceMaximum) {
+        return { isMinimum: false, amount: this.swapspaceMaximum };
+      }
+      return null;
+    },
+    isSwapspaceRefundRequired() {
+      const offer = this.activeSwapOffer;
+      if (!offer) return false;
+      return isRefundRequired(this.swapPartners[offer.partner], offer.fixed);
+    },
+    isReceivingNativeBdx() {
+      return isNativeBdx(this.receiveAmountType);
+    },
+    // The chosen SwapSpace offer in the shape the checkout and payment
+    // screens read for the other providers' quotes.
+    swapspaceRate() {
+      const offer = this.activeSwapOffer;
+      if (!offer) return {};
+      return {
+        id: offer.rateId,
+        from: this.sendAmounType.name,
+        to: this.receiveAmountType.name,
+        amountFrom: this.sendAmount,
+        amountTo: offer.amountTo,
+        rate: offer.rate,
+        result: offer.rate,
+        networkFee: 0,
+        exchange_type: "swapspace"
+      };
+    },
+    floatingRateForCheckout() {
+      return this.isSwapspace ? this.swapspaceRate : this.exchange_amount;
+    },
+    fixedRateForCheckout() {
+      return this.isSwapspace ? this.swapspaceRate : this.fixedExchangeRate;
+    },
+    stepLabels() {
+      return this.isSwapspace
+        ? [
+            this.$t("titles.swap.exchangePair"),
+            this.$t("titles.swap.chooseOfferStep"),
+            this.$t("titles.swap.walletAddress"),
+            this.$t("titles.swap.payment")
+          ]
+        : [
+            this.$t("titles.swap.exchangePair"),
+            this.$t("titles.swap.walletAddress"),
+            this.$t("titles.swap.payment"),
+            this.$t("titles.swap.exchange")
+          ];
+    },
+    isQuoteRoute() {
+      return ["mainPage", "offers", "swapspaceAddress", "makePayment"].includes(
+        this.routes
+      );
+    },
+    previewBadge() {
+      if (!this.isQuoteRoute) return this.$t("titles.swap.estimate");
+      const isFixed = this.isSwapspace
+        ? Boolean(this.activeSwapOffer?.fixed)
+        : this.exechangeRateType === "fixed";
+      return isFixed
+        ? this.$t("titles.swap.fixedLabel")
+        : this.$t("titles.swap.bestRate");
+    },
+    createdOrderPartnerName() {
+      if (this.routes !== "settlement") return "";
+      const partner = this.createdTxnDetails?.result?.partner || "";
+      return (this.swapPartners[partner] || {}).name || partner;
+    },
+    offerPreviewProps() {
+      const confirmations =
+        this.routes === "settlement" ? this.confirmationCount : null;
+      const common = {
+        sendAmount: this.sendAmount,
+        fromName: this.sendAmounType.name || "",
+        toName: this.receiveAmountType.name || "",
+        confirmations,
+        partnerName: this.createdOrderPartnerName
+      };
+      if (this.isSwapspace) {
+        const offer = this.activeSwapOffer;
+        return {
+          ...common,
+          rate: offer ? offer.rate : null,
+          isFixed: Boolean(offer?.fixed),
+          // Once the order exists the Partner row names it instead.
+          exchangeName:
+            offer && !this.createdOrderPartnerName
+              ? this.swapPartners[offer.partner]?.name || offer.partner
+              : "",
+          eta: offer?.eta ? String(offer.eta).replace("-", "–") : "",
+          feesText: this.$t("titles.swap.allFeesIncluded"),
+          amountTo: offer ? offer.amountTo : null
+        };
+      }
+      const exchangeName = PROVIDER_NAMES[this.currentExchange] || "";
+      if (this.exechangeRateType === "float") {
+        return {
+          ...common,
+          rate: this.exchange_amount.rate,
+          exchangeName,
+          exchangeFee: String(this.getFeeAmount()),
+          networkFee: this.exchange_amount.networkFee
+            ? Number(this.exchange_amount.networkFee).toFixed(8)
+            : "--",
+          amountTo: this.exchange_amount.amountTo
+        };
+      }
+      return {
+        ...common,
+        rate: this.fixedExchangeRate.result,
+        isFixed: true,
+        fixedRateHint: this.$t("titles.swap.fixedRateUpdateSec"),
+        exchangeName,
+        feesText: this.$t("titles.swap.allTheFees"),
+        amountTo: this.fixedExchangeRate.amountTo
+      };
+    },
+    canUseRecipient() {
+      const recipientResult = this.isValidRecipientAddress?.result;
+      return (
+        Boolean(this.recipientAddress.val) &&
+        !this.recipientAddress.error &&
+        (recipientResult === true || recipientResult === null)
+      );
+    },
+    canUseRefund() {
+      const refundResult = this.isValidRefundAddress?.result;
+      return (
+        Boolean(this.refundAddress.val) &&
+        !this.refundAddress.error &&
+        (refundResult === true || refundResult === null)
+      );
+    },
+    canContinueSwapspaceAddress() {
+      const isRecipientAccepted = this.canUseRecipient;
+      const isRefundAccepted = this.refundAddress.val
+        ? this.canUseRefund
+        : !this.isSwapspaceRefundRequired;
+      const isExtraIdFilled =
+        this.destinationTag !== "yes" || Boolean(this.destinationTagValue);
+      return Boolean(
+        this.selectedSwapOffer &&
+          isRecipientAccepted &&
+          isRefundAccepted &&
+          isExtraIdFilled &&
+          this.isPartnerAccepted &&
+          this.isSwapspaceAccepted
+      );
     }
   }),
 
@@ -1260,18 +1797,42 @@ export default {
       privacyCurrency: [],
       privacySwap: false,
       showPrivacyPopup: false,
-      currentExchange: "changelly",
+      currentExchange: getDefaultSwapExchange(),
       underMaintenance: false,
       // The wallet layout keeps pages alive (<keep-alive>), so leaving the
       // swap screen doesn't destroy this page. False while another screen is
       // shown; no swap API polling is started then.
-      isSwapScreenActive: true
+      isSwapScreenActive: true,
+      // Exchange tab (Changelly/QuickEx, picked automatically) or the
+      // Swapspace tab.
+      swapTab: "exchange",
+      refreshOffers: null,
+      offerRefreshTicker: null,
+      offerRefreshSecondsLeft: SWAPSPACE_POLL_INTERVAL_MS / 1000,
+      isQuickExchangeOpen: false,
+      isPartnerAccepted: false,
+      isSwapspaceAccepted: false,
+      isRefundSectionOpen: false,
+      // True while the offers are re-requested right before create.
+      isAwaitingCreateQuote: false,
+      hasRetriedRateExpired: false
     };
   },
   created() {
-    this.$gateway.send("swap", "currency_list", {
-      walletAddress: this.info.address
-    });
+    // With both Exchange providers off, open on the Swapspace tab.
+    if (this.isSwapspaceEnabled && !this.isExchangeTabAvailable) {
+      this.swapTab = "swapspace";
+      this.currentExchange = "swapspace";
+    }
+    // The currency list watcher only fires when the stored list changes, so
+    // returning to this page would otherwise keep the default provider.
+    if (this.swapTab === "swapspace") this.currentExchange = "swapspace";
+    const listParams = { walletAddress: this.info.address };
+    if (this.swapTab === "swapspace") listParams.exchange = "swapspace";
+    this.$gateway.send("swap", "currency_list", listParams);
+    if (this.isSwapspaceEnabled) {
+      this.$gateway.send("swap", "partner_list", {});
+    }
   },
 
   // Another wallet screen was opened: stop every swap API poll.
@@ -1297,9 +1858,16 @@ export default {
       this[pollTimerName] = null;
       if (!this.isSwapScreenActive) return;
       this.$gateway.send("swap", method, params);
-      this[pollTimerName] = setInterval(() => {
-        this.$gateway.send("swap", method, params);
-      }, SWAP_POLL_INTERVAL_MS);
+      const isSwapspacePoll = this.isSwapspace;
+      this[pollTimerName] = setInterval(
+        () => {
+          // SwapSpace's rate limit is shared by every install: skip polls
+          // while the window is in the background.
+          if (isSwapspacePoll && !document.hasFocus()) return;
+          this.$gateway.send("swap", method, params);
+        },
+        isSwapspacePoll ? SWAPSPACE_POLL_INTERVAL_MS : SWAP_POLL_INTERVAL_MS
+      );
     },
     stopAllSwapPolling() {
       this.cancelAmountRequote();
@@ -1307,7 +1875,9 @@ export default {
         "refreshFixedExchangeRate",
         "refreshFloatExchangeRate",
         "refreshTxnStatus",
-        "refreshMinMax"
+        "refreshMinMax",
+        "refreshOffers",
+        "offerRefreshTicker"
       ].forEach(pollTimerName => {
         clearInterval(this[pollTimerName]);
         this[pollTimerName] = null;
@@ -1318,10 +1888,14 @@ export default {
       const hasCurrencyPair = Boolean(this.receiveAmountType.value);
       switch (this.routes) {
         case "mainPage":
-        case "makePayment":
+        case "offers":
           // Before the first currency list arrives there's no pair to quote;
           // the currencyList watcher starts the polls then.
           if (hasCurrencyPair) this.restartAllIntervals();
+          break;
+        case "makePayment":
+          // A SwapSpace offer is re-quoted right before create instead.
+          if (hasCurrencyPair && !this.isSwapspace) this.restartAllIntervals();
           break;
         case "settlement":
         case "swapStatus":
@@ -1338,8 +1912,20 @@ export default {
       return (
         Boolean(trackedOrderId) &&
         this.orderStatus.id === trackedOrderId &&
-        FINAL_ORDER_STATUSES.includes(this.orderStatus.status)
+        this.isOrderStatusFinal(this.orderStatus)
       );
+    },
+    // SwapSpace's "expired" and "failed" can still change for 3 hours after
+    // the order was created, so they only end polling after that.
+    isOrderStatusFinal(order) {
+      const orderExchange = order.exchange_type || this.currentExchange;
+      if (orderExchange === "swapspace") {
+        const createdAt = Number(
+          order.createdAt || this.createdTxnDetails?.result?.createdAt || 0
+        );
+        return isSwapspaceStatusFinal(order.status, createdAt, Date.now());
+      }
+      return FINAL_ORDER_STATUSES.includes(order.status);
     },
     navigation(page, step) {
       this.$gateway.send("wallet", "set_stepperPosition", {
@@ -1381,16 +1967,8 @@ export default {
     searchCurrency(txt) {
       this.searchTxt = txt;
       if (this.searchTxt) {
-        const query = String(this.searchTxt)
-          .trim()
-          .toLowerCase();
-        this.filtercurrency = this.currencyList.filter(item =>
-          [item.value, item.name, item.fullName].some(field =>
-            String(field || "")
-              .toLowerCase()
-              .includes(query)
-          )
-        );
+        // Name, ticker, or contract address where the provider gives one.
+        this.filtercurrency = searchCurrencies(this.currencyList, txt);
       } else {
         this.filtercurrency = this.currencyList;
       }
@@ -1405,6 +1983,18 @@ export default {
         evt.preventDefault();
       }
     },
+    // While focused, QInput (type=number) keeps showing what was typed, and
+    // the prop may not even change when the value is set to the same number,
+    // so write the amount to the native input directly.
+    syncSendAmountInput() {
+      this.$nextTick(() => {
+        const amountInputElement = this.$refs.sendAmountInput?.$refs?.input;
+        const amountText = String(this.sendAmount ?? "");
+        if (amountInputElement && amountInputElement.value !== amountText) {
+          amountInputElement.value = amountText;
+        }
+      });
+    },
     useMinAmount() {
       const min =
         this.exechangeRateType === "float"
@@ -1417,6 +2007,11 @@ export default {
     },
     restartAllIntervals() {
       this.clearAllintervals();
+      if (this.isSwapspace) {
+        // One offers request covers the quote, the limits and the preview.
+        this.startOfferPolling();
+        return;
+      }
       clearInterval(this.refreshMinMax);
       this.minMaxPair();
       this.getExchangeRate();
@@ -1429,7 +2024,10 @@ export default {
         this.$store.state.gateway.pairsMinMax?.exchange_type ||
         this.$store.state.gateway.fixedExchangeRate?.exchange_type;
 
-      if (exchangeType) {
+      // A late answer for the other tab's provider must not switch providers.
+      const isOtherTab =
+        (this.swapTab === "swapspace") !== (exchangeType === "swapspace");
+      if (exchangeType && !isOtherTab) {
         if (this.currentExchange !== exchangeType) {
           this.currentExchange = exchangeType;
           // Consent was given for the other provider's terms.
@@ -1451,6 +2049,7 @@ export default {
       return !own.includes(String(protocol).toLowerCase());
     },
     sendAmountValidator() {
+      this.clearSwapspaceOffers();
       this.refundAddress = { val: "", error: false };
       this.refundDestinationTag = "no";
       this.refundDestinationTagValue = "";
@@ -1472,6 +2071,7 @@ export default {
       }
     },
     getAmountValidator() {
+      this.clearSwapspaceOffers();
       this.recipientAddress = { val: "", error: false };
       this.refundAddress = { val: "", error: false };
       this.destinationTag = "no";
@@ -1498,6 +2098,7 @@ export default {
         this.sendAmounType
       ];
       this.swaploading = true;
+      this.clearSwapspaceOffers();
       this.destinationTagValue = "";
       this.refundDestinationTagValue = "";
       this.recipientAddress = { val: "", error: false };
@@ -1565,8 +2166,14 @@ export default {
       this.refundDestinationTagValue = "";
       this.$store.commit("gateway/set_createdTxnDetails", {});
       clearInterval(this.refreshTxnStatus);
-      this.minMaxPair();
       this.clearAllintervals();
+      if (this.isSwapspace) {
+        // The Exchange tab's quote calls would reach SwapSpace's amounts API.
+        this.clearSwapspaceOffers();
+        this.restartAllIntervals();
+        return;
+      }
+      this.minMaxPair();
       this.getExchangeRate();
       this.validateFixedIsEnabled();
     },
@@ -1589,10 +2196,7 @@ export default {
     },
     disableValidation() {
       let fixed_validation;
-      if (
-        this.exechangeRateType === "fixed" ||
-        this.currentExchange === "quickex"
-      ) {
+      if (this.isRefundAddressAsked()) {
         fixed_validation = this.isValidRefundAddress.result;
       } else {
         fixed_validation = true;
@@ -1600,10 +2204,7 @@ export default {
 
       let receiveFund = "";
       let refundAdd = "";
-      if (
-        this.exechangeRateType === "float" &&
-        this.currentExchange !== "quickex"
-      ) {
+      if (!this.isRefundAddressAsked()) {
         receiveFund = this.exchange_amount.amountTo;
         refundAdd = true;
       } else {
@@ -1660,12 +2261,21 @@ export default {
     // watcher), so each keystroke doesn't fire exchange API requests.
     scheduleAmountRequote() {
       this.cancelAmountRequote();
-      this.amountRequoteTimer = setTimeout(() => {
-        this.amountRequoteTimer = null;
-        this.requoteAmount();
-      }, AMOUNT_REQUOTE_DEBOUNCE_MS);
+      this.amountRequoteTimer = setTimeout(
+        () => {
+          this.amountRequoteTimer = null;
+          this.requoteAmount();
+        },
+        this.isSwapspace
+          ? SWAPSPACE_REQUOTE_DEBOUNCE_MS
+          : AMOUNT_REQUOTE_DEBOUNCE_MS
+      );
     },
     requoteAmount() {
+      if (this.isSwapspace) {
+        this.restartAllIntervals();
+        return;
+      }
       this.clearAllintervals();
       this.getExchangeRate();
       this.validateFixedIsEnabled();
@@ -1684,6 +2294,10 @@ export default {
         this.refreshTxnStatus = null;
       }
       clearInterval(this.refreshMinMax);
+      clearInterval(this.refreshOffers);
+      this.refreshOffers = null;
+      clearInterval(this.offerRefreshTicker);
+      this.offerRefreshTicker = null;
     },
 
     getFixedExchangeAmount() {
@@ -1753,10 +2367,9 @@ export default {
       }
     },
     next() {
-      let refundAdderss =
-        this.exechangeRateType === "fixed" || this.currentExchange === "quickex"
-          ? this.isValidRefundAddress.result
-          : true;
+      let refundAdderss = this.isRefundAddressAsked()
+        ? this.isValidRefundAddress.result
+        : true;
       if (
         this.sendAmount > 0 &&
         this.agree === "yes" &&
@@ -1778,6 +2391,10 @@ export default {
     confirmPayment() {
       this.clearAllintervals();
       clearInterval(this.refreshMinMax);
+      if (this.isSwapspace) {
+        this.requoteBeforeCreate();
+        return;
+      }
       if (this.exechangeRateType === "float") {
         this.createtxn();
       } else {
@@ -1847,6 +2464,238 @@ export default {
         data.exchange = params.exchange_type || params.exchange;
       }
       this.startSwapPolling("refreshTxnStatus", "transaction_status", data);
+    },
+    // Refund address field: Changelly on fixed rate, QuickEx always,
+    // SwapSpace when the chosen partner requires one (its own step).
+    isRefundAddressAsked() {
+      if (this.capabilities.refundRule === "always") return true;
+      if (this.capabilities.refundRule === "partner") {
+        return this.isSwapspaceRefundRequired;
+      }
+      return this.exechangeRateType === "fixed";
+    },
+    // ---- SwapSpace -------------------------------------------------------
+    selectSwapTab(tab) {
+      if (tab === this.swapTab) return;
+      this.swapTab = tab;
+      this.underMaintenance = false;
+      this.minMaxWarningContent = "";
+      // Pair, amount and offer start over for the other provider.
+      this.clearAllintervals();
+      this.clearSwapspaceOffers();
+      this.recipientAddress = { val: "", error: false };
+      this.refundAddress = { val: "", error: false };
+      this.agree = "no";
+      this.sendAmount = 0.01;
+      this.exechangeRateType = "float";
+      this.swaploading = true;
+      this.navigation("mainPage", 1);
+      const params = { walletAddress: this.info.address };
+      if (tab === "swapspace") {
+        this.currentExchange = "swapspace";
+        params.exchange = "swapspace";
+      }
+      this.$gateway.send("swap", "currency_list", params);
+    },
+    // Back to the tab the user was on, e.g. from history.
+    reselectCurrentTab() {
+      const tab = this.swapTab;
+      this.swapTab = "";
+      this.selectSwapTab(tab);
+    },
+    swapspaceOfferParams() {
+      return {
+        fromDetails: this.sendAmounType,
+        toDetails: this.receiveAmountType,
+        amountFrom: this.sendAmount
+      };
+    },
+    startOfferPolling() {
+      if (!this.receiveAmountType.value || !(Number(this.sendAmount) > 0)) {
+        return;
+      }
+      this.startSwapPolling(
+        "refreshOffers",
+        "offer_list",
+        this.swapspaceOfferParams()
+      );
+      clearInterval(this.offerRefreshTicker);
+      this.offerRefreshSecondsLeft = SWAPSPACE_POLL_INTERVAL_MS / 1000;
+      this.offerRefreshTicker = setInterval(() => {
+        if (this.offerRefreshSecondsLeft > 0) this.offerRefreshSecondsLeft -= 1;
+      }, 1000);
+    },
+    // The pair or amount changed: earlier offers no longer apply.
+    clearSwapspaceOffers() {
+      if (!this.isSwapspace) return;
+      this.$store.commit("gateway/set_swapOffers", {
+        status: false,
+        result: [],
+        pending: true
+      });
+      this.$store.commit("gateway/set_selectedSwapOffer", null);
+    },
+    openOffers() {
+      this.navigation("offers", 2);
+      if (!this.refreshOffers) this.startOfferPolling();
+    },
+    // Own wallet as the default recipient when receiving BDX.
+    prefillOwnRecipient(isForced = false) {
+      if (
+        this.isReceivingNativeBdx &&
+        (isForced || !this.recipientAddress.val)
+      ) {
+        this.recipientAddressValidator(this.info.address);
+      }
+    },
+    selectSwapspaceOffer(offer) {
+      this.$store.commit("gateway/set_selectedSwapOffer", offer);
+      this.exechangeRateType = offer.fixed ? "fixed" : "float";
+      this.isPartnerAccepted = false;
+      this.isSwapspaceAccepted = false;
+      this.isRefundSectionOpen = this.isSwapspaceRefundRequired;
+      this.clearAllintervals();
+      this.prefillOwnRecipient();
+      this.navigation("swapspaceAddress", 3);
+    },
+    // Click on the "Minimum"/"Maximum" error: put that limit into the field.
+    useSwapspaceLimit() {
+      this.sendAmount = String(this.swapspaceLimitError.amount);
+      this.syncSendAmountInput();
+      this.$v.sendAmount.$touch();
+    },
+    openQuickExchange() {
+      // Quick exchange has no memo field: such coins go through the offers.
+      if (this.receiveAmountType?.extraIdName) {
+        this.openOffers();
+        return;
+      }
+      if (!this.bestSwapOffer) {
+        this.$q.notify({
+          type: "negative",
+          timeout: 3000,
+          message: this.$t("notification.errors.swapNoOffers")
+        });
+        return;
+      }
+      this.$store.commit("gateway/set_selectedSwapOffer", this.bestSwapOffer);
+      this.exechangeRateType = this.bestSwapOffer.fixed ? "fixed" : "float";
+      // The dialog says "own wallet": make that true, whatever was typed before.
+      this.prefillOwnRecipient(true);
+      this.isQuickExchangeOpen = true;
+    },
+    // The dialog shows a copy of the offer taken when it opened: swap in the
+    // same partner's newly polled quote so the rate and amount really refresh.
+    refreshQuickExchangeOffer(offersResponse) {
+      if (!this.isQuickExchangeOpen || !this.selectedSwapOffer) return;
+      const openedOffer = this.selectedSwapOffer;
+      const freshOffer = (offersResponse?.result || []).find(
+        offer =>
+          offer.available &&
+          offer.partner === openedOffer.partner &&
+          offer.fixed === openedOffer.fixed
+      );
+      if (freshOffer) {
+        this.$store.commit("gateway/set_selectedSwapOffer", freshOffer);
+      }
+    },
+    quickExchangeSeeAll() {
+      this.isQuickExchangeOpen = false;
+      this.openOffers();
+    },
+    quickExchangeContinue() {
+      this.isQuickExchangeOpen = false;
+      this.clearAllintervals();
+      this.navigation("makePayment", 4);
+    },
+    swapspaceAddressNext() {
+      if (!this.canContinueSwapspaceAddress) return;
+      this.navigation("makePayment", 4);
+    },
+    leaveCheckout() {
+      this.isAwaitingCreateQuote = false;
+      if (this.isSwapspace) {
+        this.navigation("swapspaceAddress", 3);
+        return;
+      }
+      this.navigation("mainPage", 1);
+    },
+    // Right before create: ask again, so a fixed offer's rateId is fresh and
+    // the user sees any change in the amount.
+    requoteBeforeCreate(isRetry = false) {
+      if (!this.selectedSwapOffer) return;
+      if (!isRetry) this.hasRetriedRateExpired = false;
+      this.isAwaitingCreateQuote = true;
+      this.swaploading = true;
+      this.$gateway.send("swap", "offer_list", this.swapspaceOfferParams());
+    },
+    finishCreateRequote(offersResponse) {
+      const selectedOffer = this.selectedSwapOffer;
+      const freshOffer = (offersResponse?.result || []).find(
+        offer =>
+          offer.available &&
+          offer.partner === selectedOffer?.partner &&
+          offer.fixed === selectedOffer?.fixed
+      );
+      if (!freshOffer) {
+        this.swaploading = false;
+        this.$q.notify({
+          type: "negative",
+          timeout: 5000,
+          message: this.$t("notification.errors.swapNoOffers")
+        });
+        this.openOffers();
+        return;
+      }
+      if (freshOffer.amountTo === selectedOffer.amountTo) {
+        this.createSwapspaceExchange(freshOffer);
+        return;
+      }
+      this.swaploading = false;
+      this.$q
+        .dialog({
+          component: ConfirmDialog,
+          parent: this,
+          title: this.$t("titles.swap.rateChangedTitle"),
+          message: this.$t("titles.swap.rateChangedConfirm", {
+            amount: freshOffer.amountTo,
+            coin: this.receiveAmountType.name
+          }),
+          okLabel: this.$t("dialog.buttons.ok"),
+          cancelLabel: this.$t("dialog.buttons.cancel"),
+          icon: "warning",
+          iconTone: "accent"
+        })
+        .onOk(() => {
+          this.$store.commit("gateway/set_selectedSwapOffer", freshOffer);
+          this.createSwapspaceExchange(freshOffer);
+        });
+    },
+    createSwapspaceExchange(offer) {
+      const data = {
+        exchange_type: "swapspace",
+        partner: offer.partner,
+        fixed: offer.fixed,
+        rateId: offer.rateId,
+        from: this.sendAmounType.value,
+        networkFrom: this.sendAmounType.protocol,
+        to: this.receiveAmountType.value,
+        networkTo: this.receiveAmountType.protocol,
+        address: this.recipientAddress.val,
+        amountFrom: this.sendAmount,
+        walletAddress: this.info.address,
+        privacySwap: false
+      };
+      if (this.refundAddress.val) data.refundAddress = this.refundAddress.val;
+      if (this.destinationTag === "yes") {
+        data.extraId = this.destinationTagValue;
+      }
+      if (this.refundDestinationTag === "yes") {
+        data.refundExtraId = this.refundDestinationTagValue;
+      }
+      this.$gateway.send("swap", "create_transaction", data);
+      this.swaploading = true;
+      this.navigation("settlement", 4);
     },
     getFeeAmount() {
       if (this.exchange_amount?.fee) {
@@ -2261,6 +3110,14 @@ export default {
 
     .q-field__prefix {
       padding-right: var(--beldex-space-2);
+    }
+
+    // Placeholder uses the body font at body size, like the other inputs,
+    // instead of the large display figure style.
+    .q-field__native::placeholder {
+      font-family: var(--beldex-font-mono);
+      font-size: 14px;
+      letter-spacing: 0;
     }
 
     // The "You get" input is disabled; Quasar dims `.q-field__control > div`
@@ -2830,6 +3687,25 @@ export default {
     &__status-checked {
       margin-left: auto;
       color: var(--beldex-text-muted);
+    }
+
+    // Waiting text: a narrow white band sweeps left to right across muted text.
+    &__status-text {
+      color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        var(--beldex-text-muted) 0%,
+        var(--beldex-text-muted) 44%,
+        #ffffff 50%,
+        var(--beldex-text-muted) 56%,
+        var(--beldex-text-muted) 100%
+      );
+      background-size: 400% 100%;
+      background-position: 100% 0;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: swapStatusShimmer 2.4s linear infinite;
     }
 
     &__status-dot {
@@ -3663,6 +4539,174 @@ export default {
 
   .q-btn[disabled] {
     opacity: 0.5;
+  }
+
+  // SwapSpace: the aggregator badge, the minimum line, the home block and
+  // the address step.
+  .swap__aggregator {
+    align-self: center;
+    padding: 2px 8px;
+    border: 1px solid var(--beldex-accent-border-soft);
+    background-color: var(--beldex-accent-bg);
+    color: var(--beldex-accent);
+    font-size: var(--beldex-text-xs, 11px);
+    text-transform: uppercase;
+  }
+
+  .swap__minimum {
+    display: block;
+    margin-top: 6px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--beldex-text-subtle);
+    font-family: var(--beldex-font-mono);
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+
+    span {
+      color: var(--beldex-text-strong);
+    }
+
+    // The amount is under the minimum: show it in red.
+    &--below,
+    &--below span {
+      color: var(--beldex-danger);
+    }
+
+    &:hover span {
+      text-decoration: underline;
+    }
+  }
+
+  .swapspace-home {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    &__notice {
+      display: flex;
+      align-items: center;
+    }
+
+    // Figma "inset": one 42px row, hint on the left, best offer on the right.
+    &__inset {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 42px;
+      padding: 12px 16px;
+      border: 1px solid rgba(235, 235, 235, 0.05);
+      background-color: rgba(8, 8, 8, 0.8);
+      color: var(--beldex-text);
+      font-family: var(--beldex-font-mono);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    &__hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--beldex-text-subtle);
+      font-size: 11px;
+    }
+
+    &__accent {
+      color: var(--beldex-accent);
+      margin-right: 8px;
+    }
+
+    &__actions {
+      display: flex;
+      gap: 12px;
+
+      .q-btn {
+        flex: 1 1 0;
+        min-height: 48px;
+        padding: 0 20px;
+        font-family: var(--beldex-font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        text-transform: none;
+      }
+    }
+
+    // Green outlined "Quick exchange" button.
+    &__quick.q-btn {
+      color: var(--beldex-accent);
+      background-color: rgba(0, 191, 10, 0.06);
+      border-color: var(--beldex-accent);
+
+      &:hover {
+        background-color: rgba(0, 191, 10, 0.12);
+        border-color: var(--beldex-accent);
+      }
+    }
+
+    &__note {
+      margin: 0;
+      color: var(--beldex-text-subtle);
+      font-family: var(--beldex-font-mono);
+      font-size: 11px;
+      line-height: normal;
+    }
+  }
+
+  .swapspace-address {
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    &__title {
+      margin: 0;
+      font-size: 18px;
+      color: var(--beldex-text-strong);
+    }
+
+    &__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--beldex-accent);
+      cursor: pointer;
+    }
+
+    &__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    &__partner {
+      color: var(--beldex-text-secondary);
+      font-size: 13px;
+    }
+  }
+}
+
+@keyframes swapStatusShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  75%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swapPayment__status-text {
+    animation: none;
+    -webkit-text-fill-color: var(--beldex-text-muted);
   }
 }
 </style>

@@ -138,7 +138,9 @@
 
     <div class="swapPayment__status">
       <span class="swapPayment__status-dot" />
-      {{ $t("titles.swap.waitingDeposit") }}
+      <span class="swapPayment__status-text">{{
+        $t("titles.swap.waitingDeposit")
+      }}</span>
       <span class="swapPayment__status-checked">
         {{ $t("titles.swap.checkedAgo", { seconds: checkedSecondsAgo }) }}
       </span>
@@ -185,6 +187,12 @@ export default {
     setSwapPreview: { default: null }
   },
   computed: {
+    partnerName() {
+      const partner = this.txnDetails?.partner || "";
+      if (!partner) return "";
+      const partners = this.$store.state.gateway.swapPartners || {};
+      return (partners[partner] || {}).name || partner;
+    },
     networkLabel() {
       const t = this.txnDetails || {};
       const label = t.blockchainFrom || t.networkFrom || "";
@@ -237,6 +245,7 @@ export default {
         fee: fmt(t.platformFee || 0),
         networkFee: fmt(t.networkFee),
         amountTo: t.amountExpectedTo,
+        partner: this.partnerName,
         confirmations: this.getConfirmationCount()
       });
     },
@@ -257,7 +266,17 @@ export default {
         ms = ms * 1000;
       }
 
-      if (this.txnDetails.type == "float") {
+      if (this.txnDetails.exchange_type === "swapspace") {
+        // SwapSpace says when the deposit window ends, for float and fixed.
+        // The saved order keeps its response, so the same end time shows here
+        // as on the screen that created it.
+        const expiresAt =
+          this.txnDetails.payTill ||
+          this.txnDetails.raw_response?.timestamps?.expiresAt;
+        addTime = new Date(expiresAt).getTime();
+        // No usable end time: show no countdown rather than NaN.
+        if (!expiresAt || isNaN(addTime)) return;
+      } else if (this.txnDetails.type == "float") {
         today = new Date(ms);
         addTime = today.setHours(today.getHours() + 3);
       } else {
