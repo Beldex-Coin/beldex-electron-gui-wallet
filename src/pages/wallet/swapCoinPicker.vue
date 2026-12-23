@@ -31,7 +31,9 @@
           sendAmounTypeValue.fullName
         }}</span>
       </div>
-      <q-icon name="expand_more" size="sm"></q-icon>
+      <span class="swap-coin-picker__chevron">
+        <img src="~assets/icons/swap-coin-chevron.svg" alt="" />
+      </span>
     </button>
 
     <q-dialog v-model="isOpen" @hide="clearSearch">
@@ -117,7 +119,7 @@
                 ? networkLabel(selectedNetwork)
                 : $t("titles.swap.moreNetworks")
             }}
-            <q-icon name="add" size="12px" />
+            <q-icon :name="isMoreOpen ? 'remove' : 'add'" size="12px" />
             <q-menu
               v-model="isMoreOpen"
               content-class="coin-dialog__more-menu"
@@ -125,19 +127,16 @@
             >
               <div class="coin-more">
                 <div class="coin-dialog__search coin-more__search">
-                  <q-icon name="search" size="14px" />
+                  <img
+                    src="~assets/icons/swap-network-search.svg"
+                    alt=""
+                    width="14"
+                    height="14"
+                  />
                   <input
                     v-model="networkSearchText"
                     :placeholder="$t('titles.swap.searchNetwork')"
                   />
-                </div>
-                <div class="coin-more__count">
-                  {{
-                    $t("titles.swap.networksShown", {
-                      shown: filteredMoreNetworks.length,
-                      total: allNetworks.length
-                    })
-                  }}
                 </div>
                 <div class="coin-more__list">
                   <button
@@ -151,11 +150,33 @@
                     }"
                     @click="selectNetwork(network.protocol)"
                   >
-                    <span>{{ network.label }}</span>
-                    <span class="coin-more__item-count">{{
-                      network.count
+                    <img
+                      v-if="coinIconByTicker(network.protocol)"
+                      class="coin-more__item-icon"
+                      :src="coinIconByTicker(network.protocol)"
+                      alt=""
+                    />
+                    <span
+                      v-else
+                      class="coin-more__item-icon coin-more__item-avatar"
+                      :style="avatarStyle(network.label)"
+                      >{{ avatarLetter(network.label) }}</span
+                    >
+                    <span class="coin-more__item-label">{{
+                      network.label
+                    }}</span>
+                    <span class="coin-more__item-ticker">{{
+                      network.protocol.toUpperCase()
                     }}</span>
                   </button>
+                </div>
+                <div class="coin-more__footer">
+                  {{
+                    $t("titles.swap.networksShown", {
+                      shown: shownNetworkCount,
+                      total: allNetworks.length
+                    })
+                  }}
                 </div>
               </div>
             </q-menu>
@@ -264,6 +285,7 @@ import {
 // Rendering thousands of rows (SwapSpace lists ~4,000 coins) makes the dialog
 // sluggish; search narrows the list instead.
 const RESULT_LIMIT = 150;
+const MORE_VISIBLE_ROWS = 8;
 
 // Shared coin picker for every swap provider. Props and events keep the names
 // of the dropdown it replaced (currencyDropDown.vue), so swap.vue's logic is
@@ -344,6 +366,10 @@ export default {
           network.label.toLowerCase().includes(query) ||
           network.protocol.toLowerCase().includes(query)
       );
+    },
+    // The footer counts the rows visible without scrolling, as in the design.
+    shownNetworkCount() {
+      return Math.min(this.filteredMoreNetworks.length, MORE_VISIBLE_ROWS);
     },
     networkFilteredCurrencies() {
       return this.currencies.filter(currency => this.matchesNetwork(currency));
@@ -618,6 +644,19 @@ export default {
   }
 }
 
+.swap-coin-picker__chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  img {
+    width: 8.5px;
+    height: 5px;
+  }
+}
+
 .coin-chip {
   display: inline-flex;
   align-items: center;
@@ -634,6 +673,7 @@ export default {
     width: 16px;
     height: 16px;
   }
+  &:hover,
   &--active {
     background-color: var(--beldex-accent-bg);
     border-color: var(--beldex-accent);
@@ -746,28 +786,44 @@ export default {
   display: flex;
   flex-direction: column;
   gap: var(--beldex-space-2);
-  width: 260px;
+  width: 300px;
   padding: var(--beldex-space-3);
   background-color: var(--beldex-panel);
   border: 1px solid var(--beldex-border-strong);
   &__search {
-    height: 36px;
-    border: 0;
+    // The column flex container shrank the box to ~20px; keep its full size.
+    flex: none;
+    height: 38px;
+    padding: 0 10px;
+    background-color: #0b0b0b;
+    border-color: #333;
+    input {
+      font-size: 11px;
+      &::placeholder {
+        color: #555;
+      }
+    }
   }
-  &__count {
+  &__footer {
+    flex: none;
+    padding-top: var(--beldex-space-2);
     font-family: var(--beldex-font-mono);
-    font-size: 11px;
+    font-size: 10px;
     color: var(--beldex-text-muted);
+    border-top: 1px solid var(--beldex-border-strong);
   }
   &__list {
-    max-height: 260px;
+    max-height: 248px;
     overflow-y: auto;
   }
   &__item {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: var(--beldex-space-2);
     width: 100%;
-    padding: 6px var(--beldex-space-2);
+    height: 31px;
+    padding: 0 var(--beldex-space-2);
+    text-align: left;
     font-family: var(--beldex-font-mono);
     font-size: 12px;
     color: var(--beldex-text);
@@ -779,7 +835,26 @@ export default {
       background-color: var(--beldex-hover-fill);
     }
   }
-  &__item-count {
+  &__item-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+  &__item-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  &__item-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__item-ticker {
+    font-size: 10px;
     color: var(--beldex-text-muted);
   }
 }

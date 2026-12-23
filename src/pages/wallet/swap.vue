@@ -57,7 +57,7 @@
                 }}
               </header>
               <span v-if="isSwapspace" class="swap__aggregator">{{
-                $t("titles.swap.aggregatorBadge")
+                $t("titles.swap.aggregatorExchangesBadge")
               }}</span>
               <q-btn
                 v-if="capabilities.privacySwap"
@@ -696,7 +696,7 @@
               type="button"
               class="beldex-icon-btn"
               :aria-label="$t('buttons.back')"
-              @click="navigation('offers', 2)"
+              @click="openOffers"
             >
               <span class="beldex-icon-btn__glyph">←</span>
             </button>
@@ -891,6 +891,7 @@
         <SwapTxnCompeleted
           v-if="this.routes === 'txnCompleted'"
           :txn-status="this.txnStatus.result[0]"
+          celebrate
           @openHistory="navigation('txnHistory', 1)"
           @newTxn="
             () => {
@@ -1803,6 +1804,8 @@ export default {
       // swap screen doesn't destroy this page. False while another screen is
       // shown; no swap API polling is started then.
       isSwapScreenActive: true,
+      // Set when the screen was left; the next visit starts from the default.
+      isSwapResetPending: false,
       // Exchange tab (Changelly/QuickEx, picked automatically) or the
       // Swapspace tab.
       swapTab: "exchange",
@@ -1810,6 +1813,9 @@ export default {
       offerRefreshTicker: null,
       offerRefreshSecondsLeft: SWAPSPACE_POLL_INTERVAL_MS / 1000,
       isQuickExchangeOpen: false,
+      // True when the checkout was reached from the quick exchange dialog, so
+      // "back" returns to the exchange screen instead of the offers/address step.
+      isCheckoutFromQuickExchange: false,
       isPartnerAccepted: false,
       isSwapspaceAccepted: false,
       isRefundSectionOpen: false,
@@ -1839,10 +1845,22 @@ export default {
   deactivated() {
     this.isSwapScreenActive = false;
     this.stopAllSwapPolling();
+    // The page is kept alive, so it would otherwise reopen on the step the
+    // user left. Drop that step; activated() rebuilds the default screen.
+    this.isSwapResetPending = true;
+    this.isQuickExchangeOpen = false;
+    this.isCheckoutFromQuickExchange = false;
+    this.historyPreview = null;
+    this.$store.commit("gateway/set_createdTxnDetails", {});
   },
-  // Back on the swap screen: restart the polls the current step needs.
+  // Back on the swap screen: show the default screen again.
   activated() {
     this.isSwapScreenActive = true;
+    if (this.isSwapResetPending) {
+      this.isSwapResetPending = false;
+      this.resetToDefaultScreen();
+      return;
+    }
     this.resumeSwapPolling();
   },
   beforeDestroy() {
@@ -1932,6 +1950,16 @@ export default {
         data: step
       });
       this.routes = page;
+      // Leaving for a later step stops the polls; whichever way the user comes
+      // back to the form or the offers, the quotes and countdown must run again.
+      const isOfferScreen = page === "mainPage" || page === "offers";
+      if (
+        this.isSwapspace &&
+        isOfferScreen &&
+        (!this.refreshOffers || !this.offerRefreshTicker)
+      ) {
+        this.startOfferPolling();
+      }
     },
     navigateToHistory() {
       this.clearAllintervals();
@@ -2497,6 +2525,24 @@ export default {
       }
       this.$gateway.send("swap", "currency_list", params);
     },
+    // Default screen: the main exchange form on the first available tab.
+    resetToDefaultScreen() {
+      const defaultTab =
+        this.isSwapspaceEnabled && !this.isExchangeTabAvailable
+          ? "swapspace"
+          : "exchange";
+      this.isPartnerAccepted = false;
+      this.isSwapspaceAccepted = false;
+      this.isRefundSectionOpen = false;
+      this.isAwaitingCreateQuote = false;
+      this.hasRetriedRateExpired = false;
+      this.exechangeRateType = "float";
+      if (defaultTab === "exchange")
+        this.currentExchange = getDefaultSwapExchange();
+      // selectSwapTab ignores the tab that is already selected.
+      this.swapTab = "";
+      this.selectSwapTab(defaultTab);
+    },
     // Back to the tab the user was on, e.g. from history.
     reselectCurrentTab() {
       const tab = this.swapTab;
@@ -2536,6 +2582,7 @@ export default {
       this.$store.commit("gateway/set_selectedSwapOffer", null);
     },
     openOffers() {
+      this.isCheckoutFromQuickExchange = false;
       this.navigation("offers", 2);
       if (!this.refreshOffers) this.startOfferPolling();
     },
@@ -2580,9 +2627,23 @@ export default {
       }
       this.$store.commit("gateway/set_selectedSwapOffer", this.bestSwapOffer);
       this.exechangeRateType = this.bestSwapOffer.fixed ? "fixed" : "float";
+      // Each opening starts empty: nothing typed on an earlier visit stays.
+      this.clearQuickExchangeInputs();
       // The dialog says "own wallet": make that true, whatever was typed before.
       this.prefillOwnRecipient(true);
       this.isQuickExchangeOpen = true;
+    },
+    clearQuickExchangeInputs() {
+      this.recipientAddress = { error: false, val: "" };
+      this.refundAddress = { error: false, val: "" };
+      this.recipientLoader = false;
+      this.refundLoader = false;
+      this.isPartnerAccepted = false;
+      this.isSwapspaceAccepted = false;
+      this.$store.commit("gateway/set_validateAddress", { result: false });
+      this.$store.commit("gateway/set_refundAddressValidation", {
+        result: false
+      });
     },
     // The dialog shows a copy of the offer taken when it opened: swap in the
     // same partner's newly polled quote so the rate and amount really refresh.
@@ -2605,20 +2666,42 @@ export default {
     },
     quickExchangeContinue() {
       this.isQuickExchangeOpen = false;
+      this.isCheckoutFromQuickExchange = true;
       this.clearAllintervals();
       this.navigation("makePayment", 4);
     },
     swapspaceAddressNext() {
       if (!this.canContinueSwapspaceAddress) return;
+      this.isCheckoutFromQuickExchange = false;
       this.navigation("makePayment", 4);
     },
+    // Back from the confirm-payment screen: return to the exchange screen
+    // with the form reset, like the other ways of leaving a swap.
     leaveCheckout() {
       this.isAwaitingCreateQuote = false;
-      if (this.isSwapspace) {
+      const cameFromQuickExchange = this.isCheckoutFromQuickExchange;
+      this.isCheckoutFromQuickExchange = false;
+      // Came from the quick exchange dialog: go back to the exchange screen
+      // and reopen the dialog with what the user already entered.
+      if (cameFromQuickExchange && this.isSwapspace) {
+        this.navigation("mainPage", 1);
+        this.isQuickExchangeOpen = true;
+        return;
+      }
+      // Came from the wallet address step: go back to it, keeping the input.
+      if (this.isSwapspace && this.selectedSwapOffer) {
         this.navigation("swapspaceAddress", 3);
         return;
       }
-      this.navigation("mainPage", 1);
+      // Default pair is BTC to BDX, set now so the old coins do not show
+      // while the currency list reloads (when BDX can be received).
+      if (this.bdxCoinDetails.enabledTo && this.btcCoinDetails.value) {
+        this.sendAmounType = this.btcCoinDetails;
+        this.receiveAmountType = this.bdxCoinDetails;
+      }
+      // Reloads the currency list, which sets the pair again, and resets the
+      // form and offers.
+      this.reselectCurrentTab();
     },
     // Right before create: ask again, so a fixed offer's rateId is fresh and
     // the user sees any change in the amount.

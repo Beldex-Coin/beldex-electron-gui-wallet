@@ -3,6 +3,14 @@
     <!-- Payment – awaiting deposit -->
     <header class="swapPayment__head">
       <div class="swapPayment__title-wrap">
+        <button
+          type="button"
+          class="beldex-icon-btn"
+          :aria-label="$t('buttons.back')"
+          @click="backToMainpage"
+        >
+          <span class="beldex-icon-btn__glyph">←</span>
+        </button>
         <h2 class="swapPayment__title">
           {{ $t("titles.swap.sendFundDisc") }}
         </h2>

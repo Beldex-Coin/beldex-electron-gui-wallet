@@ -16,7 +16,11 @@
         </button>
       </header>
       <p class="quick-exchange__lead">
-        {{ $t("titles.swap.quickExchangeLead") }}
+        {{
+          isOwnWallet
+            ? $t("titles.swap.quickExchangeLeadOwnWallet")
+            : $t("titles.swap.quickExchangeLead")
+        }}
       </p>
 
       <div v-if="offer" class="quick-exchange__card">
@@ -148,6 +152,10 @@
           @click="$emit('continue')"
         />
       </div>
+
+      <p class="quick-exchange__next">
+        {{ $t("titles.swap.quickExchangeNext") }}
+      </p>
     </div>
   </q-dialog>
 </template>
@@ -311,9 +319,12 @@ export default {
     align-items: center;
     gap: var(--beldex-space-2);
     margin: 0;
+    // Quasar's global h2 sets a 3.5rem line-height, which stretches the header.
     font-family: var(--beldex-font-sans);
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: normal;
     .q-icon {
       color: var(--beldex-accent);
     }
@@ -424,6 +435,7 @@ export default {
     gap: var(--beldex-space-3);
     .q-btn {
       flex: 1;
+      text-transform: none;
 
       // Keep the label and the arrow on one line.
       .q-btn__content {
@@ -431,6 +443,12 @@ export default {
         white-space: nowrap;
       }
     }
+  }
+  &__next {
+    margin: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: 10px;
+    color: #555;
   }
 }
 </style>

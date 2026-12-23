@@ -3,6 +3,14 @@
     <!-- Payment – awaiting deposit -->
     <header class="swapPayment__head">
       <div class="swapPayment__title-wrap">
+        <button
+          type="button"
+          class="beldex-icon-btn"
+          :aria-label="$t('buttons.back')"
+          @click="$emit('goback')"
+        >
+          <span class="beldex-icon-btn__glyph">←</span>
+        </button>
         <h2 class="swapPayment__title">
           {{ $t("titles.swap.sendFundDisc") }}
         </h2>
@@ -135,6 +143,23 @@
         {{ $t("titles.swap.once") }}.
       </span>
     </article>
+    <article
+      v-if="isSwapspaceOrder"
+      class="warning-wrapper swapPayment__warning"
+    >
+      <q-icon name="warning_amber" size="16px" />
+      <span class="q-ml-sm warn-txt">
+        {{
+          $t("titles.swap.networkOnlyWarning", {
+            coin: (txnDetails.currencyFrom || "").toUpperCase(),
+            network: networkLabel
+          })
+        }}
+        <template v-if="payinWarning">
+          {{ payinWarning }}
+        </template>
+      </span>
+    </article>
 
     <div class="swapPayment__status">
       <span class="swapPayment__status-dot" />
@@ -192,6 +217,16 @@ export default {
       if (!partner) return "";
       const partners = this.$store.state.gateway.swapPartners || {};
       return (partners[partner] || {}).name || partner;
+    },
+    isSwapspaceOrder() {
+      return this.txnDetails?.exchange_type === "swapspace";
+    },
+    payinWarning() {
+      return (
+        this.txnDetails?.payinWarning ||
+        this.txnDetails?.raw_response?.warnings?.from ||
+        ""
+      );
     },
     networkLabel() {
       const t = this.txnDetails || {};

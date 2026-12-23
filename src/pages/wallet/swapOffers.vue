@@ -41,18 +41,6 @@
       </div>
     </div>
 
-    <div v-if="rateFilter !== 'all'" class="swap-offers__banner">
-      <q-icon
-        :name="rateFilter === 'fixed' ? 'lock' : 'trending_up'"
-        size="14px"
-      />
-      {{
-        rateFilter === "fixed"
-          ? $t("titles.swap.fixedRateGuaranteed")
-          : $t("titles.swap.floatRateNotice")
-      }}
-    </div>
-
     <div class="swap-offers__summary">
       <div class="swap-offers__summary-block">
         <span class="swap-offers__label">{{ $t("titles.swap.youSend") }}</span>
@@ -74,7 +62,21 @@
         class="swap-offers__edit"
         @click="$emit('editPair')"
       >
-        <q-icon name="edit" size="12px" />
+        <svg
+          class="swap-offers__edit-icon"
+          viewBox="0 0 24 24"
+          width="12"
+          height="12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
         {{ $t("titles.swap.editPair") }}
       </button>
     </div>
@@ -82,14 +84,19 @@
     <div class="swap-offers__meta">
       <span>{{ countText }}</span>
       <span class="swap-offers__sort">
-        {{ $t("titles.swap.sortLabel") }}
+        {{ $t("titles.swap.sortLabel") }}:
         {{
           sortOrder === "fastest"
             ? $t("titles.swap.sortFastest")
             : $t("titles.swap.sortBestRate")
         }}
-        <q-icon name="expand_more" size="12px" />
-        <q-menu :offset="[0, 4]" auto-close>
+        <img
+          class="swap-offers__sort-arrow"
+          :class="{ 'swap-offers__sort-arrow--open': isSortMenuOpen }"
+          src="~assets/icons/swap-sort-chevron.svg"
+          alt=""
+        />
+        <q-menu v-model="isSortMenuOpen" :offset="[0, 4]" auto-close>
           <div class="swap-offers__sort-menu">
             <button type="button" @click="sortOrder = 'bestRate'">
               {{ $t("titles.swap.sortBestRate") }}
@@ -100,6 +107,22 @@
           </div>
         </q-menu>
       </span>
+    </div>
+
+    <div
+      v-if="rateFilter !== 'all'"
+      class="swap-offers__banner"
+      :class="{ 'swap-offers__banner--fixed': rateFilter === 'fixed' }"
+    >
+      <q-icon
+        :name="rateFilter === 'fixed' ? 'lock' : 'trending_up'"
+        size="14px"
+      />
+      {{
+        rateFilter === "fixed"
+          ? $t("titles.swap.fixedRateGuaranteed")
+          : $t("titles.swap.floatRateNotice")
+      }}
     </div>
 
     <div v-if="isLoading" class="swap-offers__empty">
@@ -244,6 +267,7 @@ export default {
     return {
       rateFilter: "all",
       sortOrder: "bestRate",
+      isSortMenuOpen: false,
       filterOptions: [
         { value: "all", label: "titles.swap.offersAll" },
         { value: "float", label: "titles.swap.offersFloat" },
@@ -273,13 +297,19 @@ export default {
     },
     countText() {
       const count = this.filteredOffers.length;
+      let countLabel;
       if (this.rateFilter === "float") {
-        return this.$t("titles.swap.floatOffersCount", { count });
+        countLabel = this.$tc("titles.swap.floatOffersCount", count, { count });
+      } else if (this.rateFilter === "fixed") {
+        countLabel = this.$tc("titles.swap.fixedOffersCount", count, { count });
+      } else {
+        countLabel = this.$tc("titles.swap.offersCount", count, { count });
       }
-      if (this.rateFilter === "fixed") {
-        return this.$t("titles.swap.fixedOffersCount", { count });
-      }
-      return this.$t("titles.swap.offersCount", { count });
+      const sortLabel =
+        this.sortOrder === "fastest"
+          ? this.$t("titles.swap.sortedByFastest")
+          : this.$t("titles.swap.sortedByBestRate");
+      return `${countLabel} · ${sortLabel}`;
     }
   },
   methods: {
@@ -358,9 +388,13 @@ export default {
     padding: var(--beldex-space-3) var(--beldex-space-4);
     font-family: var(--beldex-font-mono);
     font-size: 11px;
-    color: var(--beldex-text-muted);
+    color: var(--beldex-text);
     background-color: var(--beldex-panel-sunken);
     border: 1px solid var(--beldex-border);
+    &--fixed {
+      background-color: var(--beldex-accent-bg);
+      border-color: var(--beldex-accent-border);
+    }
   }
   &__summary {
     display: flex;
@@ -408,6 +442,9 @@ export default {
     background: transparent;
     border: 0;
   }
+  &__edit-icon {
+    flex-shrink: 0;
+  }
   &__meta {
     display: flex;
     justify-content: space-between;
@@ -421,6 +458,12 @@ export default {
     gap: 6px;
     color: var(--beldex-text);
     cursor: pointer;
+  }
+  &__sort-arrow {
+    transition: transform 0.15s ease;
+    &--open {
+      transform: rotate(180deg);
+    }
   }
   &__sort-menu {
     display: flex;

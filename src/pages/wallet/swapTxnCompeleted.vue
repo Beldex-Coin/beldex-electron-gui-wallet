@@ -158,6 +158,15 @@
           class="beldex-btn beldex-btn--ghost swapDetails__hash"
           unelevated
           no-caps
+          :disable="
+            !(
+              txnStatus.payinHash ||
+              (txnStatus.raw_response &&
+                txnStatus.raw_response.deposits &&
+                txnStatus.raw_response.deposits[0] &&
+                txnStatus.raw_response.deposits[0].txId)
+            )
+          "
           @click="inputHash(txnStatus.payinHash)"
         />
         <q-btn
@@ -166,7 +175,7 @@
           class="beldex-btn beldex-btn--ghost swapDetails__hash"
           unelevated
           no-caps
-          @click="outputHash(txnStatus.payoutHashLink)"
+          @click="outputHash(txnStatus.payoutHash || txnStatus.payoutHashLink)"
         />
       </div>
       <div class="swapDetails__hashes">
@@ -195,7 +204,11 @@ import { clipboard } from "src/shims/electron-renderer";
 import moment from "moment";
 import { mapState } from "vuex";
 import lottie from "lottie-web/build/player/lottie_light";
-import confettiAnimation from "src/assets/animations/beldex-confetti.json";
+import confettiAnimation from "src/assets/animations/swap-completed-confetti.json";
+
+// Orders already celebrated this session, so remounting the screen
+// (tab switch, going back) doesn't replay the confetti.
+const celebratedOrderIds = new Set();
 
 export default {
   name: "SwapTxnCompeleted",
@@ -217,6 +230,13 @@ export default {
       type: String,
       required: false,
       default: undefined
+    },
+    // Only the live "swap just finished" flow sets this; opening a finished
+    // order from history must not replay the celebration.
+    celebrate: {
+      type: Boolean,
+      required: false,
+      default: false
     },
     goback: {
       type: Function,
@@ -247,7 +267,11 @@ export default {
   },
 
   mounted() {
-    this.playConfetti();
+    const orderId = this.txnStatus && this.txnStatus.id;
+    if (this.celebrate && !celebratedOrderIds.has(orderId)) {
+      celebratedOrderIds.add(orderId);
+      this.playConfetti();
+    }
   },
 
   beforeDestroy() {
@@ -270,7 +294,11 @@ export default {
         renderer: "svg",
         loop: false,
         autoplay: true,
-        animationData: confettiAnimation
+        animationData: confettiAnimation,
+        // The confetti sprays from the bottom-left and bottom-right corners of
+        // the 2048x1280 artwork. "none" stretches it to the window so those
+        // origins stay on the window's bottom corners at any window size.
+        rendererSettings: { preserveAspectRatio: "none" }
       });
       this.confettiPlayer.addEventListener("complete", () => {
         if (this.$refs.confettiArea) this.$refs.confettiArea.innerHTML = "";
@@ -337,17 +365,15 @@ export default {
       //url = url.slice(0, url.lastIndexOf("/") - (url.length - 1)) + hash;
 
       //this.$gateway.send("core", "open_url", { url });
-      let payinhash = hash;
-      if (!hash) {
-        payinhash = this.txnStatus?.raw_response?.deposits[0]?.txId || "";
-      }
-      this.copyAddress(payinhash, "notification.positive.inputHashCopied");
+      const payinHash =
+        hash || this.txnStatus?.raw_response?.deposits?.[0]?.txId || "";
+      if (!payinHash) return;
+      this.copyAddress(payinHash, "notification.positive.inputHashCopied");
     },
-    outputHash(url) {
-      let payoutHash = url;
-      if (!payoutHash) {
-        payoutHash = this.txnStatus?.raw_response?.withdrawals[0]?.txId || "";
-      }
+    outputHash(hash) {
+      const payoutHash =
+        hash || this.txnStatus?.raw_response?.withdrawals?.[0]?.txId || "";
+      if (!payoutHash) return;
       this.copyAddress(payoutHash, "notification.positive.outputHashCopied");
       // this.$gateway.send("core", "open_url", { url });
     }
@@ -359,20 +385,10 @@ export default {
 .SwapTxnCompeleted {
   position: relative;
 }
-/*
- * The animation is 390x844 and bursts from (195, 365), i.e. 50% across and
- * 43.25% down. The box keeps that aspect ratio and is offset so the burst
- * origin lands on the centre of the window. Lower --confetti-width to make
- * the pieces smaller (they scale with it).
- */
+/* Full-window overlay; pointer-events off so the page stays usable. */
 .swapConfetti {
-  --confetti-width: 65vw;
-  --confetti-height: calc(var(--confetti-width) * 844 / 390);
   position: fixed;
-  left: calc(50vw - var(--confetti-width) / 2);
-  top: calc(50vh - var(--confetti-height) * 0.4325);
-  width: var(--confetti-width);
-  height: var(--confetti-height);
+  inset: 0;
   pointer-events: none;
   z-index: 3000;
 }

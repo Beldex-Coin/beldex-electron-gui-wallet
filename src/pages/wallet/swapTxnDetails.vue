@@ -182,7 +182,32 @@ export default {
       return this.localizedStatus(this.txnDetails?.status);
     },
     statusDesc() {
-      return this.isExpired ? this.$t("titles.swap.depositWindowExpired") : "";
+      if (!this.isExpired) return "";
+      const windowMinutes = this.depositWindowMinutes;
+      if (!windowMinutes)
+        return this.$t("titles.swap.depositWindowExpiredShort");
+      const duration =
+        windowMinutes % 60 === 0
+          ? this.$tc("titles.swap.durationHours", windowMinutes / 60)
+          : this.$tc("titles.swap.durationMinutes", windowMinutes);
+      return this.$t("titles.swap.depositWindowExpired", { duration });
+    },
+    // Same window the countdown uses on the screens that created the order.
+    depositWindowMinutes() {
+      const txn = this.txnDetails;
+      if (!txn) return 0;
+      if ((txn.exchange_type || txn.exchange) === "swapspace") {
+        const createdAt = Number(txn.createdAt || txn.created_at);
+        const expiresAt = new Date(
+          txn.payTill || txn.raw_response?.timestamps?.expiresAt
+        ).getTime();
+        if (!createdAt || isNaN(expiresAt)) return 0;
+        // Saved times can be in seconds or milliseconds.
+        const createdAtMs = createdAt < 1e11 ? createdAt * 1000 : createdAt;
+        const minutes = Math.round((expiresAt - createdAtMs) / 60000);
+        return minutes > 0 ? minutes : 0;
+      }
+      return txn.type === "float" ? 180 : 20;
     }
   },
 
