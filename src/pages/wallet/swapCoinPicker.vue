@@ -188,6 +188,51 @@
             </q-menu>
           </button>
         </div>
+        <div class="coin-dialog__label">{{ $t("titles.swap.category") }}</div>
+        <div class="coin-dialog__chips">
+          <button
+            type="button"
+            class="coin-chip"
+            :class="{ 'coin-chip--active': selectedCategory === 'all' }"
+            @click="selectedCategory = 'all'"
+          >
+            {{ $t("buttons.all") }}
+          </button>
+          <button
+            v-for="category in CATEGORY_CHIPS"
+            :key="category"
+            type="button"
+            class="coin-chip"
+            :class="{ 'coin-chip--active': selectedCategory === category }"
+            @click="selectedCategory = category"
+          >
+            <svg
+              class="coin-chip__icon"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <template v-if="category === 'rwa'">
+                <circle cx="5" cy="8" r="2.5" />
+                <path d="M7.5 8H14M12 8v2.5M10 8v1.5" />
+              </template>
+              <template v-else-if="category === 'private'">
+                <rect x="3" y="7" width="10" height="6.5" rx="1" />
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+              </template>
+              <template v-else>
+                <path
+                  d="M8 14a4 4 0 0 0 4-4c0-2-1.5-3-2-5-1.5 1-2 2-2 3.2C7 7.5 6 7 5.5 6 4.5 7 4 8.5 4 10a4 4 0 0 0 4 4z"
+                />
+              </template>
+            </svg>
+            {{ $t(`titles.swap.category_${category}`) }}
+          </button>
+        </div>
         <div class="coin-dialog__divider" />
 
         <div class="coin-dialog__list">
@@ -275,9 +320,11 @@
 
 <script>
 import {
+  CATEGORY_CHIPS,
   NETWORK_CHIPS,
   POPULAR_COINS,
   hasNetworkChip,
+  matchesCategoryChip,
   matchesNetworkChip,
   shortenContractAddress
 } from "src/utils/swapspaceOffers";
@@ -323,11 +370,13 @@ export default {
   data() {
     return {
       RESULT_LIMIT,
+      CATEGORY_CHIPS,
       isOpen: false,
       isMoreOpen: false,
       searchText: "",
       networkSearchText: "",
       selectedNetwork: "all",
+      selectedCategory: "all",
       brokenIconUrls: {},
       loadedIconUrls: {}
     };
@@ -378,7 +427,11 @@ export default {
       return Math.min(this.filteredMoreNetworks.length, MORE_VISIBLE_ROWS);
     },
     networkFilteredCurrencies() {
-      return this.currencies.filter(currency => this.matchesNetwork(currency));
+      return this.currencies.filter(
+        currency =>
+          this.matchesNetwork(currency) &&
+          matchesCategoryChip(currency, this.selectedCategory)
+      );
     },
     isListCapped() {
       return this.networkFilteredCurrencies.length > RESULT_LIMIT;
@@ -413,7 +466,11 @@ export default {
         }),
         items: results
       };
-      if (this.searchText || this.selectedNetwork !== "all") {
+      if (
+        this.searchText ||
+        this.selectedNetwork !== "all" ||
+        this.selectedCategory !== "all"
+      ) {
         return [resultsSection];
       }
       const sections = [];
@@ -679,8 +736,14 @@ export default {
     width: 16px;
     height: 16px;
   }
+  &__icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
   &:hover,
   &--active {
+    color: var(--beldex-accent-glow);
     background-color: var(--beldex-accent-bg);
     border-color: var(--beldex-accent);
   }

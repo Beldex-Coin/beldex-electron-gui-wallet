@@ -178,3 +178,32 @@ export function shortenContractAddress(contractAddress) {
   if (address.length <= 10) return address;
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }
+
+// Category chips of the coin picker. No provider sends a category, so these
+// are curated ticker lists (edit them here); a coin is matched by ticker on
+// any network.
+export const CATEGORY_CHIPS = ["rwa", "private", "hot"];
+const CATEGORY_TICKERS = {
+  rwa: ["paxg", "xaut", "ondo", "polyx", "cfg", "mpl", "om", "tru"],
+  private: [
+    "xmr",
+    "zec",
+    "bdx",
+    "dash",
+    "firo",
+    "scrt",
+    "arrr",
+    "beam",
+    "zano",
+    "pivx"
+  ],
+  hot: ["sol", "ton", "sui", "trx", "doge", "xrp", "pepe", "hype", "bnb", "btc"]
+};
+
+export function matchesCategoryChip(currency, category) {
+  if (category === "all") return true;
+  const ticker = String(
+    currency?.ticker || currency?.value || ""
+  ).toLowerCase();
+  return (CATEGORY_TICKERS[category] || []).includes(ticker);
+}
