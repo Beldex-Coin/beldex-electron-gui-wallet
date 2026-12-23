@@ -1237,7 +1237,7 @@ export default {
       outputHash: "Hash de saída",
       amountFrom: "Valor de",
       paymentNotReceived:
-        "Os fundos não foram recebidos em 3 horas. Verifique as taxas e crie uma nova transação",
+        "Os fundos não foram recebidos em {duration}. Verifique as taxas e crie uma nova transação",
       downloadCsv: "Baixar CSV",
       status: "Status",
       date: "Data",

@@ -1270,7 +1270,7 @@ export default {
       outputHash: "Hachage de sortie",
       amountFrom: "Montant à partir de",
       paymentNotReceived:
-        "Les fonds n'ont pas été reçus dans les 3 heures. Veuillez vérifier les tarifs et créer une nouvelle transaction",
+        "Les fonds n'ont pas été reçus dans les {duration}. Veuillez vérifier les tarifs et créer une nouvelle transaction",
       downloadCsv: "Télécharger CSV",
       status: "Statut",
       date: "Date",

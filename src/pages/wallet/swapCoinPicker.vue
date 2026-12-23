@@ -89,7 +89,9 @@
           <button
             type="button"
             class="coin-chip"
-            :class="{ 'coin-chip--active': selectedNetwork === 'all' }"
+            :class="{
+              'coin-chip--active': selectedNetwork === 'all' && !isMoreOpen
+            }"
             @click="selectNetwork('all')"
           >
             {{ $t("buttons.all") }}
@@ -99,7 +101,9 @@
             :key="chip"
             type="button"
             class="coin-chip"
-            :class="{ 'coin-chip--active': selectedNetwork === chip }"
+            :class="{
+              'coin-chip--active': selectedNetwork === chip && !isMoreOpen
+            }"
             @click="selectNetwork(chip)"
           >
             <img
@@ -112,7 +116,9 @@
           <button
             type="button"
             class="coin-chip"
-            :class="{ 'coin-chip--active': isMoreNetworkSelected }"
+            :class="{
+              'coin-chip--active': isMoreNetworkSelected || isMoreOpen
+            }"
           >
             {{
               isMoreNetworkSelected

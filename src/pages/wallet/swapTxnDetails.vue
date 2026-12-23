@@ -115,10 +115,17 @@
         <q-icon name="warning_amber" size="16px" />
         <span class="q-ml-sm warn-txt">{{ txnDetails.payinWarning }}</span>
       </article>
-      <article v-if="isExpired" class="warning-wrapper swapDetails__warning">
+      <article
+        v-if="isExpired && depositWindowDuration"
+        class="warning-wrapper swapDetails__warning"
+      >
         <q-icon name="warning_amber" size="16px" />
         <span class="q-ml-sm warn-txt">
-          {{ $t("titles.swap.paymentNotReceived") }}.
+          {{
+            $t("titles.swap.paymentNotReceived", {
+              duration: depositWindowDuration
+            })
+          }}.
         </span>
       </article>
     </section>
@@ -183,14 +190,16 @@ export default {
     },
     statusDesc() {
       if (!this.isExpired) return "";
-      const windowMinutes = this.depositWindowMinutes;
-      if (!windowMinutes)
-        return this.$t("titles.swap.depositWindowExpiredShort");
-      const duration =
-        windowMinutes % 60 === 0
-          ? this.$tc("titles.swap.durationHours", windowMinutes / 60)
-          : this.$tc("titles.swap.durationMinutes", windowMinutes);
+      const duration = this.depositWindowDuration;
+      if (!duration) return this.$t("titles.swap.depositWindowExpiredShort");
       return this.$t("titles.swap.depositWindowExpired", { duration });
+    },
+    depositWindowDuration() {
+      const windowMinutes = this.depositWindowMinutes;
+      if (!windowMinutes) return "";
+      return windowMinutes % 60 === 0
+        ? this.$tc("titles.swap.durationHours", windowMinutes / 60)
+        : this.$tc("titles.swap.durationMinutes", windowMinutes);
     },
     // Same window the countdown uses on the screens that created the order.
     depositWindowMinutes() {

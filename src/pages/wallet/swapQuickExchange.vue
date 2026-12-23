@@ -81,10 +81,27 @@
       </div>
 
       <div class="quick-exchange__section">
-        <span class="quick-exchange__label">{{
-          $t("titles.swap.receiveTo")
-        }}</span>
-        <div v-if="isOwnWallet" class="quick-exchange__own">
+        <div class="quick-exchange__label-row">
+          <span class="quick-exchange__label">{{
+            $t("titles.swap.receiveTo")
+          }}</span>
+          <button
+            v-if="isOwnWallet"
+            type="button"
+            class="quick-exchange__change"
+            @click="toggleRecipientEditing"
+          >
+            {{
+              isEditingRecipient
+                ? $t("titles.swap.usePrimaryAccount")
+                : $t("buttons.change")
+            }}
+          </button>
+        </div>
+        <div
+          v-if="isOwnWallet && !isEditingRecipient"
+          class="quick-exchange__own"
+        >
           <div>
             <strong>{{ $t("titles.swap.primaryAccount") }}</strong>
             <span class="quick-exchange__muted">{{ shortWalletAddress }}</span>
@@ -238,6 +255,7 @@ export default {
   },
   data() {
     return {
+      isEditingRecipient: false,
       isPartnerAccepted: false,
       isSwapspaceAccepted: false
     };
@@ -260,7 +278,9 @@ export default {
       ).padStart(2, "0")}`;
     },
     canContinue() {
-      const hasRecipient = this.isOwnWallet || this.isRecipientValid;
+      const isUsingPrimaryAddress =
+        this.isOwnWallet && !this.isEditingRecipient;
+      const hasRecipient = isUsingPrimaryAddress || this.isRecipientValid;
       const hasRefund = this.refundAddress.val
         ? this.isRefundValid
         : !this.isRefundRequired;
@@ -282,12 +302,20 @@ export default {
     },
     value(isOpen) {
       if (isOpen) {
+        this.isEditingRecipient = false;
         this.isPartnerAccepted = false;
         this.isSwapspaceAccepted = false;
       }
     }
   },
   methods: {
+    // "Change" unlocks the primary address for editing; "Use primary
+    // account" restores the wallet's own address.
+    toggleRecipientEditing() {
+      if (this.isEditingRecipient)
+        this.$emit("recipientInput", this.walletAddress);
+      this.isEditingRecipient = !this.isEditingRecipient;
+    },
     formatAmount(amount) {
       return Number(amount).toLocaleString("en-US", {
         maximumFractionDigits: 8
@@ -414,6 +442,23 @@ export default {
     display: flex;
     flex-direction: column;
     gap: var(--beldex-space-2);
+  }
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  &__change {
+    padding: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: 11px;
+    color: var(--beldex-accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    &:hover {
+      text-decoration: underline;
+    }
   }
   &__own {
     display: flex;

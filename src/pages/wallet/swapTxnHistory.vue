@@ -250,6 +250,7 @@
   <swapWaitingTxnHistory
     v-else-if="txnDetails?.status === 'waiting'"
     :txn-details="txnDetails"
+    :status-checked="isStatusChecked"
     @goback="backToHistoryList"
     @backToSwap="backToSwap"
   />
@@ -266,10 +267,13 @@ import swapWaitingTxnHistory from "./swapWaitingTxnHistory.vue";
 import { isSwapspaceStatusFinal } from "src/utils/swapspaceOffers";
 import { mapState } from "vuex";
 import SwapTxnDetails from "./swapTxnDetails.vue";
+
 import SwapTxnCompeleted from "./swapTxnCompeleted.vue";
 // The light build has no expression engine, so it never needs eval, which
 // the production CSP blocks.
 import lottie from "lottie-web/build/player/lottie_light";
+
+const STATUS_CHECK_MAX_WAIT_MS = 8000;
 import emptyAnimation from "assets/animations/beldex-swap-empty.json";
 import downloadIcon from "assets/icons/download.svg";
 import filterIcon from "assets/icons/filter.svg";
@@ -297,6 +301,10 @@ export default {
       filterIcon,
       isVisible: true,
       refreshTxnStatus: null,
+      // False from opening an order until its live status arrives (or the
+      // wait below runs out), so a stale saved status is not shown as expired.
+      isStatusChecked: true,
+      statusCheckTimeout: null,
       refreshTxnHistory: "",
       txnDetails: "",
       currentPage: 1,
@@ -334,6 +342,7 @@ export default {
     if (!this.isVisible) this.startTxnStatusPolling(this.txnDetails);
   },
   beforeDestroy() {
+    clearTimeout(this.statusCheckTimeout);
     this.destroyEmptyAnimation();
     this.stopTxnStatusPolling();
   },
@@ -460,6 +469,7 @@ export default {
             return acc;
           }, {});
           this.txnDetails = { ...this.txnDetails, ...cleanDetails };
+          this.markStatusChecked();
           if (this.isOrderFinal(this.txnDetails)) {
             this.stopTxnStatusPolling();
           }
@@ -618,7 +628,21 @@ export default {
     setTxnDetails(item) {
       this.txnDetails = item;
       this.isVisible = false;
+      this.isStatusChecked = this.isOrderFinal(item);
+      clearTimeout(this.statusCheckTimeout);
+      if (!this.isStatusChecked) {
+        // If the status request never answers, stop waiting for it.
+        this.statusCheckTimeout = setTimeout(
+          () => this.markStatusChecked(),
+          STATUS_CHECK_MAX_WAIT_MS
+        );
+      }
       this.startTxnStatusPolling(item);
+    },
+    markStatusChecked() {
+      clearTimeout(this.statusCheckTimeout);
+      this.statusCheckTimeout = null;
+      this.isStatusChecked = true;
     },
     // Polls the opened order's status every 30 s until it reaches a final
     // status (see the txnStatus watcher).

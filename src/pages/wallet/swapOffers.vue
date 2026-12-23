@@ -62,21 +62,13 @@
         class="swap-offers__edit"
         @click="$emit('editPair')"
       >
-        <svg
+        <img
           class="swap-offers__edit-icon"
-          viewBox="0 0 24 24"
+          src="~assets/icons/swap-edit-pair.svg"
           width="12"
           height="12"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-        </svg>
+          alt=""
+        />
         {{ $t("titles.swap.editPair") }}
       </button>
     </div>
@@ -114,9 +106,14 @@
       class="swap-offers__banner"
       :class="{ 'swap-offers__banner--fixed': rateFilter === 'fixed' }"
     >
-      <q-icon
-        :name="rateFilter === 'fixed' ? 'lock' : 'trending_up'"
-        size="14px"
+      <q-icon v-if="rateFilter === 'fixed'" name="lock" size="14px" />
+      <img
+        v-else
+        class="swap-offers__banner-icon"
+        src="~assets/icons/swap-float-rate.svg"
+        width="14"
+        height="14"
+        alt=""
       />
       {{
         rateFilter === "fixed"
@@ -391,6 +388,9 @@ export default {
     color: var(--beldex-text);
     background-color: var(--beldex-panel-sunken);
     border: 1px solid var(--beldex-border);
+    &-icon {
+      flex-shrink: 0;
+    }
     &--fixed {
       background-color: var(--beldex-accent-bg);
       border-color: var(--beldex-accent-border);

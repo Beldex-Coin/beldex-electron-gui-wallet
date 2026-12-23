@@ -1262,7 +1262,7 @@ export default {
       outputHash: "Ausgabe-Hash",
       amountFrom: "Betrag von",
       paymentNotReceived:
-        "Das Geld ging nicht innerhalb von 3 Stunden ein. Bitte überprüfen Sie die Tarife und erstellen Sie eine neue Transaktion",
+        "Das Geld ging nicht innerhalb von {duration} ein. Bitte überprüfen Sie die Tarife und erstellen Sie eine neue Transaktion",
       downloadCsv: "CSV herunterladen",
       status: "Status",
       date: "Datum",

@@ -1209,6 +1209,7 @@ export default {
       partnerTermsUnavailable: "Partner terms unavailable",
       pasteContractHint: "Tip: paste a contract address to find a token.",
       primaryAccount: "Primary account",
+      usePrimaryAccount: "Use primary account",
       quickExchange: "Quick exchange",
       quickExchangeLead:
         "We picked the best available offer for your pair. Review and continue.",
@@ -1311,7 +1312,7 @@ export default {
       outputHash: "Output Hash",
       amountFrom: "Amount from",
       paymentNotReceived:
-        "The funds were not received within 3 hours. Please check the rates and create a new transaction",
+        "The funds were not received within {duration}. Please check the rates and create a new transaction",
       downloadCsv: "Download CSV",
       status: "Status",
       date: "Date",

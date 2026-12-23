@@ -4633,7 +4633,6 @@ export default {
     background-color: var(--beldex-accent-bg);
     color: var(--beldex-accent);
     font-size: var(--beldex-text-xs, 11px);
-    text-transform: uppercase;
   }
 
   .swap__minimum {

@@ -14,10 +14,7 @@
         <h2 class="swapPayment__title">
           {{ $t("titles.swap.sendFundDisc") }}
         </h2>
-        <span
-          class="swapPayment__timer"
-          :class="{ 'is-expired': timeIsExpire }"
-        >
+        <span class="swapPayment__timer" :class="{ 'is-expired': showExpired }">
           <img src="~assets/icons/timer.svg" alt="" width="14" height="14" />
           <beldex-spinner v-if="!clock" size="12px" color="warning" />
           <span v-else>{{ clock }}</span>
@@ -46,7 +43,7 @@
       </div>
     </header>
 
-    <div v-if="timeIsExpire" class="swapPayment__expired">
+    <div v-if="showExpired" class="swapPayment__expired">
       <span>{{ $t("titles.swap.guaranteedRateDisc") }}</span>
       <q-btn
         :label="$t('buttons.startOver')"
@@ -195,6 +192,13 @@ export default {
     backToSwap: {
       type: Function,
       require: true
+    },
+    // False while the order's live status has not arrived yet. The saved
+    // status can be stale (e.g. "waiting" for a deposit that is already being
+    // verified), so the expired state waits for the live check.
+    statusChecked: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -212,6 +216,9 @@ export default {
     setSwapPreview: { default: null }
   },
   computed: {
+    showExpired() {
+      return this.timeIsExpire && this.statusChecked;
+    },
     partnerName() {
       const partner = this.txnDetails?.partner || "";
       if (!partner) return "";
