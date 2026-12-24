@@ -1280,10 +1280,10 @@ export default {
       aggregatorExchangesBadge: "Agregador · Mais de 20 corretoras",
       allFeesIncluded: "Todas as taxas incluídas",
       allTokens: "Todos os tokens",
-      category: "CATEGORY",
+      category: "CATEGORIA",
       category_rwa: "RWA",
-      category_private: "Private",
-      category_hot: "Hot",
+      category_private: "Privadas",
+      category_hot: "Em alta",
       bestFixed: "Melhor taxa fixa",
       bestOffer: "Melhor oferta",
       bestRate: "Melhor taxa",
@@ -1297,11 +1297,11 @@ export default {
       fixedLabel: "Fixa",
       fixedOffersCount: "{count} ofertas com taxa fixa",
       fixedRateGuaranteed:
-        "Fixed rate: the amount you get is guaranteed. The rate is locked for 10:00 once you continue.",
+        "Taxa fixa: o valor que você recebe é garantido. Ao continuar, a taxa fica travada por 10 minutos.",
       floatLabel: "Flutuante",
       floatOffersCount: "{count} ofertas com taxa flutuante",
       floatRateNotice:
-        "Float rate: usually the best amount, but the final amount can change with the market until the exchange completes.",
+        "Taxa flutuante: geralmente oferece o melhor valor, mas o valor final pode mudar conforme o mercado até que a troca seja concluída.",
       foundCount: "Resultados: {count}",
       memoTag: "Memo / tag",
       minimumAmount: "Mínimo:",
@@ -1330,7 +1330,9 @@ export default {
       primaryAccount: "Conta principal",
       quickExchange: "Troca rápida",
       quickExchangeLead:
-        "The best offer, ready to go. Add your addresses and accept the terms.",
+        "Selecionamos a melhor oferta disponível para o seu par. Revise e continue.",
+      quickExchangeLeadOwnWallet:
+        "Selecionamos a melhor oferta disponível para o seu par. Revise e continue.",
       quickExchangeNext:
         "A seguir: verificação do endereço da carteira → Confirmação → Pagamento.",
       rate: "Taxa",
@@ -1354,6 +1356,8 @@ export default {
       selectCoinToSend: "Selecione a moeda que deseja enviar",
       sortBestRate: "Melhor taxa",
       sortFastest: "Mais rápida",
+      sortedByBestRate: "ordenado pela melhor taxa",
+      sortedByFastest: "ordenado por rapidez",
       sortLabel: "Ordenar",
       statusVerifying: "Verificando",
       swapspaceHomeNote:
