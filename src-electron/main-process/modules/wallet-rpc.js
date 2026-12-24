@@ -1,5 +1,6 @@
 import child_process from "child_process";
 import axios from "axios";
+import { app, BrowserWindow, Notification } from "electron";
 const queue = require("promise-queue");
 const http = require("http");
 const os = require("os");
@@ -16,8 +17,22 @@ import {
   formatRPCError,
   getProcessFailureDetails,
   clearStartTimers,
-  terminateProcess
+  terminateProcess,
+  localizedError,
+  rpcErrorI18n
 } from "./process-supervisor";
+import { t } from "../i18n";
+
+// Status-payload text fields for a failed wallet RPC call: the translation
+// key when the error carries one (wallet-rpc unreachable), otherwise the
+// RPC's own message with its first letter capitalised.
+function rpcErrorFields(error) {
+  if (error && error.i18n) {
+    return { i18n: error.i18n };
+  }
+  const message = (error && error.message) || "";
+  return { message: message.charAt(0).toUpperCase() + message.slice(1) };
+}
 
 const PASSWORD_HASH_PBKDF2_ITERATIONS = 600000;
 const PASSWORD_HASH_KEY_LENGTH = 64;
@@ -208,8 +223,9 @@ export class WalletRPC {
         // Check if the rpc exists
         if (!fs.existsSync(rpcPath)) {
           reject(
-            new Error(
-              "Failed to find Beldex Wallet RPC. Please make sure your anti-virus has not removed it."
+            localizedError(
+              "Failed to find Beldex Wallet RPC. Please make sure your anti-virus has not removed it.",
+              "notification.errors.walletRpcNotFound"
             )
           );
           return;
@@ -294,12 +310,13 @@ export class WalletRPC {
                   process.stderr.write(`Wallet: ${err}`);
                 }
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       "Failed to start wallet RPC",
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    "notification.errors.walletRpcStartFailed"
                   )
                 );
               });
@@ -311,12 +328,13 @@ export class WalletRPC {
                 this.agent.destroy();
                 if (!didSettle) {
                   finishStart(
-                    new Error(
+                    localizedError(
                       getProcessFailureDetails(
                         `Wallet RPC exited with code ${code}`,
                         this.stderrTail,
                         this.stdoutTail
-                      )
+                      ),
+                      ["notification.errors.walletRpcExited", { code }]
                     )
                   );
                 }
@@ -330,12 +348,13 @@ export class WalletRPC {
                 }
                 this.walletRPCProcess = null;
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       "Timed out while starting wallet RPC",
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    "notification.errors.walletRpcStartTimeout"
                   )
                 );
               }, WALLET_RPC_START_TIMEOUT_MS);
@@ -355,7 +374,7 @@ export class WalletRPC {
                       if (this.walletRPCProcess) this.walletRPCProcess.kill();
                       this.walletRPCProcess = null;
                       finishStart(
-                        new Error(
+                        localizedError(
                           getProcessFailureDetails(
                             formatRPCError(
                               data.error,
@@ -363,6 +382,10 @@ export class WalletRPC {
                             ),
                             this.stderrTail,
                             this.stdoutTail
+                          ),
+                          rpcErrorI18n(
+                            data.error,
+                            "notification.errors.walletRpcConnectFailed"
                           )
                         )
                       );
@@ -371,7 +394,12 @@ export class WalletRPC {
                 });
               }, START_POLL_INTERVAL_MS);
             } else {
-              reject(new Error(`Wallet RPC port ${this.port} is in use`));
+              reject(
+                localizedError(`Wallet RPC port ${this.port} is in use`, [
+                  "notification.errors.walletRpcPortInUse",
+                  { port: this.port }
+                ])
+              );
             }
           });
       });
@@ -383,6 +411,10 @@ export class WalletRPC {
     switch (data.method) {
       case "has_password":
         this.hasPassword();
+        break;
+
+      case "verify_password":
+        this.verifyPassword(params.password, params.request_id);
         break;
 
       case "validate_address":
@@ -622,12 +654,38 @@ export class WalletRPC {
       case "deregister_images":
         this.deregisterImages(params.password);
         break;
+      case "create_subaddress":
+        this.createSubaddress();
+        break;
       case "set_stepperPosition":
         this.set_stepperPosition(params.data);
         break;
 
       default:
     }
+  }
+
+  async createSubaddress() {
+    const response = await this.sendRPC("create_address", {
+      account_index: 0
+    });
+    if (response.error || !response.result) {
+      this.sendGateway("show_notification", {
+        type: "negative",
+        i18n: "notification.errors.subaddressCreateFailed",
+        timeout: 2000
+      });
+      return;
+    }
+    const wallet = await this.getAddressList();
+    if (wallet.address_list) {
+      this.sendGateway("set_wallet_data", wallet);
+    }
+    this.sendGateway("show_notification", {
+      type: "positive",
+      i18n: "notification.positive.subaddressCreated",
+      timeout: 1500
+    });
   }
 
   async getBalance(method) {
@@ -728,9 +786,26 @@ export class WalletRPC {
     });
   }
 
+  // Returns true (and notifies the UI) if a wallet with this name already exists
+  walletNameTaken(filename) {
+    if (!this.wallet_dir || !filename) return false;
+    const destination = path.join(this.wallet_dir, String(filename));
+    if (fs.existsSync(destination) || fs.existsSync(destination + ".keys")) {
+      this.sendGateway("set_wallet_error", {
+        status: {
+          code: -1,
+          i18n: "notification.errors.walletAlreadyExists"
+        }
+      });
+      return true;
+    }
+    return false;
+  }
+
   createWallet(filename, password, language) {
     // Reset the status error
     this.sendGateway("reset_wallet_error");
+    if (this.walletNameTaken(filename)) return;
     this.sendRPC("create_wallet", {
       filename,
       password,
@@ -786,6 +861,8 @@ export class WalletRPC {
       });
       return;
     }
+    this.sendGateway("reset_wallet_error");
+    if (this.walletNameTaken(filename)) return;
     let restore_height = Number.parseInt(refresh_start_timestamp_or_height);
 
     // if the height can't be parsed just start from block 0
@@ -861,6 +938,7 @@ export class WalletRPC {
       return;
     }
 
+    if (this.walletNameTaken(filename)) return;
     let refresh_start_height = Number.parseInt(
       refresh_start_timestamp_or_height
     );
@@ -940,6 +1018,7 @@ export class WalletRPC {
       return;
     }
 
+    if (this.walletNameTaken(filename)) return;
     let restore_height = Number.parseInt(refresh_start_timestamp_or_height);
 
     // if the height can't be parsed just start from block 0
@@ -1637,12 +1716,9 @@ export class WalletRPC {
       };
       this.sendRPC("bns_renew_mapping", params).then(data => {
         if (data.hasOwnProperty("error")) {
-          let error =
-            data.error.message.charAt(0).toUpperCase() +
-            data.error.message.slice(1);
           this.sendGateway("set_bns_status", {
             code: -1,
-            message: error,
+            ...rpcErrorFields(data.error),
             sending: false
           });
           return;
@@ -1933,13 +2009,10 @@ export class WalletRPC {
         master_node_key
       }).then(data => {
         if (data.hasOwnProperty("error")) {
-          let error =
-            data.error.message.charAt(0).toUpperCase() +
-            data.error.message.slice(1);
           this.sendGateway("set_mnode_status", {
             stake: {
               code: -1,
-              message: error,
+              ...rpcErrorFields(data.error),
               sending: false
             }
           });
@@ -1988,13 +2061,10 @@ export class WalletRPC {
         register_master_node_str
       }).then(data => {
         if (data.hasOwnProperty("error")) {
-          const error =
-            data.error.message.charAt(0).toUpperCase() +
-            data.error.message.slice(1);
           this.sendGateway("set_mnode_status", {
             registration: {
               code: -1,
-              message: error,
+              ...rpcErrorFields(data.error),
               sending: false
             }
           });
@@ -2048,10 +2118,12 @@ export class WalletRPC {
           master_node_key
         }).then(data => {
           if (data.hasOwnProperty("error")) {
-            const error =
-              data.error.message.charAt(0).toUpperCase() +
-              data.error.message.slice(1);
-            sendError(error, false);
+            const errorFields = rpcErrorFields(data.error);
+            if (errorFields.i18n) {
+              sendError(errorFields.i18n);
+            } else {
+              sendError(errorFields.message, false);
+            }
             return null;
           }
 
@@ -2108,7 +2180,8 @@ export class WalletRPC {
     }
 
     let failed = false;
-    let errorMessage = "Failed to relay transaction";
+    // Text of the failure status: a translation key, or the RPC's own text.
+    let errorFields = { i18n: "notification.errors.relayTransactionFailed" };
 
     // submit each transaction individually
     for (let hex of this.pending_tx.metadataList) {
@@ -2122,7 +2195,11 @@ export class WalletRPC {
       try {
         let data = await this.sendRPC("relay_tx", params);
         if (data.hasOwnProperty("error")) {
-          errorMessage = data.error.message || errorMessage;
+          if (data.error.i18n) {
+            errorFields = { i18n: data.error.i18n };
+          } else if (data.error.message) {
+            errorFields = { message: data.error.message };
+          }
           failed = true;
           break;
         } else if (data.hasOwnProperty("result")) {
@@ -2131,13 +2208,13 @@ export class WalletRPC {
             this.saveTxNotes(tx_hash, note);
           }
         } else {
-          errorMessage = "Invalid format of relay_tx RPC return message";
+          errorFields = { i18n: "notification.errors.invalidRelayResponse" };
           failed = true;
           break;
         }
       } catch (e) {
         failed = true;
-        errorMessage = e.toString();
+        errorFields = { message: e.toString() };
       }
     }
 
@@ -2169,7 +2246,7 @@ export class WalletRPC {
     this.pending_tx = null;
     this.sendGateway(gatewayEndpoint, {
       code: -1,
-      message: errorMessage,
+      ...errorFields,
       sending: false
     });
   }
@@ -2228,17 +2305,18 @@ export class WalletRPC {
       this.sendRPC(rpc_endpoint, params)
         .then(data => {
           if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {
-            let error = "";
-            if (data.error && data.error.message) {
-              error =
-                data.error.message.charAt(0).toUpperCase() +
-                data.error.message.slice(1);
-            } else {
-              error = `Incorrect result from ${rpc_endpoint} RPC call`;
-            }
+            const errorFields =
+              data.error && (data.error.i18n || data.error.message)
+                ? rpcErrorFields(data.error)
+                : {
+                    i18n: [
+                      "notification.errors.incorrectRpcResult",
+                      { endpoint: rpc_endpoint }
+                    ]
+                  };
             this.sendGateway(gatewayEndpoint, {
               code: -1,
-              message: error,
+              ...errorFields,
               sending: false
             });
             return;
@@ -2333,21 +2411,25 @@ export class WalletRPC {
       };
       this.sendRPC("bns_buy_mapping", params).then(data => {
         if (data.hasOwnProperty("error")) {
-          let error =
-            data.error.message.charAt(0).toUpperCase() +
-            data.error.message.slice(1);
+          let errorFields = rpcErrorFields(data.error);
+          const rpcMessage = errorFields.message || "";
           if (
-            error.includes("Cannot buy an BNS name that is already registered")
+            rpcMessage.includes(
+              "Cannot buy an BNS name that is already registered"
+            )
           ) {
-            error = "Cannot buy a BNS name that is already registered";
+            errorFields = {
+              i18n: "notification.errors.bnsNameAlreadyRegistered"
+            };
           }
-          if (error.includes("Transaction is too big")) {
-            error =
-              "Transaction is too big, please do the sweep_all from [masternode -> stakings]";
+          if (rpcMessage.includes("Transaction is too big")) {
+            errorFields = {
+              i18n: "notification.errors.transactionTooBigSweep"
+            };
           }
           this.sendGateway("set_bns_status", {
             code: -1,
-            message: error,
+            ...errorFields,
             sending: false
           });
           return;
@@ -2414,7 +2496,7 @@ export class WalletRPC {
         params.owner = owner;
       }
       if (backupOwner) {
-        params.backupOwner = backupOwner;
+        params.backup_owner = backupOwner;
       }
       if (value_bchat) {
         params.value_bchat = value_bchat;
@@ -2430,17 +2512,19 @@ export class WalletRPC {
       }
       this.sendRPC("bns_update_mapping", params).then(data => {
         if (data.hasOwnProperty("error")) {
-          let error =
-            data.error.message.charAt(0).toUpperCase() +
-            data.error.message.slice(1);
+          let errorFields = rpcErrorFields(data.error);
           if (
-            error.includes("Cannot buy an BNS name that is already registered")
+            (errorFields.message || "").includes(
+              "Cannot buy an BNS name that is already registered"
+            )
           ) {
-            error = "Cannot buy an BNS name that is already registered";
+            errorFields = {
+              i18n: "notification.errors.bnsNameAlreadyRegistered"
+            };
           }
           this.sendGateway("set_bns_status", {
             code: -1,
-            message: error,
+            ...errorFields,
             sending: false
           });
           return;
@@ -2499,12 +2583,9 @@ export class WalletRPC {
 
     this.sendRPC(rpc_endpoint, params).then(data => {
       if (data.hasOwnProperty("error")) {
-        let error =
-          data.error.message.charAt(0).toUpperCase() +
-          data.error.message.slice(1);
         this.sendGateway("set_prove_transaction_status", {
           code: -1,
-          message: error,
+          ...rpcErrorFields(data.error),
           state: {}
         });
         return;
@@ -2541,12 +2622,9 @@ export class WalletRPC {
 
     this.sendRPC(rpc_endpoint, params).then(data => {
       if (data.hasOwnProperty("error")) {
-        let error =
-          data.error.message.charAt(0).toUpperCase() +
-          data.error.message.slice(1);
         this.sendGateway("set_check_transaction_status", {
           code: -1,
-          message: error,
+          ...rpcErrorFields(data.error),
           state: {}
         });
         return;
@@ -2576,6 +2654,26 @@ export class WalletRPC {
 
   rescanSpent() {
     this.sendRPC("rescan_spent");
+  }
+
+  // Read-only check behind the password popups: lets the renderer keep a
+  // popup open on a wrong password. Every action still re-checks the
+  // password itself, so this is not an authorization step. The reply echoes
+  // the renderer's request_id so a late reply can't answer a newer check.
+  verifyPassword(password, requestId) {
+    this.derivePasswordHash(password || "", (hashError, passwordHash) => {
+      if (hashError) {
+        this.sendGateway("set_password_valid", {
+          request_id: requestId,
+          is_valid: null
+        });
+        return;
+      }
+      this.sendGateway("set_password_valid", {
+        request_id: requestId,
+        is_valid: this.isValidPasswordHash(passwordHash)
+      });
+    });
   }
 
   getPrivateKeys(password) {
@@ -2678,9 +2776,6 @@ export class WalletRPC {
             wallet.address_list.unused.push(address);
           }
         }
-
-        // limit to 10 unused addresses
-        wallet.address_list.unused = wallet.address_list.unused.slice(0, 10);
 
         if (wallet.address_list.unused.length < num_unused_addresses) {
           for (
@@ -2804,8 +2899,8 @@ export class WalletRPC {
     for (const tx of newIncoming) {
       const amount = (tx.amount || 0) / 1e9;
       const notification = new Notification({
-        title: "Payment received",
-        body: `You received ${amount} BDX`,
+        title: t("notification.positive.paymentReceived"),
+        body: t("notification.positive.paymentReceivedAmount", { amount }),
         silent: false
       });
 
@@ -2950,22 +3045,23 @@ export class WalletRPC {
 
   deregisterImages(password) {
     this.derivePasswordHash(password, (err, password_hash) => {
+      // The master node password dialog shows these errors inline and stays
+      // open (it shows the toast itself), so they are reported as a result.
       if (err) {
-        this.sendGateway("show_notification", {
-          type: "negative",
-          i18n: "notification.errors.internalError",
-          timeout: 2000
+        this.sendGateway("set_master_node_unlock_result", {
+          success: false,
+          i18n: "notification.errors.internalError"
         });
         return;
       }
       if (!this.isValidPasswordHash(password_hash)) {
-        this.sendGateway("show_notification", {
-          type: "negative",
-          i18n: "notification.errors.invalidPassword",
-          timeout: 2000
+        this.sendGateway("set_master_node_unlock_result", {
+          success: false,
+          i18n: "notification.errors.invalidPassword"
         });
         return;
       }
+      this.sendGateway("set_master_node_unlock_result", { success: true });
       this.sendRPC("export_key_images")
         .then(data => {
           if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {
@@ -3239,10 +3335,23 @@ export class WalletRPC {
         const wallet_name = path.parse(filename).name;
         if (!wallet_name) return;
 
+        // Last time the wallet was used: the wallet cache file is rewritten
+        // whenever the wallet is saved/closed, so its mtime is a good proxy.
+        let last_opened = null;
+        try {
+          const cache_stat = fs.statSync(
+            path.join(this.wallet_dir, wallet_name)
+          );
+          last_opened = cache_stat.mtimeMs;
+        } catch (e) {
+          last_opened = fs.statSync(name).mtimeMs;
+        }
+
         let wallet_data = {
           name: wallet_name,
           address: null,
-          password_protected: null
+          password_protected: null,
+          last_opened
         };
 
         if (
@@ -3398,7 +3507,7 @@ export class WalletRPC {
       }
 
       this.sendGateway("show_loading", {
-        message: "Deleting wallet"
+        i18n: "dialog.deleteWallet.deleting"
       });
 
       let wallet_path = path.join(this.wallet_dir, this.wallet_state.name);
@@ -3506,6 +3615,7 @@ export class WalletRPC {
             error: {
               code: -1,
               message: "Cannot connect to wallet-rpc",
+              i18n: "notification.errors.cannotConnectWalletRpc",
               cause: error.cause || error
             }
           };

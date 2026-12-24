@@ -1,4 +1,5 @@
 import { mapState } from "vuex";
+import PasswordConfirmDialog from "components/password_confirm_dialog";
 
 // gateway.send() silently drops a message when the socket isn't OPEN yet
 // or the session token isn't set - both true for a moment on every
@@ -9,6 +10,12 @@ import { mapState } from "vuex";
 // (eg. opening the Send password dialog) returns that same dead
 // promise for the rest of the wallet's session.
 const HAS_PASSWORD_TIMEOUT_MS = 15000;
+// Deriving the hash takes a moment; same reasoning as above for the timeout.
+const VERIFY_PASSWORD_TIMEOUT_MS = 15000;
+// Numbers each verify_password request. The backend echoes it in its reply,
+// so a reply that arrives after its check timed out is ignored instead of
+// answering the next check (which may be for a different password).
+let lastVerifyPasswordRequestId = 0;
 
 export default {
   data() {
@@ -75,37 +82,72 @@ export default {
       return cache.pending;
     },
 
+    // Resolves with an error message for a wrong password (or a failed
+    // check), or null when it matches. Used as the password popup's verify()
+    // so a wrong password keeps the popup open instead of closing it.
+    verifyWalletPassword(password) {
+      return new Promise(resolve => {
+        lastVerifyPasswordRequestId += 1;
+        const requestId = lastVerifyPasswordRequestId;
+        const onPasswordValid = reply => {
+          if (!reply || reply.request_id !== requestId) return;
+          clearTimeout(timeoutId);
+          this.$gateway.removeListener("password_valid", onPasswordValid);
+          const isValid = reply.is_valid;
+          if (isValid === true) {
+            resolve(null);
+          } else if (isValid === false) {
+            resolve(this.$t("notification.errors.invalidPassword"));
+          } else {
+            resolve(this.$t("notification.errors.internalError"));
+          }
+        };
+        const timeoutId = setTimeout(() => {
+          this.$gateway.removeListener("password_valid", onPasswordValid);
+          resolve(this.$t("notification.errors.internalError"));
+        }, VERIFY_PASSWORD_TIMEOUT_MS);
+
+        this.$gateway.on("password_valid", onPasswordValid);
+        this.$gateway.send("wallet", "verify_password", {
+          password,
+          request_id: requestId
+        });
+      });
+    },
+
     primePasswordConfirmation() {
       return this.hasPassword().catch(() => {});
     },
 
     async showPasswordConfirmation(options) {
-      const { noPasswordMessage, ...other } = options;
+      const {
+        noPasswordMessage,
+        title,
+        subtitle,
+        ok,
+        noRouteDismiss,
+        verify
+      } = options;
       return this.hasPassword()
-        .then(hasPassword => {
-          const sharedOpts = {
-            cancel: {
-              flat: true,
-              label: this.$t("dialog.buttons.cancel"),
-              color: this.theme === "dark" ? "white" : "dark"
-            },
-            ...other
-          };
-          const hasPasswordOpts = {
-            ...sharedOpts,
-            message: this.$t("dialog.password.message"),
-            prompt: {
-              model: "",
-              type: "password"
-            }
-          };
-          const noPasswordOpts = {
-            ...sharedOpts,
-            message: noPasswordMessage
-          };
-          let usedOpts = hasPassword ? hasPasswordOpts : noPasswordOpts;
-          return this.$q.dialog(usedOpts);
-        })
+        .then(hasPassword =>
+          this.$q.dialog({
+            component: PasswordConfirmDialog,
+            parent: this,
+            title,
+            subtitle: subtitle || this.$t("dialog.password.subtitle"),
+            okLabel: (ok && ok.label) || this.$t("dialog.password.unlock"),
+            hasPassword,
+            noPasswordMessage,
+            noRouteDismiss: !!noRouteDismiss,
+            // A wrong password keeps the popup open (with an error) rather
+            // than closing it and failing afterwards.
+            verify:
+              verify ||
+              (hasPassword
+                ? password => this.verifyWalletPassword(password)
+                : null)
+          })
+        )
         .catch(() => null);
     }
   }

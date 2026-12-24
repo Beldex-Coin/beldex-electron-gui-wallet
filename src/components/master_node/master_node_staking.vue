@@ -1,36 +1,46 @@
 <template>
+  <!-- Stake tab. Bindings and handlers are unchanged. -->
   <div :class="`${toggleVisible ? 'master-node-staking' : ''}`">
-    <div v-if="toggleVisible" class="q-px-md q-pt-md">
-      <p class="tab-desc ft-Light">
+    <div v-if="toggleVisible" class="master-node-staking__form">
+      <p class="beldex-form-desc">
         {{ $t("strings.masterNodeContributionDescription") }}
-        <span
-          style="cursor: pointer; text-decoration: underline"
-          @click="oxenWebsite"
-          >Beldex {{ $t("strings.website") }}.</span
-        >
       </p>
-      <OxenField
+      <BeldexField
         :label="$t('fieldLabels.masterNodeKey')"
         :error="$v.master_node.key.$error"
       >
+        <template #label-action>
+          <button
+            type="button"
+            class="master-node-staking__paste"
+            @click="pasteKey"
+          >
+            {{ $t("buttons.paste") }}
+          </button>
+        </template>
         <q-input
           v-model.trim="master_node.key"
-          :dark="theme == 'dark'"
+          dark
           :placeholder="$t('placeholders.hexCharacters', { count: 64 })"
           borderless
           dense
           @input="applyAlphanumericMask"
           @blur="$v.master_node.key.$touch"
         />
-      </OxenField>
-      <OxenField
+      </BeldexField>
+      <BeldexField
         :label="$t('fieldLabels.amount')"
-        class="q-mt-md"
         :error="$v.master_node.amount.$error"
       >
+        <template #label-action>
+          <span class="master-node-staking__available">
+            {{ $t("strings.availableShort") }}:
+            <FormatBeldex :amount="unlocked_balance" />
+          </span>
+        </template>
         <q-input
           v-model.trim="master_node.amount"
-          :dark="theme == 'dark'"
+          dark
           type="number"
           min="0"
           :max="unlocked_balance / 1e9"
@@ -40,37 +50,48 @@
           @blur="$v.master_node.amount.$touch"
           @keydown="keyHandler"
         />
+        <span class="master-node-staking__unit">BDX</span>
+        <button
+          type="button"
+          class="master-node-staking__act"
+          :disabled="!(Number(minStake()) > 0)"
+          @click="master_node.amount = minStake()"
+        >
+          {{ $t("buttons.min") }}
+        </button>
+        <button
+          type="button"
+          class="master-node-staking__act master-node-staking__act--accent"
+          :disabled="!(Number(maxStake()) > 0)"
+          @click="master_node.amount = maxStake()"
+        >
+          {{ $t("buttons.max") }}
+        </button>
+      </BeldexField>
+      <div class="beldex-form-actions">
         <q-btn
-          class="minBtn"
-          :text-color="theme == 'dark' ? 'white' : 'dark'"
-          :label="$t('buttons.min')"
-          :disable="!areButtonsEnabled()"
-          @click="master_node.amount = minStake(master_node.key)"
-        />
-        <q-btn
-          color="secondary"
-          :text-color="theme == 'dark' ? 'white' : 'dark'"
-          :label="$t('buttons.max')"
-          :disable="!areButtonsEnabled()"
-          @click="master_node.amount = maxStake(master_node.key)"
-        />
-      </OxenField>
-      <div class="submit-button flex row justify-center">
-        <q-btn
-          :disable="!is_able_to_send"
-          color="primary"
-          :label="$t('buttons.stake')"
-          @click="stake()"
-        />
-        <q-btn
-          :disable="!is_able_to_send"
-          color="accent"
-          :label="$t('buttons.sweepAll')"
+          class="beldex-btn beldex-btn--ghost"
+          unelevated
+          no-caps
+          :disable="!is_able_to_sweep_all"
           @click="sweepAllWarning()"
-        />
+        >
+          <img src="~assets/icons/sweep-all.svg" alt="" />
+          {{ $t("buttons.sweepAll") }}
+        </q-btn>
+        <q-btn
+          class="beldex-btn"
+          unelevated
+          no-caps
+          :disable="!is_able_to_send"
+          @click="stake()"
+        >
+          <img src="~assets/icons/stake-btn.svg" alt="" />
+          {{ $t("buttons.stake") }}
+        </q-btn>
       </div>
     </div>
-    <div v-if="toggleVisible" class="hr-separator" style="margin: 10px 19px" />
+    <div v-if="toggleVisible" class="beldex-hr master-node-staking__hr" />
     <MasterNodeContribute
       :awaiting-master-nodes="awaiting_master_nodes"
       :toggle-visible="toggleVisible"
@@ -89,7 +110,7 @@
     <q-inner-loading
       :showing="stake_status.sending || sweep_all_status.sending"
     >
-      <q-spinner color="primary" size="30" />
+      <beldex-spinner color="primary" size="30" />
     </q-inner-loading>
   </div>
 </template>
@@ -99,7 +120,9 @@ import objectAssignDeep from "object-assign-deep";
 import { mapState } from "vuex";
 import { required, decimal } from "vuelidate/lib/validators";
 import { master_node_key, greater_than_zero } from "src/validators/common";
-import OxenField from "components/oxen_field";
+import BeldexField from "components/beldex_field";
+import FormatBeldex from "components/format_beldex";
+import { clipboard } from "src/shims/electron-renderer";
 import WalletPassword from "src/mixins/wallet_password";
 import ConfirmDialogMixin from "src/mixins/confirm_dialog_mixin";
 import MasterNodeContribute from "./master_node_contribute";
@@ -111,7 +134,8 @@ const DO_NOTHING = 10;
 export default {
   name: "MasterNodeStaking",
   components: {
-    OxenField,
+    BeldexField,
+    FormatBeldex,
     MasterNodeContribute,
     ConfirmTransactionDialog
   },
@@ -154,53 +178,55 @@ export default {
     is_able_to_send() {
       return this.$store.getters["gateway/isAbleToSend"];
     },
+    // sweep_all with no unlocked balance can only fail, and only after a
+    // slow round trip to wallet-rpc, so don't offer it.
+    is_able_to_sweep_all() {
+      return this.is_able_to_send && Number(this.unlocked_balance) > 0;
+    },
     address_placeholder(state) {
       const wallet = state.gateway.wallet.info;
       const prefix = (wallet && wallet.address && wallet.address[0]) || "L";
       return `${prefix}..`;
     },
+    our_address: state => {
+      const primary = state.gateway.wallet.address_list.primary[0];
+      return (primary && primary.address) || null;
+    },
     awaiting_master_nodes(state) {
       const nodes = state.gateway.daemon.master_nodes.nodes;
-      // a reserved node is one on which someone is a "contributor" of amount = 0
-      const getOurContribution = node =>
-        node.contributors.find(
-          c => c.address === this.our_address && c.amount > 0
-        );
       const isAwaitingContribution = node =>
         !node.active && !node.funded && node.requested_unlock_height === 0;
-      const isAwaitingContributionNonReserved = node =>
-        isAwaitingContribution(node) && !getOurContribution(node);
-      const isAwaitingContributionReserved = node =>
-        isAwaitingContribution(node) && getOurContribution(node);
+      // only nodes this wallet can still put BDX into: open (unreserved)
+      // room, or a reserved spot held for this wallet
+      const canContribute = node =>
+        isAwaitingContribution(node) && this.getMaxContributionAtomic(node) > 0;
 
-      // we want the reserved nodes sorted by fee at the top
-      const awaitingContributionNodesReserved = nodes
-        .filter(isAwaitingContributionReserved)
-        .map(n => {
-          return {
-            ...n,
-            awaitingContribution: true
-          };
-        });
-      const awaitingContributionNodesNonReserved = nodes
-        .filter(isAwaitingContributionNonReserved)
-        .map(n => {
-          return {
-            ...n,
-            awaitingContribution: true
-          };
-        });
+      const withOurAmount = node => {
+        const ours = this.getOurContributor(node);
+        return {
+          ...node,
+          awaitingContribution: true,
+          // 0 for a reserved-but-unpaid spot (list shows "Reserved")
+          ...(ours ? { ourContributionAmount: ours.amount || 0 } : {})
+        };
+      };
+
+      // nodes where we already contribute or hold a reservation go on top,
+      // each group sorted by fee
+      const ourNodes = [];
+      const otherNodes = [];
+      nodes.filter(canContribute).forEach(node => {
+        (this.getOurContributor(node) ? ourNodes : otherNodes).push(
+          withOurAmount(node)
+        );
+      });
 
       const compareFee = (n1, n2) =>
         this.getFeeDecimal(n1) > this.getFeeDecimal(n2) ? 1 : -1;
-      awaitingContributionNodesReserved.sort(compareFee);
-      awaitingContributionNodesNonReserved.sort(compareFee);
+      ourNodes.sort(compareFee);
+      otherNodes.sort(compareFee);
 
-      const nodesForContribution = [
-        ...awaitingContributionNodesReserved,
-        ...awaitingContributionNodesNonReserved
-      ];
-      return nodesForContribution;
+      return [...ourNodes, ...otherNodes];
     }
   }),
   validations: {
@@ -287,6 +313,12 @@ export default {
     }
   },
   methods: {
+    async pasteKey() {
+      const text = ((await clipboard.readText()) || "").trim();
+      if (!text) return;
+      this.master_node.key = text;
+      this.$v.master_node.key.$touch();
+    },
     oxenWebsite() {
       const url = "https://www.beldex.io/";
       this.$gateway.send("core", "open_url", {
@@ -297,13 +329,16 @@ export default {
       this.master_node.key = key;
       this.master_node.amount = minContribution;
     },
+    // Min/Max return "0.0000" when the key isn't an awaiting node or nothing
+    // is open; the buttons stay disabled until the value is above 0.
     minStake() {
-      const node = this.getNodeWithPubKey();
-      return this.getMinContribution(node);
+      const node = this.selectedNode();
+      return node ? this.getMinContribution(node) : "0.0000";
     },
     maxStake() {
-      const node = this.getNodeWithPubKey();
-      return this.openForContriubtionOxen(node);
+      const node = this.selectedNode();
+      // same value as the node's "Max contribution" in the list
+      return node ? this.getMaxContribution(node) : "0.0000";
     },
     getFeeDecimal(node) {
       const operatorPortion = node.portions_for_operator;
@@ -319,27 +354,11 @@ export default {
         evt.preventDefault();
       }
     },
-    getNodeWithPubKey() {
-      const key = this.master_node.key;
-      const nodeOfKey = this.awaiting_master_nodes.find(
-        n => n.master_node_pubkey === key
-      );
-      if (!nodeOfKey) {
-        this.$q.notify({
-          type: "negative",
-          timeout: 1000,
-          message: this.$t("notification.errors.invalidMasterNodeKey")
-        });
-        return;
-      } else {
-        return nodeOfKey;
-      }
-    },
     onConfirmTransaction() {
       // put the loading spinner up
       this.$store.commit("gateway/set_sweep_all_status", {
         code: DO_NOTHING,
-        message: "Getting sweep all tx information",
+        message: this.$t("strings.progress.gettingSweepAllInfo"),
         sending: true
       });
 
@@ -356,7 +375,7 @@ export default {
     onCancelTransaction() {
       this.$store.commit("gateway/set_sweep_all_status", {
         code: DO_NOTHING,
-        message: "Cancel the transaction from confirm dialog",
+        message: this.$t("strings.progress.cancelTransactionFromConfirm"),
         sending: false
       });
     },
@@ -388,12 +407,10 @@ export default {
     buildDialogFieldsSweepAll(txData) {
       this.confirmFields = this.buildDialogFields(txData);
     },
-    areButtonsEnabled() {
-      // if we can find the master node key in the list of master nodes
+    selectedNode() {
+      // the awaiting master node matching the entered key, if any
       const key = this.master_node.key;
-      return !!this.awaiting_master_nodes.find(
-        n => n.master_node_pubkey === key
-      );
+      return this.awaiting_master_nodes.find(n => n.master_node_pubkey === key);
     },
     onChangeVisible(value) {
       this.$emit("onChangeVisible", value);
@@ -424,7 +441,7 @@ export default {
           password = password || "";
           this.$store.commit("gateway/set_sweep_all_status", {
             code: DO_NOTHING,
-            message: "Sweeping all",
+            message: this.$t("strings.progress.sweepingAll"),
             sending: true
           });
           const newTx = objectAssignDeep.noMutate(tx, {
@@ -499,7 +516,7 @@ export default {
           this.$store.commit("gateway/set_mnode_status", {
             stake: {
               code: 1,
-              message: "Staking...",
+              message: this.$t("strings.progress.staking"),
               sending: true
             }
           });
@@ -518,50 +535,102 @@ export default {
 </script>
 
 <style lang="scss">
-.master-node-staking {
-  border: unset;
+.beldex-app .master-node-staking {
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--beldex-space-5);
+  }
 
-  .submit-button {
-    .q-btn:not(:first-child) {
-      margin-left: 8px;
+  &__form .beldex-form-desc {
+    color: var(--beldex-text-muted);
+  }
+
+  &__link {
+    color: var(--beldex-text);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .beldex-btn img {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__paste,
+  &__available {
+    margin-left: auto;
+  }
+
+  &__paste {
+    padding: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--beldex-accent);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
     }
   }
-  .tab-desc {
-    color: #afafbe;
+
+  &__available {
+    font-size: var(--beldex-text-sm);
+    text-transform: none;
+    color: var(--beldex-text-muted);
+
+    .coin-extensions {
+      color: var(--beldex-text);
+    }
+
+    > span {
+      color: var(--beldex-text);
+    }
   }
 
-  .minBtn {
-    height: 40px;
-    background-color: #32324a;
-    border-radius: 10px;
-    margin-right: 10px;
+  &__hr {
+    margin: var(--beldex-space-5) 0;
   }
-  .oxen-field .content {
-    min-height: 40px !important;
+
+  // Unit + Min/Max sit inside the amount field (BeldexField `.content`).
+  &__unit {
+    padding: 0 var(--beldex-space-3);
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    font-weight: 700;
+    color: var(--beldex-text-muted);
   }
-}
-.contribute {
-  margin-top: 16px;
-  padding-left: 8px;
-  border: 1px solid #484856;
-  border-radius: 10px;
+
+  &__act {
+    align-self: stretch;
+    padding: 0 var(--beldex-space-3);
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-md);
+    font-weight: 500;
+    color: var(--beldex-text);
+    background: var(--beldex-panel-raised);
+    border: 0;
+    border-left: 1px solid var(--beldex-border);
+    cursor: pointer;
+
+    &--accent {
+      font-weight: 700;
+      color: var(--beldex-accent);
+      text-transform: uppercase;
+    }
+
+    &[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
 }
 
 .master-node-stake-tab {
-  // margin-top: 4px;
   user-select: none;
-  min-height: 41vh;
-  .header {
-    font-weight: 450;
-  }
-  .q-item-sublabel,
-  .q-list-header {
-    font-size: 14px;
-  }
-}
-@media only screen and (max-height: 780px) {
-  .master-node-stake-tab {
-    min-height: 30vh;
-  }
 }
 </style>

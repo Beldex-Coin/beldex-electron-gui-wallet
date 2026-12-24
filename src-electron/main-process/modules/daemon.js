@@ -13,7 +13,9 @@ import {
   formatRPCError,
   getProcessFailureDetails,
   clearStartTimers,
-  terminateProcess
+  terminateProcess,
+  localizedError,
+  rpcErrorI18n
 } from "./process-supervisor";
 
 const LOCAL_DAEMON_START_TIMEOUT_MS =
@@ -130,8 +132,15 @@ export class Daemon {
             resolve();
           } else {
             reject(
-              new Error(
-                formatRPCError(data.error, "Could not connect to remote daemon")
+              localizedError(
+                formatRPCError(
+                  data.error,
+                  "Could not connect to remote daemon"
+                ),
+                rpcErrorI18n(
+                  data.error,
+                  "notification.errors.daemonRemoteConnectFailed"
+                )
               )
             );
           }
@@ -184,7 +193,12 @@ export class Daemon {
 
       args.push("--log-file", path.join(dirs[net_type], "logs", "beldexd.log"));
       if (daemon.rpc_bind_ip !== "127.0.0.1") {
-        reject(new Error("Local daemon RPC must bind to 127.0.0.1 only."));
+        reject(
+          localizedError(
+            "Local daemon RPC must bind to 127.0.0.1 only.",
+            "notification.errors.daemonBindLocalOnly"
+          )
+        );
         return;
       }
 
@@ -270,12 +284,13 @@ export class Daemon {
                 process.stderr.write(`Daemon: ${err}`);
               }
               finishStart(
-                new Error(
+                localizedError(
                   getProcessFailureDetails(
                     "Failed to start local daemon",
                     this.stderrTail,
                     this.stdoutTail
-                  )
+                  ),
+                  "notification.errors.daemonStartFailed"
                 )
               );
             });
@@ -287,12 +302,13 @@ export class Daemon {
               this.agent.destroy();
               if (!didSettle) {
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       `Local daemon exited with code ${code}`,
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    ["notification.errors.daemonExited", { code }]
                   )
                 );
               }
@@ -312,12 +328,13 @@ export class Daemon {
                 }
                 this.killProcess();
                 finishStart(
-                  new Error(
+                  localizedError(
                     getProcessFailureDetails(
                       "Timed out while starting local daemon",
                       this.stderrTail,
                       this.stdoutTail
-                    )
+                    ),
+                    "notification.errors.daemonStartTimeout"
                   )
                 );
               }, LOCAL_DAEMON_START_TIMEOUT_MS);
@@ -361,7 +378,7 @@ export class Daemon {
                   } else {
                     this.killProcess();
                     finishStart(
-                      new Error(
+                      localizedError(
                         getProcessFailureDetails(
                           formatRPCError(
                             data.error,
@@ -369,6 +386,10 @@ export class Daemon {
                           ),
                           this.stderrTail,
                           this.stdoutTail
+                        ),
+                        rpcErrorI18n(
+                          data.error,
+                          "notification.errors.daemonLocalConnectFailed"
                         )
                       )
                     );
@@ -377,7 +398,12 @@ export class Daemon {
               });
             }, START_POLL_INTERVAL_MS);
           } else {
-            reject(new Error(`Local daemon port ${this.port} is in use`));
+            reject(
+              localizedError(`Local daemon port ${this.port} is in use`, [
+                "notification.errors.daemonPortInUse",
+                { port: this.port }
+              ])
+            );
           }
         });
     });
@@ -420,35 +446,41 @@ export class Daemon {
       seconds = 3600;
     }
 
-    let params = {
-      bans: [
-        {
-          host,
-          seconds,
-          ban: true
-        }
-      ]
-    };
+    // Current beldexd takes a flat { host, seconds, ban } and rejects the
+    // Monero-style { bans: [...] } wrapper with "Invalid params"; older
+    // builds only accept the wrapper, so fall back to it when the request
+    // shape is what was rejected. Any other error (bad host, daemon not
+    // reachable) would fail the same way in either format, so report that
+    // first error instead of retrying and reporting the retry's.
+    const flat = { host, seconds, ban: true };
+    const legacy = { bans: [flat] };
+    const isInvalidParams = error =>
+      !!error &&
+      (error.code === -32602 || /invalid params/i.test(error.message || ""));
 
-    this.sendRPC("set_bans", params).then(data => {
-      if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {
+    this.sendRPC("set_bans", flat)
+      .then(data =>
+        isInvalidParams(data.error) ? this.sendRPC("set_bans", legacy) : data
+      )
+      .then(data => {
+        if (data.hasOwnProperty("error") || !data.hasOwnProperty("result")) {
+          this.sendGateway("show_notification", {
+            type: "negative",
+            i18n: "notification.errors.banningPeer",
+            timeout: 2000
+          });
+          return;
+        }
+
+        let end_time = new Date(Date.now() + seconds * 1000).toLocaleString();
         this.sendGateway("show_notification", {
-          type: "negative",
-          i18n: "notification.errors.banningPeer",
+          i18n: ["notification.positive.bannedPeer", { host, time: end_time }],
           timeout: 2000
         });
-        return;
-      }
 
-      let end_time = new Date(Date.now() + seconds * 1000).toLocaleString();
-      this.sendGateway("show_notification", {
-        i18n: ["notification.positive.bannedPeer", { host, time: end_time }],
-        timeout: 2000
+        // Send updated peer and ban list
+        this.heartbeatSlowAction();
       });
-
-      // Send updated peer and ban list
-      this.heartbeatSlowAction();
-    });
   }
 
   timestampToHeight(timestamp, pivot = null, recursion_limit = null) {
@@ -797,6 +829,7 @@ export class Daemon {
             error: {
               code: -1,
               message: "Cannot connect to daemon-rpc",
+              i18n: "notification.errors.cannotConnectDaemonRpc",
               cause: error.cause || error
             }
           };

@@ -2,6 +2,7 @@ import { Notify, Dialog, Loading, LocalStorage } from "quasar";
 import { EventEmitter } from "events";
 import { i18n, changeLanguage } from "src/boot/i18n";
 import { appIpc } from "src/shims/electron-renderer";
+import ConfirmDialog from "components/confirm_dialog";
 
 const WS_RETRY_BASE_DELAY_MS = 1000;
 const WS_RETRY_MAX_DELAY_MS = 15000;
@@ -114,7 +115,7 @@ export class Gateway extends EventEmitter {
     });
 
     appIpc.on("confirmClose", () => {
-      this.confirmClose(i18n.t("dialog.exit.message"));
+      this.confirmClose(i18n.t("dialog.exit.question"));
     });
 
     appIpc.on("showQuitScreen", () => {
@@ -232,7 +233,7 @@ export class Gateway extends EventEmitter {
         Notify.create({
           type: "warning",
           timeout: 2000,
-          message: "Retrying backend connection..."
+          message: i18n.t("notification.warnings.retryingBackend")
         });
       }
 
@@ -245,7 +246,12 @@ export class Gateway extends EventEmitter {
         code: 2 // Loading config
       }
     });
-    this.send("core", "init");
+    // Tell the backend the UI language, for its native dialogs and
+    // notifications (later changes go through "set_language").
+    const lang = LocalStorage.has("language")
+      ? LocalStorage.getItem("language")
+      : "en-us";
+    this.send("core", "init", { lang });
   }
 
   confirmClose(msg, restart = false) {
@@ -280,17 +286,15 @@ export class Gateway extends EventEmitter {
 
     setTimeout(() => {
       Dialog.create({
-        title: i18n.t(`dialog.${key}.title`),
+        component: ConfirmDialog,
+        title: i18n.t(`dialog.${key}.heading`),
         message: msg,
-        class: "exit-confirm-dialog",
-        ok: {
-          label: i18n.t(`dialog.${key}.ok`),
-          color: key !== "exit" ? "primary" : "red"
-        },
-        cancel: {
-          label: i18n.t("dialog.buttons.cancel"),
-          color: "accent"
-        }
+        okLabel: i18n.t(`dialog.${key}.confirm`),
+        cancelLabel: i18n.t("dialog.buttons.cancel"),
+        icon: restart ? "restart" : "exit",
+        iconTone: restart ? "accent" : "danger",
+        okTone: restart ? "primary" : "danger",
+        okIcon: restart ? "restart-btn" : "exit"
       })
         .onOk(() => {
           this.closeDialog = false;
@@ -331,7 +335,21 @@ export class Gateway extends EventEmitter {
   }
 
   geti18n(key) {
-    return Array.isArray(key) ? i18n.t(...key) : i18n.t(key);
+    if (!Array.isArray(key)) return i18n.t(key);
+    const [path, rawParams, ...rest] = key;
+    let params = rawParams;
+    if (params && typeof params === "object") {
+      // allow params like { item: { i18n: "strings.x" } } to be translated
+      params = Object.fromEntries(
+        Object.entries(params).map(([k, v]) => [
+          k,
+          v && typeof v === "object" && typeof v.i18n === "string"
+            ? i18n.t(v.i18n)
+            : v
+        ])
+      );
+    }
+    return i18n.t(path, params, ...rest);
   }
 
   receive(message) {
@@ -358,11 +376,17 @@ export class Gateway extends EventEmitter {
       case "set_has_password":
         this.emit("has_password", decrypted_data.data);
         break;
+      case "set_password_valid":
+        this.emit("password_valid", decrypted_data.data);
+        break;
       case "set_valid_address":
         this.emit("validate_address", decrypted_data.data);
         break;
       case "set_decrypt_record_result":
         this.emit("decrypt_record_result", decrypted_data.data);
+        break;
+      case "set_master_node_unlock_result":
+        this.emit("master_node_unlock_result", decrypted_data.data);
         break;
       case "set_app_data":
         this.app.store.commit("gateway/set_app_data", decrypted_data.data);
@@ -491,7 +515,14 @@ export class Gateway extends EventEmitter {
       }
 
       case "show_loading":
-        Loading.show({ ...(decrypted_data.data || {}) });
+        {
+          const loadingData = { ...(decrypted_data.data || {}) };
+          if (loadingData.i18n) {
+            loadingData.message = this.geti18n(loadingData.i18n);
+            delete loadingData.i18n;
+          }
+          Loading.show(loadingData);
+        }
         break;
 
       case "hide_loading":

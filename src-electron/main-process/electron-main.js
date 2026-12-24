@@ -1,5 +1,6 @@
 import {
   app,
+  clipboard,
   ipcMain,
   BrowserWindow,
   Menu,
@@ -11,7 +12,8 @@ import {
 import { version, productName } from "../../package.json";
 import { Backend } from "./modules/backend";
 import { checkForUpdate } from "./auto-updater";
-import menuTemplate from "./menu";
+import buildMenuTemplate from "./menu";
+import { t, onLocaleChange, setLocale } from "./i18n";
 import isDev from "electron-is-dev";
 const portscanner = require("portscanner");
 const windowStateKeeper = require("electron-window-state");
@@ -156,9 +158,10 @@ function getContentSecurityPolicy() {
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     `style-src ${styleSrc.join(" ")}`,
-    // Currency icons only ever come from Changelly/QuickEx - see the
-    // matching hostname allowlist in currencyDropDown.vue's safeImageSrc().
-    "img-src 'self' data: https://changelly.com https://*.changelly.com https://quickex.io https://*.quickex.io",
+    // Every image is bundled with the app; currencyDropDown.vue draws letter
+    // badges instead of provider logos. If remote logos ever come back, add
+    // their hosts here together with a hostname check where they render.
+    "img-src 'self' data:",
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(" ")}`,
     "object-src 'none'",
@@ -181,6 +184,33 @@ function isAllowedWindowOpenUrl(url) {
   }
 }
 
+// Quasar's LocalStorage tags string values as "__q_strn|<value>".
+const QUASAR_STRING_PREFIX = "__q_strn|";
+
+// Applies the language the renderer saved (key "language") to the main
+// process, for dialogs shown before the backend WebSocket connects. Never
+// rejects: on any failure the current locale is kept. setLocale() ignores
+// anything that isn't a bundled locale code.
+function syncLocaleFromRenderer() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return Promise.resolve();
+  }
+  return mainWindow.webContents
+    .executeJavaScript('window.localStorage.getItem("language")')
+    .then(raw => {
+      if (typeof raw === "string") {
+        setLocale(
+          raw.startsWith(QUASAR_STRING_PREFIX)
+            ? raw.slice(QUASAR_STRING_PREFIX.length)
+            : raw
+        );
+      }
+    })
+    .catch(err => {
+      console.warn("Could not read UI language from renderer:", err.message);
+    });
+}
+
 function createWindow() {
   /**
    * Initial window options
@@ -198,7 +228,7 @@ function createWindow() {
     minWidth: 1200,
     minHeight: 650,
     title,
-    backgroundColor: "#1c1c26",
+    backgroundColor: "#0b0b0b",
     webPreferences: {
       nodeIntegration: false,
       nodeIntegrationInWorker: false,
@@ -268,9 +298,23 @@ function createWindow() {
     });
   });
 
-  mainWindow.webContents.on("did-finish-load", () => {
+  mainWindow.webContents.on("did-finish-load", async () => {
     // Set the title
     mainWindow.setTitle(title);
+
+    // The page loaded again (manual reload, or a dev hot-reload full refresh)
+    // while the previous backend still owns the port. Stop it so the fresh
+    // renderer gets a clean backend and token instead of the "port in use"
+    // error below, which left the app unusable.
+    if (backend) {
+      const previousBackend = backend;
+      backend = null;
+      try {
+        await previousBackend.quit();
+      } catch (err) {
+        console.error("Failed to stop previous backend on reload:", err);
+      }
+    }
 
     require("crypto").randomBytes(64, (err, buffer) => {
       // if err, then we may have to use insecure token generation perhaps
@@ -292,19 +336,28 @@ function createWindow() {
           startingToken = config.token;
           mainWindow.webContents.send("initialize", config);
         } else {
-          dialog.showMessageBox(
-            mainWindow,
-            {
-              title: "Startup error",
-              message: `Beldex Wallet is already open, or port ${config.port} is in use`,
-              type: "error",
-              buttons: ["ok"]
-            },
-            () => {
+          // The backend never starts here, so the renderer can't send its
+          // language over "core/init". Read it straight from the page's
+          // localStorage instead, so this dialog matches the UI language
+          // even on a first launch (no saved ui-locale.json yet).
+          // showMessageBox() returns a Promise and ignores a callback
+          // argument (since Electron 6), so quit once it settles - the old
+          // callback form never ran and left a blank window behind.
+          syncLocaleFromRenderer()
+            .then(() =>
+              dialog.showMessageBox(mainWindow, {
+                title: t("dialog.startupError.title"),
+                message: t("dialog.startupError.message", {
+                  port: config.port
+                }),
+                type: "error",
+                buttons: [t("dialog.buttons.ok")]
+              })
+            )
+            .then(() => {
               showConfirmClose = false;
               app.quit();
-            }
-          );
+            });
         }
       });
     });
@@ -348,6 +401,23 @@ ipcMain.handle("dialog:selectFile", async (event, options = {}) => {
 
 ipcMain.handle("dialog:selectDirectory", async (event, options = {}) => {
   return selectPath(options.title || "Select folder", "openDirectory");
+});
+
+// Paste buttons read the clipboard through here rather than the preload, so
+// page script cannot poll it: users copy seeds and keys through it. The
+// preload already requires a real click/keypress (navigator.userActivation);
+// this also requires the request to come from our own focused window.
+ipcMain.handle("clipboard:readText", event => {
+  if (
+    !mainWindow ||
+    mainWindow.isDestroyed() ||
+    event.sender !== mainWindow.webContents ||
+    event.senderFrame !== event.sender.mainFrame ||
+    !mainWindow.isFocused()
+  ) {
+    return "";
+  }
+  return clipboard.readText();
 });
 
 powerMonitor.on("suspend", () => {
@@ -394,8 +464,10 @@ app.on("ready", () => {
     }
   );
   if (process.platform === "darwin") {
-    const menu = Menu.buildFromTemplate(menuTemplate);
-    Menu.setApplicationMenu(menu);
+    const applyAppMenu = () =>
+      Menu.setApplicationMenu(Menu.buildFromTemplate(buildMenuTemplate()));
+    applyAppMenu();
+    onLocaleChange(applyAppMenu);
   }
   createWindow();
 });

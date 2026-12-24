@@ -1,130 +1,163 @@
 <template>
   <div class="bns-renew-input-form">
-    <div class="flex items-center back-btn-wrapper">
-      <q-btn
-        icon="arrow_circle_left"
-        color="white"
-        style="font-size: 24px; width: 50px; height: 50px"
-        flat
+    <div class="bns-update__head">
+      <button
+        type="button"
+        class="beldex-square-btn bns-update__back"
+        :aria-label="$t('buttons.back')"
         @click="onBackBtn()"
-      />
-      <div class="back-btn-label">{{ $t("buttons.bnsRenew") }}</div>
-    </div>
-    <div class="prices">
-      <span class="pricelabel">
-        <span class="bnsname ">BNS</span>
-        {{ $t("strings.bns.prices") }}
+      >
+        <span class="beldex-icon-btn__glyph">←</span>
+      </button>
+      <h3 class="bns-update__title">
+        {{ $t("buttons.renew") }}
+        <span
+          v-if="currentRecord && currentRecord.name"
+          class="bns-update__name"
+          >·
+          {{
+            currentRecord.name.endsWith(".bdx")
+              ? currentRecord.name
+              : currentRecord.name + ".bdx"
+          }}</span
+        >
+      </h3>
+      <span class="beldex-hint bns-update__hint">
+        <img src="~assets/icons/at-sign.svg" alt="" />
+        {{ $t("strings.bnsServiceHint") }}
       </span>
-      <section class="flex row no-wrap q-mt-xs q-gutter-sm">
-        <div
+    </div>
+    <div class="bns-form__block">
+      <span class="beldex-label">{{ $t("strings.bns.duration") }}</span>
+      <div class="bns-form__durations">
+        <button
           v-for="item in typeOptions"
           :key="item.type"
-          :class="[renewYear == item.value ? 'selected' : '']"
-          class="flex row tag items-center justify-between no-wrap"
+          type="button"
+          class="bns-form__duration"
+          :class="{ 'bns-form__duration--on': renewYear == item.value }"
           @click="renewYear = item.value"
         >
-          <div>{{ item.label }}</div>
-          <div class="amount">{{ item.amount }}</div>
-        </div>
-      </section>
+          <span class="bns-form__duration-label">{{
+            $t(item.labelKey, { count: item.count })
+          }}</span>
+          <span class="bns-form__duration-amount">{{ item.amount }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Name -->
-    <div class="col q-mt-sm">
-      <OxenField :label="$t('fieldLabels.name')" :disable="true">
+    <div class="bns-form__block">
+      <BeldexField :label="$t('fieldLabels.name')" disable-hover>
         <q-input
           v-model.trim="currentRecord.name"
-          :dark="theme == 'dark'"
+          dark
           maxlength="67"
           :placeholder="$t('placeholders.bnsName')"
-          :disable="true"
+          readonly
           borderless
           dense
           :suffix="'.bdx'"
         />
-      </OxenField>
+      </BeldexField>
     </div>
 
-    <div class="buttons-wrapper flex justify-center items-end q-mt-sm">
+    <div class="bns-renew__note">
+      <img src="~assets/icons/note-info.svg" alt="" />
+      <p>{{ $t("strings.bnsRenewExtendNote") }}</p>
+    </div>
+
+    <div class="beldex-form-actions">
       <q-btn
-        color="primary"
-        class="q-mt-lg q-ml-sm updation-btn"
+        class="beldex-btn"
+        unelevated
+        no-caps
         :disable="!is_ready"
         @click="handlePopup(currentRecord)"
       >
-        <img
-          src="../../assets/images/renew.svg"
-          alt="Update"
-          style="height: 24px; width: auto ;margin-right:5px;"
-        />
+        <img class="bns-renew__btn-icon" src="~assets/icons/renew.svg" alt="" />
         {{ $t("buttons.renew") }}
       </q-btn>
     </div>
 
-    <!--  ---------------------------------------confirm popup ------------------------------------------------->
-
+    <!-- Confirm renew -->
     <q-dialog v-model="confirmModal.open">
-      <q-card class="bnsConfirmmodal">
-        <q-card-section>
-          <div class="text-h6 text-center" style="font-weight: 600">
-            {{ $t("dialog.confirmRenew.title") }}
+      <!-- data-no-enter-submit: Enter must not press Renew here (see
+           boot/dialog-enter-submit.js); it spends BDX. -->
+      <q-card class="beldex-dialog bns-renew-confirm" data-no-enter-submit>
+        <div class="beldex-dialog__head">
+          <div class="beldex-dialog__icon">
+            <img src="~assets/icons/dialog-send.svg" alt="" />
           </div>
-        </q-card-section>
-
-        <q-card-section class="q-pt-none ownerDetails q-mx-lg q-pa-md">
-          <section>
-            <div class="tablewrapper flex row">
-              <div class="label">{{ $t("fieldLabels.name") }}</div>
-              <div class="content">{{ this.confirmModal.record.name }}.bdx</div>
-            </div>
-            <div class="tablewrapper flex row q-mt-md">
-              <div class="label">{{ $t("fieldLabels.year") }}</div>
-              <div class="address">
-                {{ renewYear }}
-              </div>
-            </div>
-            <div
-              v-if="this.confirmModal.record.owner"
-              class="tablewrapper flex row q-mt-md"
+          <div>
+            <h2 class="beldex-dialog__title">
+              {{ $t("dialog.confirmRenew.title") }}
+            </h2>
+          </div>
+        </div>
+        <div class="beldex-dialog__body">
+          <div class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("fieldLabels.name")
+            }}</span>
+            <span class="bns-confirm__value beldex-dialog__kv-value--strong"
+              >{{ confirmModal.record.name }}.bdx</span
             >
-              <div class="label">{{ $t("fieldLabels.owner") }}</div>
-              <div class="address">
-                {{ this.confirmModal.record.owner }}
-              </div>
-            </div>
-          </section>
-        </q-card-section>
-
-        <div class="buttons flex justify-center q-mt-sm q-mb-md">
+          </div>
+          <div class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("fieldLabels.year")
+            }}</span>
+            <span class="bns-confirm__value">{{ renewYear }}</span>
+          </div>
+          <div v-if="confirmModal.record.owner" class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("fieldLabels.owner")
+            }}</span>
+            <span class="bns-confirm__value bns-confirm__value--address">{{
+              confirmModal.record.owner
+            }}</span>
+          </div>
+        </div>
+        <div class="beldex-dialog__actions">
           <q-btn
             v-close-popup
-            class="q-mr-md"
-            color="accent"
+            class="beldex-btn beldex-btn--ghost"
+            unelevated
+            no-caps
             :label="$t('buttons.cancel')"
           />
           <q-btn
             v-close-popup
-            color="primary"
-            :label="$t('dialog.confirmRenew.ok')"
+            class="beldex-btn"
+            unelevated
+            no-caps
             @click="submit()"
-          />
+          >
+            <img
+              class="bns-renew__btn-icon"
+              src="~assets/icons/renew.svg"
+              alt=""
+            />
+            {{ $t("dialog.confirmRenew.ok") }}
+          </q-btn>
         </div>
       </q-card>
     </q-dialog>
-    <q-inner-loading :showing="bns_status.sending" :dark="theme == 'dark'">
-      <q-spinner color="primary" size="30" />
+    <q-inner-loading :showing="bns_status.sending" dark>
+      <beldex-spinner color="primary" size="30" />
     </q-inner-loading>
   </div>
 </template>
 <script>
 import { mapState } from "vuex";
-import OxenField from "components/oxen_field";
+import BeldexField from "components/beldex_field";
 import WalletPassword from "src/mixins/wallet_password";
 
 export default {
   name: "BNSRenew",
   components: {
-    OxenField
+    BeldexField
   },
 
   mixins: [WalletPassword],
@@ -141,24 +174,28 @@ export default {
   data() {
     let belnetOptions = [
       {
-        label: "1 yr",
+        labelKey: "strings.durationYear",
+        count: 1,
         value: "1y",
-        amount: "650 bdx"
+        amount: "650 BDX"
       },
       {
-        label: "2 yrs",
+        labelKey: "strings.durationYears",
+        count: 2,
         value: "2y",
-        amount: "1000 bdx"
+        amount: "1000 BDX"
       },
       {
-        label: "5 yrs",
+        labelKey: "strings.durationYears",
+        count: 5,
         value: "5y",
-        amount: "2000 bdx"
+        amount: "2000 BDX"
       },
       {
-        label: "10 yrs",
+        labelKey: "strings.durationYears",
+        count: 10,
         value: "10y",
-        amount: "4000 bdx"
+        amount: "4000 BDX"
       }
     ];
     let typeOptions = [...belnetOptions];
@@ -260,7 +297,7 @@ export default {
           password = password || "";
           this.$store.commit("gateway/set_bns_status", {
             code: 1,
-            message: "Sending renew mapping transaction",
+            message: this.$t("strings.progress.sendingRenewMapping"),
             sending: true
           });
           const params = {
@@ -280,61 +317,63 @@ export default {
 </script>
 
 <style lang="scss">
-.bns-renew-input-form {
-  // .bns-input {
-  height: calc(100vh - 430px);
-  overflow-y: auto;
+.beldex-app .bns-renew-input-form {
+  // Not positioned on purpose: the loading overlay should cover the whole
+  // .bns-page__main card, not just this form.
+  display: flex;
+  flex-direction: column;
+  gap: var(--beldex-space-5);
+  height: auto;
+  overflow-y: visible;
 
-  .buttons-wrapper {
-    height: calc(100vh - 752px);
-  }
-  .bnsname {
-    color: #20d030;
-  }
-  // }
-  .prices,
-  .idSelectorWrapper {
-    // oxen-navy
-    margin-top: 20px;
-    background-color: #32324a;
-    padding: 15px;
-    color: white;
-    border-radius: 10px;
+  .bns-renew__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    font-size: var(--beldex-text-sm);
+    line-height: 17px;
+    color: var(--beldex-text-muted);
+    border: 1px solid var(--beldex-border);
 
-    .selected {
-      border: 2px solid #00ad07;
-      background: #474764;
+    img {
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    p {
+      margin: 0;
     }
   }
-  .pricelabel {
-    font-weight: 600;
-    font-size: 16px;
-  }
-  .tag {
-    width: 23.7%;
-    height: 50px;
-    background-color: #40405d;
-    border-radius: 10px;
-    padding: 10px;
-    font-weight: 500;
-    border: 2px solid #32324a;
-    font-size: 12px;
-    cursor: pointer;
-    .amount {
-      background-color: #484866;
-      color: #20d030;
-      padding: 3px 5px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
+}
+
+// Long owner addresses wrap instead of widening the dialog.
+.beldex-app .beldex-dialog.bns-renew-confirm {
+  overflow-x: hidden;
+
+  .beldex-dialog__kv-label {
+    flex-shrink: 0;
   }
 
-  .idSelectorWrapper {
-    .selectionBox {
-      background-color: #474766;
-      border-radius: 10px;
-      border: 2px solid #474766;
-    }
+  .bns-confirm__value {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-all;
   }
+
+  // Cap the width so a 97-char address wraps onto three lines (~33 chars each).
+  .bns-confirm__value--address {
+    flex: 0 0 auto;
+    width: 34ch;
+    max-width: 100%;
+  }
+}
+
+// Shared by the form button and the (portaled) confirm dialog button.
+.beldex-app .bns-renew__btn-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
 }
 </style>

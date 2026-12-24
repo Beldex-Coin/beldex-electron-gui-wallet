@@ -45,9 +45,11 @@ export default {
       tx_list: []
     },
     address_list: {
+      primary: [],
       used: [],
       unused: [],
-      address_book: []
+      address_book: [],
+      address_book_starred: []
     },
     bnsRecords: [],
     isRPCSyncing: false

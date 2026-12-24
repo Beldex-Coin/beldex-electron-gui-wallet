@@ -10,107 +10,85 @@
       :disable-submit-button="disable_submit_button"
       @onSubmit="onSubmit"
       @onClear="onClear"
+      @onSummary="onSummary"
     />
+    <!-- Confirm purchase -->
     <q-dialog v-model="confirmModal.open">
-      <q-card class="bnsConfirmmodal">
-        <q-card-section>
-          <div class="text-h6 text-center" style="font-weight: 600;">
-            {{ $t("dialog.confirmPurchase.title") }}
+      <!-- data-no-enter-submit: Enter must not press Pay here (see
+           boot/dialog-enter-submit.js); it spends BDX. -->
+      <q-card class="beldex-dialog bns-confirm" data-no-enter-submit>
+        <div class="beldex-dialog__head">
+          <div class="beldex-dialog__icon">
+            <img src="~assets/icons/dialog-tag.svg" alt="" />
           </div>
-        </q-card-section>
-
-        <q-card-section class="q-pt-none ownerDetails q-mx-lg q-pa-md">
-          <section>
-            <div class="tablewrapper flex row">
-              <div class="label">{{ $t("fieldLabels.name") }}</div>
-              <div class="content">{{ this.confirmModal.record.name }}</div>
-            </div>
-
-            <div class="tablewrapper flex row q-mt-md">
-              <div class="label">{{ $t("fieldLabels.year") }}</div>
-              <div class="yearscontent">
-                {{ yearvalidate(this.confirmModal.record.years) }}
-              </div>
-            </div>
-
-            <div
-              v-if="this.confirmModal.record.owner"
-              class="tablewrapper flex row q-mt-md"
+          <div>
+            <h2 class="beldex-dialog__title">
+              {{ $t("dialog.confirmPurchase.title") }}
+            </h2>
+            <p class="beldex-dialog__subtitle">
+              {{ $t("dialog.confirmPurchase.message") }}
+            </p>
+          </div>
+        </div>
+        <div class="bns-confirm__details">
+          <div class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("fieldLabels.name")
+            }}</span>
+            <span class="bns-confirm__value bns-confirm__value--accent">{{
+              confirmModal.record.name
+            }}</span>
+          </div>
+          <div class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("strings.bns.duration")
+            }}</span>
+            <span class="bns-confirm__value">{{
+              confirmModal.summary.duration
+            }}</span>
+          </div>
+          <div
+            v-for="row in confirmRows"
+            :key="row.label"
+            class="beldex-dialog__kv"
+          >
+            <span class="beldex-dialog__kv-label">{{ row.label }}</span>
+            <span class="bns-confirm__value" :title="row.value">{{
+              shorten(row.value)
+            }}</span>
+          </div>
+          <div class="beldex-dialog__kv">
+            <span class="beldex-dialog__kv-label">{{
+              $t("strings.total")
+            }}</span>
+            <span class="bns-confirm__value beldex-dialog__kv-value--strong"
+              >{{ confirmModal.summary.price }} BDX</span
             >
-              <div class="label">{{ $t("fieldLabels.owner") }}</div>
-              <div class="address">
-                {{ this.confirmModal.record.owner }}
-              </div>
-            </div>
-            <!-- <div
-              v-if="this.confirmModal.backup_owner"
-              class="tablewrapper flex row q-mt-md"
-            >
-              <div class="label">Backup Owner</div>
-              <div class="address">
-                {{ this.confirmModal.record.backup_owner }}
-              </div>
-            </div> -->
-          </section>
-        </q-card-section>
-        <q-card-section class="q-pt-none ownerDetails q-mx-lg q-my-md q-pa-md">
-          <section>
-            <div
-              v-if="this.confirmModal.record.value_wallet"
-              class="tablewrapper flex row"
-            >
-              <div class="label">{{ $t("fieldLabels.address") }}</div>
-              <div class="address">
-                {{ this.confirmModal.record.value_wallet }}
-              </div>
-            </div>
-            <div
-              v-if="this.confirmModal.record.value_bchat"
-              class="tablewrapper flex row q-mt-md"
-            >
-              <div class="label">BChat ID</div>
-              <div class="address">
-                {{ this.confirmModal.record.value_bchat }}
-              </div>
-            </div>
-            <div
-              v-if="this.confirmModal.record.value_belnet"
-              class="tablewrapper flex row q-mt-md"
-            >
-              <div class="label">Belnet ID</div>
-              <div class="address">
-                {{ this.confirmModal.record.value_belnet }}
-              </div>
-            </div>
-            <div
-              v-if="this.confirmModal.record.value_eth_addr"
-              class="tablewrapper flex row q-mt-md"
-            >
-              <div class="label">ETH</div>
-              <div class="address">
-                {{ this.confirmModal.record.value_eth_addr }}
-              </div>
-            </div>
-          </section>
-        </q-card-section>
-        <div class="buttons flex justify-center q-mt-sm q-mb-md">
+          </div>
+        </div>
+        <div class="beldex-dialog__actions">
           <q-btn
             v-close-popup
-            class="q-mr-md"
-            color="accent"
+            class="beldex-btn beldex-btn--ghost bns-confirm__cancel"
+            unelevated
+            no-caps
             :label="$t('buttons.cancel')"
           />
           <q-btn
             v-close-popup
-            color="primary"
-            :label="$t('dialog.confirmPurchase.ok')"
+            class="beldex-btn bns-confirm__pay"
+            unelevated
+            no-caps
             @click="purchase()"
-          />
+          >
+            <img src="~assets/icons/btn-check.svg" alt="" />
+            {{ $t("dialog.confirmPurchase.ok") }}
+          </q-btn>
         </div>
       </q-card>
     </q-dialog>
-    <q-inner-loading :showing="bns_status.sending" :dark="theme == 'dark'">
-      <q-spinner color="primary" size="30" />
+    <q-inner-loading :showing="bns_status.sending" dark>
+      <beldex-spinner color="primary" size="30" />
     </q-inner-loading>
   </div>
 </template>
@@ -131,9 +109,11 @@ export default {
     return {
       updating: false,
       renewing: false,
+      summary: {},
       confirmModal: {
         open: false,
-        record: ""
+        record: "",
+        summary: {}
       }
     };
   },
@@ -153,6 +133,27 @@ export default {
         label = "buttons.renew";
       }
       return this.$t(label);
+    },
+    // Optional record fields, shown only when filled in.
+    confirmRows() {
+      const record = this.confirmModal.record || {};
+      return [
+        { label: this.$t("fieldLabels.owner"), value: record.owner },
+        {
+          label: this.$t("fieldLabels.backupOwner"),
+          value: record.backup_owner
+        },
+        { label: this.$t("fieldLabels.address"), value: record.value_wallet },
+        {
+          label: this.$t("fieldLabels.bchatIdTitle"),
+          value: record.value_bchat
+        },
+        {
+          label: this.$t("fieldLabels.belnetId"),
+          value: record.value_belnet
+        },
+        { label: this.$t("fieldLabels.eth"), value: record.value_eth_addr }
+      ].filter(row => row.value);
     }
   }),
 
@@ -198,11 +199,15 @@ export default {
       };
       this.$refs.form.setRecord(renewRecord);
     },
-    yearvalidate(year) {
-      let content = year && year.slice(0, year.indexOf("y"));
-      return content && content > 1
-        ? content + " years"
-        : content + " " + this.$t("fieldLabels.year");
+    onSummary(summary) {
+      this.summary = summary;
+      this.$emit("onSummary", summary);
+    },
+    // Middle-ellipsis long keys/addresses; the full value is in the title.
+    shorten(value) {
+      return value.length > 28
+        ? value.slice(0, 20) + "…" + value.slice(-7)
+        : value;
     },
     onSubmit(record) {
       if (this.updating) {
@@ -213,7 +218,8 @@ export default {
         this.confirmModal = {
           ...this.confirmModal,
           open: true,
-          record: record
+          record: record,
+          summary: this.summary
         };
       }
     },
@@ -245,7 +251,7 @@ export default {
           password = password || "";
           this.$store.commit("gateway/set_bns_status", {
             code: 1,
-            message: "Sending transaction",
+            message: this.$t("strings.progress.sendingTransaction"),
             sending: true
           });
           const bns = objectAssignDeep.noMutate(updatedRecord, {
@@ -276,14 +282,19 @@ export default {
           password = password || "";
           this.$store.commit("gateway/set_bns_status", {
             code: 1,
-            message: "Sending transaction",
+            message: this.$t("strings.progress.sendingTransaction"),
             sending: true
           });
           const bns = objectAssignDeep.noMutate(record, {
             password
           });
           this.$gateway.send("wallet", "purchase_bns", bns);
-          this.confirmModal = { ...this.confirmModal, open: false, record: "" };
+          this.confirmModal = {
+            ...this.confirmModal,
+            open: false,
+            record: "",
+            summary: {}
+          };
         })
         .onDismiss(() => {})
         .onCancel(() => {});
@@ -305,7 +316,7 @@ export default {
           password = password || "";
           this.$store.commit("gateway/set_bns_status", {
             code: 1,
-            message: "Sending renew mapping transaction",
+            message: this.$t("strings.progress.sendingRenewMapping"),
             sending: true
           });
           const params = {
@@ -323,44 +334,45 @@ export default {
 </script>
 
 <style lang="scss">
-.bnsConfirmmodal {
-  width: unset !important;
-  max-width: 80vw !important;
-  background-color: #242433;
-  border-radius: 15px !important;
-  color: #fff;
-  .buttons {
-    .q-btn {
-      height: 45px;
+.beldex-app .beldex-dialog.bns-confirm {
+  width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--beldex-space-7);
+
+  .bns-confirm__details {
+    margin-top: var(--beldex-space-5);
+    line-height: 16px;
+  }
+
+  .bns-confirm__value {
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--accent {
+      color: var(--beldex-accent);
     }
   }
-  .ownerDetails {
-    background-color: #32324a;
-    border-radius: 10px !important;
 
-    .tablewrapper {
-      padding-bottom: 5px;
-      border-bottom: 1px solid #41415b;
+  .beldex-dialog__actions .bns-confirm__cancel {
+    font-family: var(--beldex-font-mono);
+    font-weight: 700;
+  }
 
-      .label {
-        width: 120px;
-        font-weight: 600;
-        font-size: 14px;
-      }
-      .content {
-        font-weight: 700;
-        color: #20d030;
-        font-size: 16px;
-      }
-      .yearscontent {
-        font-weight: 500;
-        color: #fff;
-        font-size: 16px;
-      }
-      .address {
-        color: #afafbe;
-        font-weight: 400;
-      }
+  .beldex-dialog__actions .bns-confirm__pay {
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+
+    .q-btn__content {
+      gap: var(--beldex-space-2);
+    }
+
+    img {
+      width: 14px;
+      height: 14px;
     }
   }
 }
