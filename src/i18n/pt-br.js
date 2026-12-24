@@ -1328,6 +1328,7 @@ export default {
       pasteContractHint:
         "Dica: cole o endereço do contrato para encontrar um token.",
       primaryAccount: "Conta principal",
+      usePrimaryAccount: "Usar conta principal",
       quickExchange: "Troca rápida",
       quickExchangeLead:
         "Selecionamos a melhor oferta disponível para o seu par. Revise e continue.",

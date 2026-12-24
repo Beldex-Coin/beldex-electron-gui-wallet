@@ -204,7 +204,6 @@ import { clipboard } from "src/shims/electron-renderer";
 import moment from "moment";
 import { mapState } from "vuex";
 import lottie from "lottie-web/build/player/lottie_light";
-import confettiAnimation from "src/assets/animations/swap-completed-confetti.json";
 
 // Orders already celebrated this session, so remounting the screen
 // (tab switch, going back) doesn't replay the confetti.
@@ -275,6 +274,8 @@ export default {
   },
 
   beforeDestroy() {
+    // Stops an animation that is still loading from starting.
+    this.isLeaving = true;
     if (this.confettiPlayer) {
       this.confettiPlayer.destroy();
       this.confettiPlayer = null;
@@ -284,11 +285,23 @@ export default {
 
   methods: {
     // One-shot celebration over the page; skipped when the OS asks for less motion.
-    playConfetti() {
+    // The animation is large, so it is only loaded when it is about to play.
+    async playConfetti() {
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      if (reducedMotion || !this.$refs.confettiArea) return;
+      if (reducedMotion) return;
+      let confettiAnimation;
+      try {
+        ({ default: confettiAnimation } = await import(
+          /* webpackChunkName: "swap-confetti" */ "src/assets/animations/swap-completed-confetti.json"
+        ));
+      } catch (loadError) {
+        // Decoration only: the completed screen works without it.
+        console.warn("Could not load the confetti animation", loadError);
+        return;
+      }
+      if (this.isLeaving || !this.$refs.confettiArea) return;
       this.confettiPlayer = lottie.loadAnimation({
         container: this.$refs.confettiArea,
         renderer: "svg",

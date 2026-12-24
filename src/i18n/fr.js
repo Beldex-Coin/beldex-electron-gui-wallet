@@ -1364,6 +1364,7 @@ export default {
       pasteContractHint:
         "Astuce : collez une adresse de contrat pour trouver un jeton.",
       primaryAccount: "Compte principal",
+      usePrimaryAccount: "Utiliser le compte principal",
       quickExchange: "Échange rapide",
       quickExchangeLead:
         "Nous avons sélectionné la meilleure offre disponible pour votre paire. Vérifiez les détails et poursuivez.",

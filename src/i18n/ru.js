@@ -1330,6 +1330,7 @@ export default {
       partnerTermsUnavailable: "Условия партнёра недоступны",
       pasteContractHint: "Совет: вставьте адрес контракта, чтобы найти токен.",
       primaryAccount: "Основной счет",
+      usePrimaryAccount: "Использовать основной счет",
       quickExchange: "Быстрый обмен",
       quickExchangeLead:
         "Мы подобрали лучшее из доступных предложений для вашей пары. Ознакомьтесь с ним и продолжите.",

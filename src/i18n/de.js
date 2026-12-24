@@ -1356,6 +1356,7 @@ export default {
       pasteContractHint:
         "Tipp: Fügen Sie eine Vertragsadresse ein, um ein Token zu finden.",
       primaryAccount: "Hauptkonto",
+      usePrimaryAccount: "Hauptkonto verwenden",
       quickExchange: "Schneller Tausch",
       quickExchangeLead:
         "Wir haben das beste verfügbare Angebot für Ihr Währungspaar ausgewählt. Bitte überprüfen Sie es und fahren Sie fort.",
