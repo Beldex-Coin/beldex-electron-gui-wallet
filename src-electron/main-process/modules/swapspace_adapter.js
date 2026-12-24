@@ -7,6 +7,7 @@
 import axios from "axios";
 import dotenv from "dotenv";
 import { app } from "electron";
+import { isIP } from "net";
 import {
   normalizeSwapspaceCurrencyList,
   normalizeSwapspacePartners,
@@ -19,8 +20,6 @@ import {
 
 dotenv.config();
 
-// Requests go to our own swapspace-proxy, which holds the SwapSpace API key.
-// The app only holds the proxy's app token and sends it in the X-Api-Token header.
 const REQUEST_TIMEOUT_MS = 15000;
 // Currencies and partners change rarely; the API key's rate limit is shared
 // by every install (250 requests per endpoint per 5 minutes).
@@ -35,11 +34,6 @@ let partnerCache = null;
 let lastOffers = { pairKey: "", offers: [] };
 let rateLimitedUntil = 0;
 
-function getProxyUrl() {
-  const configuredUrl = (process.env.SWAPSPACE_PROXY_URL || "").trim();
-  return configuredUrl.replace(/\/+$/, "");
-}
-
 // For tests: forget cached lists, offers and any rate-limit back-off.
 export function clearSwapspaceCache() {
   currencyCache = null;
@@ -48,13 +42,23 @@ export function clearSwapspaceCache() {
   rateLimitedUntil = 0;
 }
 
+function getApiUrl() {
+  const configuredUrl = (process.env.SWAPSPACE_BASE_URL || "").trim();
+  return configuredUrl.replace(/\/+$/, "");
+}
+
+function getIpLookupUrl() {
+  const configuredUrl = (process.env.IP_LOOKUP_URL || "").trim();
+  return configuredUrl;
+}
+
 function getRequestConfig() {
   return {
     timeout: REQUEST_TIMEOUT_MS,
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      "X-Api-Token": process.env.SWAPSPACE_PROXY_APP_TOKEN || ""
+      Authorization: process.env.SWAPSPACE_AUTH_KEY || ""
     }
   };
 }
@@ -75,12 +79,26 @@ function getProviderUnavailableResult(method) {
 }
 
 async function requestApi(httpMethod, path, body) {
-  const url = `${getProxyUrl()}${path}`;
+  const url = `${getApiUrl()}${path}`;
   const requestConfig = getRequestConfig();
   if (httpMethod === "post") {
     return axios.post(url, body, requestConfig);
   }
   return axios.get(url, requestConfig);
+}
+
+/** The user's public IP, or "" when it can't be looked up. Never log it. */
+async function getPublicIp() {
+  try {
+    const response = await axios.get(getIpLookupUrl(), {
+      timeout: REQUEST_TIMEOUT_MS
+    });
+    const publicIp = String(response.data?.ip || "");
+    return isIP(publicIp) ? publicIp : "";
+  } catch (lookupError) {
+    console.error("[swapspace_adapter] error: public IP lookup failed");
+    return "";
+  }
 }
 
 function getCurrencyCode(details, fallback) {
@@ -125,16 +143,11 @@ function getMinMaxHint(pairQuery) {
 
 function handleError(method, requestError, pairQuery) {
   const httpStatus = requestError?.response?.status;
-  const responseData = requestError?.response?.data || {};
-  // swapspace-proxy wraps SwapSpace's error body as { error, details }.
-  const errorData =
-    responseData.details && typeof responseData.details === "object"
-      ? responseData.details
-      : responseData;
+  const errorData = requestError?.response?.data || {};
   const errorCode = errorData.errorCode || "";
   const errorMessage =
     errorData.message ||
-    responseData.error ||
+    errorData.error ||
     requestError?.message ||
     "Unknown error";
 
@@ -402,7 +415,7 @@ export async function validateAddress(params) {
   }
 }
 
-function buildCreateBody(params) {
+function buildCreateBody(params, userIp) {
   const body = {
     partner: params.partner,
     fromCurrency: String(params.from || "").toLowerCase(),
@@ -410,25 +423,20 @@ function buildCreateBody(params) {
     toCurrency: String(params.to || "").toLowerCase(),
     toNetwork: String(params.networkTo || "").toLowerCase(),
     amount: String(params.amountFrom),
-    // The proxy validates addressTo but forwards the body unchanged, and
-    // SwapSpace reads address, so both carry the same value.
-    addressTo: params.address,
     address: params.address,
     fixed: Boolean(params.fixed),
     direction: "direct",
     routingType: "public",
+    userIp,
     userAgent: `BeldexElectronWallet/${app.getVersion()}`,
     userTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     userAcceptLanguage: app.getLocale()
   };
-  // The refund field is SwapSpace's own name, refund: the proxy ignores refundAddress.
+  // SwapSpace's own name for the refund address is refund.
   // An extraId the partner doesn't need fails with no_extra_id_needed, so
   // optional fields go in only when they have a value.
   if (params.rateId) body.rateId = params.rateId;
-  if (params.extraId) {
-    body.extraIdTo = params.extraId;
-    body.extraId = params.extraId;
-  }
+  if (params.extraId) body.extraId = params.extraId;
   if (params.refundAddress) body.refund = params.refundAddress;
   if (params.refundExtraId) body.refundExtraId = params.refundExtraId;
   return body;
@@ -439,11 +447,13 @@ export async function createTransaction(params) {
   const method = "createTransaction";
   if (isRateLimited()) return getProviderUnavailableResult(method);
   const pairQuery = buildPairQuery(params);
+  const userIp = await getPublicIp();
+  if (!userIp) return getProviderUnavailableResult(method);
   try {
     const response = await requestApi(
       "post",
       "/exchange",
-      buildCreateBody(params)
+      buildCreateBody(params, userIp)
     );
     const result = normalizeSwapspaceExchange(response.data);
     // The order screen shows the partner; fall back to the one the user picked.

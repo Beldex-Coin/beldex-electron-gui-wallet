@@ -46,10 +46,13 @@ registerHooks({
   }
 });
 
-const TEST_APP_TOKEN = "test-proxy-app-token-9f8e7d";
-const PROXY_URL = "http://localhost:4000/api";
-process.env.SWAPSPACE_PROXY_URL = PROXY_URL;
-process.env.SWAPSPACE_PROXY_APP_TOKEN = TEST_APP_TOKEN;
+const TEST_API_KEY = "test-api-key-9f8e7d";
+const API_URL = "https://api.swapspace.co/api/v2";
+const IP_LOOKUP_URL = "https://ip-lookup.example.test";
+const TEST_PUBLIC_IP = "203.0.113.7";
+process.env.SWAPSPACE_AUTH_KEY = TEST_API_KEY;
+process.env.SWAPSPACE_BASE_URL = API_URL;
+process.env.IP_LOOKUP_URL = IP_LOOKUP_URL;
 
 const readFixture = fileName =>
   JSON.parse(
@@ -63,11 +66,18 @@ const partnersFixture = readFixture("partners.json");
 // Each test sets `routes`: a function from (httpMethod, path) to a response
 // ({data}) or a thrown API error ({status, data}).
 const requests = [];
+// The public IP lookup is a different service, so it is recorded on its own.
+const ipLookups = [];
+let ipLookupReply = () => ({ ip: TEST_PUBLIC_IP });
 let routes = () => ({ data: [] });
 globalThis.__axiosStub = {
   async handle(httpMethod, url, body, config) {
+    if (url === IP_LOOKUP_URL) {
+      ipLookups.push({ httpMethod, url, config });
+      return { status: 200, data: ipLookupReply() };
+    }
     requests.push({ httpMethod, url, body, config });
-    const path = url.replace(PROXY_URL, "");
+    const path = url.replace(API_URL, "");
     const reply = routes(httpMethod, path, body);
     if (reply.status && reply.status >= 400) {
       const requestError = new Error(`Request failed with ${reply.status}`);
@@ -109,6 +119,7 @@ const createParams = {
   refundExtraId: ""
 };
 const USER_FIELDS = [
+  "userIp",
   "userAgent",
   "userTimezone",
   "userAcceptLanguage"
@@ -116,6 +127,8 @@ const USER_FIELDS = [
 
 beforeEach(() => {
   requests.length = 0;
+  ipLookups.length = 0;
+  ipLookupReply = () => ({ ip: TEST_PUBLIC_IP });
   swapspaceAdapter.clearSwapspaceCache();
   routes = (httpMethod, path) => {
     if (path.startsWith("/amounts/best")) return { data: amountsFixtureS2[0] };
@@ -137,13 +150,13 @@ describe("requests", () => {
     assert.equal(response.status, true);
     assert.equal(
       requests[0].url,
-      `${PROXY_URL}/amounts?fromCurrency=bnb&fromNetwork=bnb&toCurrency=bdx&toNetwork=bdx&amount=10`
+      `${API_URL}/amounts?fromCurrency=bnb&fromNetwork=bnb&toCurrency=bdx&toNetwork=bdx&amount=10`
     );
     assert.equal(response.result[0].partner, "exolix");
     assert.equal(response.result[0].available, true);
   });
 
-  test("every request carries the X-Api-Token header", async () => {
+  test("every request carries the API key", async () => {
     await swapspaceAdapter.getCurrenciesFull();
     await swapspaceAdapter.getPartners();
     await swapspaceAdapter.getOffers({
@@ -160,8 +173,7 @@ describe("requests", () => {
     await swapspaceAdapter.createTransaction(createParams);
     assert.equal(requests.length, 6);
     for (const request of requests) {
-      assert.equal(request.config.headers["X-Api-Token"], TEST_APP_TOKEN);
-      assert.equal(request.config.headers.Authorization, undefined);
+      assert.equal(request.config.headers.Authorization, TEST_API_KEY);
       assert.equal(request.config.timeout, 15000);
     }
   });
@@ -281,7 +293,7 @@ describe("create", () => {
       "toNetwork",
       "amount",
       "address",
-      "addressTo",
+      "userIp",
       "fixed"
     ]) {
       assert.ok(field in body, `missing ${field}`);
@@ -295,6 +307,7 @@ describe("create", () => {
     assert.equal(body.routingType, "public");
     for (const field of [
       "rateId",
+      "addressTo",
       "extraIdTo",
       "extraId",
       "refund",
@@ -318,11 +331,43 @@ describe("create", () => {
     assert.equal(body.fixed, true);
     assert.equal(body.rateId, "rate-1");
     assert.equal(body.extraId, "123");
-    assert.equal(body.extraIdTo, "123");
     assert.equal(body.refund, "0x8125b0462b054f21af4f54F8F9e34Ea9706Ab148");
     assert.equal(body.refundExtraId, "9");
   });
+});
 
+describe("user IP", () => {
+  test("create sends the looked-up public IP", async () => {
+    await swapspaceAdapter.createTransaction(createParams);
+    assert.equal(requests[0].body.userIp, TEST_PUBLIC_IP);
+    // The lookup service must not see the API key.
+    assert.equal(ipLookups[0].config.headers, undefined);
+  });
+
+  test("only create looks the IP up", async () => {
+    await swapspaceAdapter.getPartners();
+    await swapspaceAdapter.getTransactionStatus({ id: "ThmyZ7bHLfMc" });
+    assert.equal(ipLookups.length, 0);
+  });
+
+  test("no usable IP: fails without creating an exchange", async () => {
+    for (const reply of [
+      () => ({}),
+      () => ({ ip: "<html>" }),
+      () => {
+        throw new Error("offline");
+      }
+    ]) {
+      ipLookupReply = reply;
+      const response = await swapspaceAdapter.createTransaction(createParams);
+      assert.equal(response.status, false);
+      assert.equal(
+        response.error.i18n,
+        "notification.errors.swapProviderUnavailable"
+      );
+    }
+    assert.equal(requests.length, 0);
+  });
 });
 
 describe("errors", () => {
@@ -344,22 +389,11 @@ describe("errors", () => {
     [404, { statusCode: 404, message: "No offer found" }, "swapNoOffers"],
     [404, { errorCode: "entity_not_found", message: "x" }, "swapNoOffers"],
     [422, { errorCode: "expired_fixed_rate" }, "swapRateExpired"],
-    [422, { errorCode: "invalid_rate_id" }, "swapRateExpired"],
-    [
-      422,
-      { error: "x", details: { errorCode: "expired_fixed_rate" } },
-      "swapRateExpired"
-    ],
-    [
-      403,
-      { error: "x", details: { errorCode: "forbidden_country" } },
-      "swapForbidden"
-    ]
+    [422, { errorCode: "invalid_rate_id" }, "swapRateExpired"]
   ];
   for (const [status, data, i18nKey] of cases) {
     test(`${status} ${data.errorCode ||
-      data.message ||
-      data.details.errorCode} → ${i18nKey}`, async () => {
+      data.message} → ${i18nKey}`, async () => {
       failWith(status, data);
       const response = await swapspaceAdapter.createTransaction(createParams);
       assert.equal(response.status, false);
@@ -426,6 +460,6 @@ describe("errors", () => {
     await swapspaceAdapter.createTransaction(createParams);
     const logged = JSON.stringify(consoleArguments);
     assert.ok(consoleArguments.length > 0);
-    assert.ok(!logged.includes(TEST_APP_TOKEN));
+    assert.ok(!logged.includes(TEST_API_KEY));
   });
 });
