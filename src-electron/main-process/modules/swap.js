@@ -1,14 +1,16 @@
 import { SwapTxnHistory } from "./swap_transaction_history.js";
 import * as changellyAdapter from "./changelly_adapter.js";
 import * as quickexAdapter from "./quickex_adapter.js";
-import { swapExchangeList } from "../config/config.js";
+import * as swapspaceAdapter from "./swapspace_adapter.js";
+import { normalizeSwapspaceExchange } from "./swapspace_mappers.js";
+import { swapExchangeList, getDefaultSwapExchange } from "../config/config.js";
 
 export class Swap {
   constructor(backend) {
     this.backend = backend;
     this.swapTxnHistory = new SwapTxnHistory(this);
     this.wallet_state = { open: false };
-    this.activeExchange = "changelly";
+    this.activeExchange = getDefaultSwapExchange();
   }
 
   sendGateway(method, data) {
@@ -41,12 +43,22 @@ export class Swap {
         return this.getTransactionHistory(params);
       case "transaction_status":
         return this.getTransactionStatus(params);
+      case "offer_list":
+        return this.getOfferList(params);
+      case "partner_list":
+        return this.getPartnerList();
       default:
         break;
     }
   }
 
   async _selectExchange(params = {}) {
+    // The Swapspace tab always uses SwapSpace; it is never picked
+    // automatically for the Exchange tab.
+    if (params?.exchange === "swapspace" && swapExchangeList.swapspace) {
+      return this._selectSwapspace();
+    }
+
     const hasBdxPair = result =>
       Array.isArray(result) &&
       result.some(
@@ -85,8 +97,44 @@ export class Swap {
     };
   }
 
+  async _selectSwapspace() {
+    const swapspaceResult = await swapspaceAdapter.getCurrenciesFull();
+    // The wallet side must be native BDX: BEP20 BDX would pay out to an
+    // address this wallet can't receive on.
+    const hasNativeBdx =
+      Array.isArray(swapspaceResult?.result) &&
+      swapspaceResult.result.some(
+        currency =>
+          currency.ticker === "bdx" &&
+          currency.protocol === "bdx" &&
+          currency.enabled
+      );
+    this.activeExchange = "swapspace";
+    this.sendGateway("set_activeExchange", "swapspace");
+    if (!swapspaceResult?.status || !hasNativeBdx) {
+      console.warn("[Swap] Native BDX not available on SwapSpace.");
+      return {
+        exchange: "swapspace",
+        currencyList: { status: false, result: [] }
+      };
+    }
+    return { exchange: "swapspace", currencyList: swapspaceResult };
+  }
+
   _adapter(exchange) {
+    if (exchange === "swapspace") return swapspaceAdapter;
     return exchange === "quickex" ? quickexAdapter : changellyAdapter;
+  }
+
+  async getOfferList(params = {}) {
+    const data = await swapspaceAdapter.getOffers(params);
+    data.exchange_type = "swapspace";
+    this.sendGateway("set_swapOffers", data);
+  }
+
+  async getPartnerList() {
+    const data = await swapspaceAdapter.getPartners();
+    this.sendGateway("set_swapPartners", data);
   }
 
   async _callAdapter(method, params, exchangeOverride) {
@@ -254,7 +302,8 @@ export class Swap {
       walletAddress,
       page: requestedPage = 1,
       pageSize: requestedPageSize = 7,
-      isCsvExport = false
+      isCsvExport = false,
+      statusFilter = "all"
     } = params;
 
     if (!walletAddress) {
@@ -274,13 +323,17 @@ export class Swap {
     let totalCount = 0;
 
     if (isCsvExport) {
-      rawRows = this.swapTxnHistory.getOrderHistory(walletAddress);
+      rawRows = this.swapTxnHistory.getOrderHistory(
+        walletAddress,
+        statusFilter
+      );
       totalCount = rawRows.length;
     } else {
       const paginatedResult = this.swapTxnHistory.getPaginatedOrderHistory(
         walletAddress,
         page,
-        pageSize
+        pageSize,
+        statusFilter
       );
       rawRows = paginatedResult.transactions;
       totalCount = paginatedResult.totalCount;
@@ -290,6 +343,11 @@ export class Swap {
     const sendMeta = () =>
       this.sendGateway("set_txnHistoryMeta", {
         totalCount,
+        // Unfiltered total, so the header can keep showing every swap
+        overallCount:
+          statusFilter === "all"
+            ? totalCount
+            : this.swapTxnHistory.getTotalOrderCount(walletAddress),
         totalPages,
         page,
         pageSize
@@ -326,6 +384,16 @@ export class Swap {
       let moneyReceived = null;
       let payinHash = row.payin_address_memo || "";
       let payoutHash = row.payout_address_memo || "";
+      let payoutHashLink = "";
+      let partner = row.partner || "";
+
+      if (row.exchange === "swapspace" && rawResp?.from) {
+        const swapspaceDetails = normalizeSwapspaceExchange(rawResp);
+        payinHash = swapspaceDetails.payinHash;
+        payoutHash = swapspaceDetails.payoutHash;
+        payoutHashLink = swapspaceDetails.payoutHashLink;
+        partner = partner || swapspaceDetails.partner;
+      }
 
       if (isQuickex && rawResp) {
         const deposit =
@@ -390,7 +458,8 @@ export class Swap {
         moneyReceived,
         payinHash,
         payoutHash,
-        payoutHashLink: payoutHash,
+        payoutHashLink: payoutHashLink || payoutHash,
+        partner,
         privacySwap: row.swap_type === "privacy",
         exchange_type: row.exchange || "changelly",
         blockchainFrom: row.blockchain_from || null,
@@ -426,7 +495,7 @@ export class Swap {
     if (!exchange) exchange = this.activeExchange;
 
     const method =
-      exchange === "quickex" ? "getTransactionStatus" : "getTransactions";
+      exchange === "changelly" ? "getTransactions" : "getTransactionStatus";
     const data = await this._callAdapter(method, params, exchange);
     if (data) data.exchange_type = exchange;
 

@@ -27,13 +27,26 @@ const whitelistedEnv = {
     envVars.CHANGELLY_PRIVACY_SWAP_PRIVATE_KEY || "",
   QUICKEX_SWAP_PUPLIC_KEY: envVars.QUICKEX_SWAP_PUPLIC_KEY || "",
   QUICKEX_SWAP_SECRET_KEY: envVars.QUICKEX_SWAP_SECRET_KEY || "",
-  QUICKEX_REFERRER_ID: envVars.QUICKEX_REFERRER_ID || ""
+  QUICKEX_REFERRER_ID: envVars.QUICKEX_REFERRER_ID || "",
+  SWAPSPACE_AUTH_KEY: envVars.SWAPSPACE_AUTH_KEY || "",
+  SWAPSPACE_BASE_URL: envVars.SWAPSPACE_BASE_URL || "",
+  IP_LOOKUP_URL: envVars.IP_LOOKUP_URL || ""
 };
 
 module.exports = function() {
   return {
     // app boot (/src/boot)
-    boot: ["icon-map", "i18n", "axios", "vuelidate", "gateway", "timeago"],
+    boot: [
+      "icon-map",
+      "notify",
+      "loading",
+      "i18n",
+      "axios",
+      "vuelidate",
+      "dialog-enter-submit",
+      "gateway",
+      "timeago"
+    ],
     css: ["app.styl"],
     extras: [
       // ctx.theme.mat ? "roboto-font" : null,
@@ -95,7 +108,6 @@ module.exports = function() {
         "QStep",
         "QStepper",
         "QStepperNavigation",
-        "QSpinner",
         "QList",
         "QItemLabel",
         "QItem",

@@ -266,6 +266,8 @@ export class SwapDatabaseManager {
     };
     addCol("blockchain_from");
     addCol("blockchain_to");
+    // SwapSpace is an aggregator: the partner exchange behind each order.
+    addCol("partner");
   }
 
   _prepareStatements() {
@@ -276,14 +278,14 @@ export class SwapDatabaseManager {
         payin_address, payin_address_memo, payout_address, payout_address_memo,
         refund_address, refund_status, refund_address_memo,
         amount_from, amount_to, network_fee, platform_fee,
-        raw_response, created_at, updated_at
+        raw_response, created_at, updated_at, partner
       ) VALUES (
         @uuid, @wallet_address, @exchange, @txn_id, @txn_status, @txn_type, @swap_type,
         @currency_from, @network_from, @blockchain_from, @currency_to, @network_to, @blockchain_to,
         @payin_address, @payin_address_memo, @payout_address, @payout_address_memo,
         @refund_address, @refund_status, @refund_address_memo,
         @amount_from, @amount_to, @network_fee, @platform_fee,
-        @raw_response, @created_at, @updated_at
+        @raw_response, @created_at, @updated_at, @partner
       )
       ON CONFLICT(exchange, txn_id) DO UPDATE SET
         wallet_address = COALESCE(NULLIF(excluded.wallet_address, ''), swap_transactions_history.wallet_address),
@@ -312,7 +314,8 @@ export class SwapDatabaseManager {
         ),
         raw_response = COALESCE(excluded.raw_response, swap_transactions_history.raw_response),
         created_at = swap_transactions_history.created_at,
-        updated_at = excluded.updated_at;
+        updated_at = excluded.updated_at,
+        partner = COALESCE(NULLIF(excluded.partner, ''), swap_transactions_history.partner);
     `);
 
     this.statements.updateTxnStatus = this.db.prepare(`
@@ -403,7 +406,8 @@ export class SwapDatabaseManager {
           : tx.raw_response || null
       ),
       created_at: createdAt,
-      updated_at: tx.updated_at ? Number(tx.updated_at) : now
+      updated_at: tx.updated_at ? Number(tx.updated_at) : now,
+      partner: tx.partner || null
     };
 
     // Do not log txn_id/network/timestamp fields here: for wallet software,
@@ -441,28 +445,73 @@ export class SwapDatabaseManager {
     insertMany(txArray);
   }
 
-  getOrderHistory(walletAddress, page = 1, pageSize = 7) {
+  // Builds the status clause for a UI filter group. Returns null for "all"
+  // (or an unknown group) so callers fall back to the unfiltered statements.
+  // Only fixed literals are interpolated, never user input.
+  _statusFilterClause(statusFilter) {
+    const status = "COALESCE(NULLIF(txn_status, ''), 'waiting')";
+    switch (statusFilter) {
+      case "completed":
+        return `${status} = 'finished'`;
+      case "waiting":
+        return `${status} = 'waiting'`;
+      case "failed":
+        return `${status} = 'failed'`;
+      case "refunded":
+        return `${status} = 'refunded'`;
+      case "expired":
+        return `${status} IN ('expired', 'overdue')`;
+      case "pending":
+        return `${status} NOT IN ('finished', 'waiting', 'failed', 'refunded', 'expired', 'overdue')`;
+      default:
+        return null;
+    }
+  }
+
+  getOrderHistory(walletAddress, page = 1, pageSize = 7, statusFilter = "all") {
     this.init();
     if (!walletAddress) return [];
     const limit = Math.max(1, Number(pageSize) || 7);
     const offset = Math.max(0, (Math.max(1, Number(page) || 1) - 1) * limit);
-    return this.statements.getOrderHistory
+    const clause = this._statusFilterClause(statusFilter);
+    const stmt = clause
+      ? this.db.prepare(`
+          SELECT * FROM swap_transactions_history
+          WHERE wallet_address = ? AND ${clause}
+          ORDER BY created_at DESC
+          LIMIT ? OFFSET ?;
+        `)
+      : this.statements.getOrderHistory;
+    return stmt
       .all(walletAddress, limit, offset)
       .map(row => this._decryptRow(row));
   }
 
-  getAllOrderHistory(walletAddress) {
+  getAllOrderHistory(walletAddress, statusFilter = "all") {
     this.init();
     if (!walletAddress) return [];
-    return this.statements.getAllOrderHistory
-      .all(walletAddress)
-      .map(row => this._decryptRow(row));
+    const clause = this._statusFilterClause(statusFilter);
+    const stmt = clause
+      ? this.db.prepare(`
+          SELECT * FROM swap_transactions_history
+          WHERE wallet_address = ? AND ${clause}
+          ORDER BY created_at DESC;
+        `)
+      : this.statements.getAllOrderHistory;
+    return stmt.all(walletAddress).map(row => this._decryptRow(row));
   }
 
-  getOrderHistoryCount(walletAddress) {
+  getOrderHistoryCount(walletAddress, statusFilter = "all") {
     this.init();
     if (!walletAddress) return 0;
-    const row = this.statements.getOrderHistoryCount.get(walletAddress);
+    const clause = this._statusFilterClause(statusFilter);
+    const stmt = clause
+      ? this.db.prepare(`
+          SELECT COUNT(*) as count FROM swap_transactions_history
+          WHERE wallet_address = ? AND ${clause};
+        `)
+      : this.statements.getOrderHistoryCount;
+    const row = stmt.get(walletAddress);
     return row ? row.count : 0;
   }
 

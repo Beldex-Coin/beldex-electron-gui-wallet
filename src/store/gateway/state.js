@@ -1,3 +1,5 @@
+import { getDefaultSwapExchange } from "app/src-electron/main-process/config/config.js";
+
 export default {
   app: {
     status: {
@@ -45,9 +47,11 @@ export default {
       tx_list: []
     },
     address_list: {
+      primary: [],
       used: [],
       unused: [],
-      address_book: []
+      address_book: [],
+      address_book_starred: []
     },
     bnsRecords: [],
     isRPCSyncing: false
@@ -166,5 +170,11 @@ export default {
     page: 1,
     pageSize: 7
   },
-  activeExchange: "changelly"
+  activeExchange: getDefaultSwapExchange(),
+  // SwapSpace: one offer per partner, partner info keyed by path, the offer
+  // the user picked, and whether the machine has an IP SwapSpace accepts
+  // (null until the main process answers).
+  swapOffers: { status: false, result: [], pending: true },
+  swapPartners: {},
+  selectedSwapOffer: null
 };

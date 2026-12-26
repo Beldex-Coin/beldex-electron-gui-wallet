@@ -1,258 +1,227 @@
 <template>
-  <!-- <q-dialog v-model="isVisible" maximized class="address-book-details"> -->
+  <!-- Contact view / edit / new. -->
   <section v-if="isVisible" class="address-book-details">
-    <q-layout v-if="mode == 'edit' || mode == 'new'" style="min-height: unset">
-      <q-header>
-        <q-toolbar inverted>
-          <!-- <q-btn
-            v-if="mode !== 'edit'"
-            flat
-            round
-            dense
-            
-          > -->
-          <div
-            v-if="mode !== 'edit'"
-            class="flex items-center back-arrow-btn"
-            @click="() => (mode == 'edit' ? cancelEdit() : close())"
-          >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 26 26"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+    <div class="contact__head">
+      <button
+        v-if="mode !== 'edit'"
+        type="button"
+        class="beldex-icon-btn"
+        :aria-label="$t('buttons.back')"
+        @click="close()"
+      >
+        <span class="beldex-icon-btn__glyph">←</span>
+      </button>
+      <template v-if="mode == 'new'">
+        <span class="beldex-label">{{ $t("strings.addContact") }}</span>
+      </template>
+      <template v-else>
+        <div class="beldex-avatar">
+          {{
+            (mode == "edit" ? newEntry.name : (entry && entry.name) || "")
+              .trim()
+              .split(/\s+/)
+              .map(word => word.charAt(0))
+              .join("")
+              .slice(0, 2)
+          }}
+        </div>
+        <div class="contact__who">
+          <span class="contact__name beldex-truncate">{{
+            mode == "edit" ? newEntry.name : entry && entry.name
+          }}</span>
+          <span v-if="contactMeta || mode == 'edit'" class="contact__meta">
+            <component
+              :is="mode == 'edit' ? 'button' : 'span'"
+              v-if="mode == 'edit' || (entry && entry.starred)"
+              class="contact__meta-star"
+              :class="{
+                'contact__meta-star--on': (newEntry || {}).starred,
+                'contact__meta-star--static': mode != 'edit'
+              }"
+              :type="mode == 'edit' ? 'button' : null"
+              :aria-pressed="mode == 'edit' ? String(!!newEntry.starred) : null"
+              @click="mode == 'edit' && updateStarred()"
             >
-              <path
-                d="M13 -6.10352e-05C5.8201 -6.10352e-05 0 5.82008 0 13C0 20.18 5.8201 26.0001 13 26.0001C20.1799 26.0001 26 20.18 26 13C26 5.82008 20.1799 -6.10352e-05 13 -6.10352e-05ZM18.2 14.3H10.9382L13 16.3618C13.507 16.8688 13.507 17.6931 13 18.2001C12.493 18.7071 11.6688 18.7071 11.1618 18.2001L6.8809 13.9191C6.3726 13.4108 6.3726 12.5879 6.8809 12.0809L11.1618 7.79999C11.6688 7.29299 12.493 7.29299 13 7.79999C13.507 8.30699 13.507 9.1312 13 9.6382L10.9382 11.7H18.2C18.9176 11.7 19.5 12.2824 19.5 13C19.5 13.7176 18.9176 14.3 18.2 14.3Z"
-                fill="white"
-              />
-            </svg>
-          </div>
-          <!-- </q-btn> -->
-          <q-toolbar-title v-if="mode == 'new'" class="ft-semibold title">
-            {{ $t("strings.addAddressBookEntry") }}
-          </q-toolbar-title>
-          <q-toolbar-title v-else-if="mode == 'edit'" class="ft-semibold">
-            {{ $t("titles.addressBook") }}
-          </q-toolbar-title>
-
-          <button
-            v-if="mode == 'edit'"
-            class="q-ml-sm add-btn delete-btn"
-            @click="openDeletePopUp()"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 22 22"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <g id="icons8-delete 2">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+              >
                 <path
-                  id="Vector"
-                  d="M8.93213 1.375C7.8042 1.375 6.875 2.3042 6.875 3.43213V4.125H2.75V5.5H4.125V17.1875C4.125 18.3262 5.04883 19.25 6.1875 19.25H14.4375C15.5762 19.25 16.5 18.3262 16.5 17.1875V5.5H17.875V4.125H13.75V3.43213C13.75 2.3042 12.8208 1.375 11.6929 1.375H8.93213ZM8.93213 2.75H11.6929C12.0796 2.75 12.375 3.04541 12.375 3.43213V4.125H8.25V3.43213C8.25 3.04541 8.54541 2.75 8.93213 2.75ZM6.875 6.875H8.25V16.5H6.875V6.875ZM9.625 6.875H11V16.5H9.625V6.875ZM12.375 6.875H13.75V16.5H12.375V6.875Z"
-                  fill="white"
+                  d="M5.765 1.15C5.8097 1.0597 5.90174 1.00255 6.0025 1.00255C6.10326 1.00255 6.1953 1.0597 6.24 1.15L7.395 3.49C7.54973 3.8034 7.84902 4.02039 8.195 4.07L10.775 4.45C10.8745 4.46409 10.9575 4.53325 10.9893 4.62858C11.021 4.72392 10.9961 4.82903 10.925 4.9L9.055 6.72C8.80456 6.96387 8.69045 7.31554 8.75 7.66L9.19 10.23C9.20749 10.3297 9.16669 10.4306 9.08485 10.4901C9.00302 10.5496 8.89443 10.5573 8.805 10.51L6.495 9.295C6.1866 9.13319 5.8184 9.13319 5.51 9.295L3.2 10.505C3.11057 10.5523 3.00198 10.5446 2.92015 10.4851C2.83831 10.4256 2.79751 10.3247 2.815 10.225L3.255 7.655C3.31455 7.31054 3.20044 6.95887 2.95 6.715L1.08 4.9C1.00885 4.82903 0.98397 4.72392 1.01575 4.62858C1.04753 4.53325 1.1305 4.46409 1.23 4.45L3.81 4.07C4.15598 4.02039 4.45527 3.8034 4.61 3.49L5.765 1.15Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                 />
-              </g>
-            </svg>
-            <q-tooltip anchor="bottom right" self="top right" :offset="[0, 5]">
-              Delete Contact
+              </svg>
+            </component>
+            {{ contactMeta }}
+          </span>
+        </div>
+      </template>
+
+      <button
+        v-if="mode == 'edit'"
+        type="button"
+        class="beldex-square-btn contact__action contact__action--danger"
+        :disabled="!is_ready || busy"
+        :aria-label="$t('buttons.delete')"
+        @click="openDeletePopUp()"
+      >
+        <q-icon name="delete_outline" size="14px" />
+        <q-tooltip anchor="bottom right" self="top right" :offset="[0, 5]">
+          {{ $t("buttons.delete") }}
+        </q-tooltip>
+      </button>
+    </div>
+
+    <div v-if="mode == 'edit' || mode == 'new'" class="contact__form">
+      <BeldexField
+        :label="$t('fieldLabels.name')"
+        :error="$v.newEntry.name.$error"
+      >
+        <q-input
+          v-model.trim="newEntry.name"
+          :placeholder="$t('placeholders.enterName')"
+          borderless
+          :maxlength="20"
+          dense
+        />
+      </BeldexField>
+      <BeldexField
+        :label="$t('fieldLabels.address')"
+        :error="$v.newEntry.address.$error"
+      >
+        <template v-if="mode == 'new'" #label-action>
+          <button type="button" class="contact__paste" @click="pasteAddress">
+            {{ $t("buttons.paste") }}
+          </button>
+        </template>
+        <q-input
+          v-model.trim="newEntry.address"
+          :placeholder="address_placeholder"
+          borderless
+          dense
+          @input="applyAlphanumericMask"
+          @blur="$v.newEntry.address.$touch"
+        />
+      </BeldexField>
+      <BeldexField :label="$t('fieldLabels.notes')" optional>
+        <q-input
+          v-model="newEntry.description"
+          :placeholder="$t('placeholders.additionalNotes')"
+          type="textarea"
+          class="full-width"
+          borderless
+          dense
+        />
+      </BeldexField>
+
+      <div class="contact__note">
+        <img src="~assets/icons/note-info.svg" alt="" />
+        <p>{{ $t("strings.contactsStoredNote") }}</p>
+      </div>
+
+      <div class="contact__actions">
+        <q-btn
+          class="beldex-btn beldex-btn--ghost"
+          unelevated
+          no-caps
+          :label="$t('buttons.cancel')"
+          @click="mode == 'edit' ? openCancelPopUp() : close()"
+        />
+        <q-btn
+          class="beldex-btn"
+          unelevated
+          no-caps
+          :disable="!is_ready || (mode == 'edit' && busy)"
+          @click="save()"
+        >
+          <img
+            :src="
+              mode == 'new'
+                ? require('assets/icons/plus-sm.svg')
+                : require('assets/icons/btn-check.svg')
+            "
+            alt=""
+          />
+          {{ mode == "new" ? $t("buttons.saveContact") : $t("buttons.save") }}
+        </q-btn>
+      </div>
+    </div>
+
+    <div v-else-if="entry != null" class="contact__view">
+      <div class="contact__section">
+        <span class="beldex-label">{{ $t("fieldLabels.address") }}</span>
+        <div class="contact__value-row">
+          <p class="contact__value">{{ entry.address }}</p>
+          <button
+            type="button"
+            class="contact__copy"
+            :aria-label="$t('menuItems.copyAddress')"
+            @click="copyAddress"
+          >
+            <img src="~assets/icons/copy.svg" alt="" />
+            <q-tooltip anchor="bottom right" self="top right">
+              {{ $t("menuItems.copyAddress") }}
             </q-tooltip>
           </button>
-        </q-toolbar>
-      </q-header>
-      <q-page style="padding-top: 59px; min-height: unset">
-        <div class="address-book-modal">
-          <OxenField
-            :label="$t('fieldLabels.name')"
-            :error="$v.newEntry.name.$error"
-          >
-            <q-input
-              v-model.trim="newEntry.name"
-              :placeholder="$t('placeholders.enterName')"
-              borderless
-              :maxlength="20"
-              dense
-            />
-          </OxenField>
-          <OxenField
-            :label="$t('fieldLabels.address')"
-            :error="$v.newEntry.address.$error"
-            :starred="newEntry.starred"
-            :update-starred="updateStarred"
-            :enable-star="true"
-          >
-            <q-input
-              v-model.trim="newEntry.address"
-              :placeholder="address_placeholder"
-              borderless
-              dense
-              @input="applyAlphanumericMask"
-              @blur="$v.newEntry.address.$touch"
-            />
-            <!-- <q-btn
-              v-model="newEntry.starred"
-              flat
-              round
-              :icon="newEntry.starred ? 'star' : 'star_border'"
-              @click="updateStarred"
-            /> -->
-          </OxenField>
-          <OxenField :label="$t('fieldLabels.notes')" optional>
-            <q-input
-              v-model="newEntry.description"
-              :placeholder="$t('placeholders.additionalNotes')"
-              type="textarea"
-              class="full-width text-area-oxen"
-              borderless
-              dense
-            />
-          </OxenField>
         </div>
-
-        <div class="flex justify-center align-center q-mt-lg">
-          <q-btn
-            v-if="mode == 'edit'"
-            color="accent"
-            no-ripple
-            :label="$t('buttons.cancel')"
-            class="res_btn"
-            @click="openCancelPopUp()"
-          />
-          <q-btn
-            class="q-ml-sm add-btn res_btn"
-            color="primary"
-            :label="$t('buttons.save')"
-            size="1.2em"
-            @click="save()"
-          />
-          <!-- <div class="divider"></div> -->
-        </div>
-      </q-page>
-    </q-layout>
-
-    <q-layout v-else style="min-height: unset">
-      <q-header>
-        <q-toolbar inverted>
-          <!-- <q-btn flat round dense @click="close()"> -->
-          <div
-            v-if="mode !== 'edit'"
-            class="flex items-center back-arrow-btn"
-            @click="close()"
-          >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 26 26"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M13 -6.10352e-05C5.8201 -6.10352e-05 0 5.82008 0 13C0 20.18 5.8201 26.0001 13 26.0001C20.1799 26.0001 26 20.18 26 13C26 5.82008 20.1799 -6.10352e-05 13 -6.10352e-05ZM18.2 14.3H10.9382L13 16.3618C13.507 16.8688 13.507 17.6931 13 18.2001C12.493 18.7071 11.6688 18.7071 11.1618 18.2001L6.8809 13.9191C6.3726 13.4108 6.3726 12.5879 6.8809 12.0809L11.1618 7.79999C11.6688 7.29299 12.493 7.29299 13 7.79999C13.507 8.30699 13.507 9.1312 13 9.6382L10.9382 11.7H18.2C18.9176 11.7 19.5 12.2824 19.5 13C19.5 13.7176 18.9176 14.3 18.2 14.3Z"
-                fill="white"
-              />
-            </svg>
-          </div>
-          <!-- <q-btn flat round dense icon="reply" @click="close()" /> -->
-          <q-toolbar-title class="ft-semibold">
-            {{ $t("titles.addressBook") }}
-          </q-toolbar-title>
-          <!-- <q-btn
-            class="q-mr-sm"
-            color="accent"
-            no-ripple
-            icon=""
-            :disable="!is_ready"
-            :label="$t('buttons.edit')"
-            @click="edit()"
-            size="lg"
-          /> -->
-          <!-- :label="$t('buttons.edit')" -->
-          <q-btn
-            class="q-mr-sm edit_btn"
-            no-ripple
-            icon="create"
-            :disable="!is_ready"
-            size="md"
-            @click="edit()"
-          >
-            <q-tooltip anchor="bottom right" self="top right" :offset="[0, 5]">
-              Edit Contact
-            </q-tooltip>
-          </q-btn>
-          <!-- :label="$t('buttons.send')" -->
-          <!-- 
-          <q-btn
-            color="primary send_btn"
-            :disabled="view_only"
-            label="Send"
-            icon="north_east"
-            size="md"
-            @click="sendToAddress"
-          /> -->
-        </q-toolbar>
-      </q-header>
-      <!-- <q-page-container> -->
-      <q-page style="min-height: unset">
-        <!-- <div class="layout-padding"> -->
-        <div class="layout">
-          <template v-if="entry != null">
-            <AddressHeader
-              class="address-details"
-              :address="entry.address"
-              :title="entry.name"
-              :extra="
-                entry.description
-                  ? $t('strings.notes') + ': ' + entry.description
-                  : ''
-              "
-            />
-
-            <!-- <div class="q-mt-lg">
-              <div class="ft-semibold">
-                <q-icon name="history" size="24px" />
-                <span class="vertical-middle q-ml-xs" style="color: white">{{
-                  $t("strings.recentTransactionsWithAddress")
-                }}</span>
-              </div>
-              <TxList
-                :key="entry.address"
-                type="all_in"
-                :limit="5"
-                :to-outgoing-address="entry.address"
-              />
-            </div> -->
-          </template>
-        </div>
-
-        <q-btn
-          color="primary send_btn q-mt-lg"
-          :disabled="view_only"
-          :label="$t('buttons.send')"
-          icon="north_east"
-          @click="sendToAddress"
+      </div>
+      <div v-if="entry.description" class="contact__section">
+        <span class="beldex-label">{{ $t("strings.notes") }}</span>
+        <p
+          class="contact__value contact__value--notes"
+          v-text="entry.description"
         />
-      </q-page>
-    </q-layout>
+      </div>
+
+      <div class="contact__actions">
+        <q-btn
+          class="beldex-btn"
+          unelevated
+          no-caps
+          :disabled="view_only"
+          @click="sendToAddress"
+        >
+          <img src="~assets/icons/contact-send.svg" alt="" />
+          {{ $t("menuItems.sendToThisAddress") }}
+        </q-btn>
+      </div>
+    </div>
   </section>
-  <!-- </q-dialog> -->
 </template>
 
 <script>
+import { clipboard } from "src/shims/electron-renderer";
 import { mapState } from "vuex";
-import AddressHeader from "components/address_header";
 // import TxList from "components/tx_list";
-import OxenField from "components/oxen_field";
+import BeldexField from "components/beldex_field";
+import ConfirmDialog from "components/confirm_dialog";
 import { address } from "src/validators/common";
 import { required } from "vuelidate/lib/validators";
+
+// Earlier builds kept { <contact address>: <time added> } for every wallet in
+// plaintext localStorage. Contacts belong in the encrypted wallet file only,
+// so delete whatever an earlier build left behind.
+const LEGACY_ADDED_KEY = "beldex_contact_added";
+
 export default {
   name: "AddressBookDetails",
   components: {
-    AddressHeader,
     // TxList,
-    OxenField
+    BeldexField
+  },
+  props: {
+    // An index-based contact change is still being applied (see
+    // pages/wallet/addressbook.vue): row indexes may be stale.
+    busy: {
+      type: Boolean,
+      default: false
+    }
   },
 
   data() {
@@ -283,6 +252,17 @@ export default {
 
       return this.$t("placeholders.enterAddress");
     },
+    state() {
+      return this.isVisible ? this.mode : "";
+    },
+    contactMeta() {
+      const current = (this.mode == "edit" ? this.newEntry : this.entry) || {};
+      const parts = [];
+      if (current.starred) {
+        parts.push(this.$t("menuItems.favourite"));
+      }
+      return parts.join(" · ");
+    },
     address_book: state => state.gateway.wallet.address_list.address_book,
     address_book_starred: state =>
       state.gateway.wallet.address_list.address_book_starred,
@@ -294,6 +274,23 @@ export default {
       return [...starred, ...this.address_book];
     }
   }),
+  watch: {
+    // "" while closed, otherwise the current mode; the panel header shows
+    // the edit/delete buttons for "view".
+    state: {
+      immediate: true,
+      handler(state) {
+        this.$emit("state", state);
+      }
+    }
+  },
+  created() {
+    try {
+      localStorage.removeItem(LEGACY_ADDED_KEY);
+    } catch (storageError) {
+      // storage unavailable: nothing to clean up
+    }
+  },
   validations: {
     newEntry: {
       address: {
@@ -317,20 +314,36 @@ export default {
     }
   },
   methods: {
+    async pasteAddress() {
+      const text = ((await clipboard.readText()) || "").trim();
+      if (!text) return;
+      this.newEntry.address = text;
+      this.$v.newEntry.address.$touch();
+    },
     save() {
+      // wallet-rpc answers nothing while it scans, so a save now would just
+      // sit in its queue and the contact would not appear until sync ends
+      if (!this.is_ready) {
+        this.$q.notify({
+          type: "negative",
+          timeout: 2000,
+          message: this.$t("notification.errors.contactsWaitForSync")
+        });
+        return;
+      }
       this.$v.newEntry.$touch();
       if (this.$v.newEntry.name.$error) {
         if (this.newEntry.name.trim() === "") {
           return this.$q.notify({
             type: "negative",
             timeout: 1000,
-            message: "Please enter the name"
+            message: this.$t("notification.errors.pleaseEnterName")
           });
         } else {
           return this.$q.notify({
             type: "negative",
             timeout: 1000,
-            message: "Please enter the name correctly."
+            message: this.$t("notification.errors.enterNameCorrectly")
           });
         }
       }
@@ -351,16 +364,44 @@ export default {
           this.$q.notify({
             type: "negative",
             timeout: 1000,
-            message: "Address is already exist!"
+            message: this.$t("notification.errors.addressAlreadyExists")
           });
           return;
         }
       }
 
+      if (this.mode === "edit") {
+        // wallet-rpc.js edits by deleting the row at this index and adding it
+        // again, so it has the same stale-index risk as a delete.
+        if (this.busy) return;
+        if (!this.isEdited()) {
+          this.close();
+          return;
+        }
+        this.$emit("changeSent");
+      }
       this.$gateway.send("wallet", "add_address_book", this.newEntry);
       this.close();
     },
+    isEdited() {
+      const before = this.entry || {};
+      return (
+        ["address", "name", "description"].some(
+          key => (before[key] || "") !== (this.newEntry[key] || "")
+        ) || !!before.starred !== !!this.newEntry.starred
+      );
+    },
+    copyAddress() {
+      clipboard.writeText(this.entry.address);
+      this.$q.notify({
+        type: "positive",
+        timeout: 1000,
+        message: this.$t("notification.positive.addressCopied")
+      });
+    },
     deleteEntry() {
+      if (this.busy) return;
+      this.$emit("changeSent");
       this.$gateway.send("wallet", "delete_address_book", this.newEntry);
       this.close();
     },
@@ -389,7 +430,9 @@ export default {
     },
     edit() {
       this.mode = "edit";
-      this.newEntry = this.entry;
+      // Edit a copy: the entry is the store's own row, and typing into it
+      // would change the list before Save (and stay changed after Cancel).
+      this.newEntry = { ...this.entry };
     },
     cancelEdit() {
       this.mode = "view";
@@ -422,17 +465,19 @@ export default {
     openDeletePopUp() {
       this.$q
         .dialog({
-          title: this.$t("dialog.deleteAddress.title"),
-          message: this.$t("dialog.deleteAddress.message"),
-          ok: {
-            label: this.$t("buttons.delete"),
-            color: "red"
-          },
-          cancel: {
-            // flat: true,
-            color: "accent",
-            label: this.$t("dialog.buttons.cancel")
-          }
+          component: ConfirmDialog,
+          parent: this,
+          title: this.$t("dialog.deleteAddress.heading"),
+          message: this.$t("dialog.deleteAddress.question", {
+            name:
+              (this.entry && this.entry.name) || this.$t("fieldLabels.address")
+          }),
+          okLabel: this.$t("buttons.delete"),
+          cancelLabel: this.$t("dialog.buttons.cancel"),
+          icon: "trash",
+          iconTone: "danger",
+          okTone: "danger",
+          okIcon: "trash"
         })
         .onOk(() => this.deleteEntry())
         .onDismiss(() => {})
@@ -441,17 +486,15 @@ export default {
     openCancelPopUp() {
       this.$q
         .dialog({
-          title: this.$t("dialog.discardEdit.title"),
-          message: this.$t("dialog.discardEdit.title"),
-          ok: {
-            label: this.$t("dialog.discardEdit.ok"),
-            color: "primary"
-          },
-          cancel: {
-            // flat: true,
-            color: "accent",
-            label: this.$t("dialog.discardEdit.cancel")
-          }
+          component: ConfirmDialog,
+          parent: this,
+          title: this.$t("dialog.discardEdit.heading"),
+          message: this.$t("dialog.discardEdit.question"),
+          okLabel: this.$t("dialog.discardEdit.keepEditing"),
+          cancelLabel: this.$t("dialog.discardEdit.cancel"),
+          icon: "warning",
+          iconTone: "neutral",
+          okTone: "primary"
         })
         .onOk(() => {})
         .onDismiss(() => {})
@@ -462,115 +505,255 @@ export default {
 </script>
 
 <style lang="scss">
-.address-details {
-  color: #010101;
-  padding-top: 70px;
-}
-.address-book-details {
-  .address-book-modal {
-    > .oxen-field {
-      margin-top: 16px;
-    }
+.beldex-app .address-book-details {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--beldex-space-5);
 
-    .star-entry {
-      padding: 4px;
-    }
-  }
-  .q-header {
-    background-color: #242433;
-  }
-  .edit_btn {
-    background-color: #40405e;
-    height: 36px;
-    padding-right: 8px;
-    border-radius: 9px;
-    color: #fff;
-    width: 32px;
-    .q-icon {
-      font-size: 1.2em;
-      color: #fff;
-    }
-    .on-left {
-      margin-right: 2px;
-    }
-  }
-  .send_btn {
-    min-width: unset;
-    height: 45px;
-    border-radius: 9px;
-    font-size: 19px;
-    .q-icon {
-      font-size: 1.2em;
-    }
-    .on-left {
-      margin-right: 5px;
-    }
-  }
-  .q-toolbar {
-    padding: 0;
-    background-color: #242433;
-  }
-  .q-layout,
-  .app-content {
-    background: unset;
-  }
-  // .layout {
-  //   height: 67vh;
-  //   overflow: auto;
-  // }
-  .title {
-    font-size: 18px;
-    background-color: unset !important;
-  }
-  .add-btn .q-icon {
-    font-size: 1em;
-    font-weight: bold;
-  }
-  .delete-btn {
-    min-width: unset;
-    width: 34px;
-    height: 35px;
-    border: none;
-    border-radius: 6px;
-    background-color: #32324a;
+  .contact__head {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14),
-      0 3px 1px -2px rgba(0, 0, 0, 0.12);
-    cursor: pointer;
-    .on-left {
-      margin-right: 1px;
-    }
-  }
-  .delete-btn:hover {
-    background-color: #484866 !important ;
-  }
-  .oxen-field .label {
-    font-family: "Poppins-Regular";
-    font-weight: 400;
-    font-size: 16px;
-  }
-  .res_btn {
-    min-width: unset;
-    width: 9vw;
-    border-radius: 9px;
-    .on-left {
-      margin-right: 1px;
-    }
-  }
-  .on-right {
-    margin-left: 1px;
+    gap: var(--beldex-space-3);
   }
 
-  .q-header .q-toolbar__title {
-    background: unset !important;
+  .contact__who {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  // 40px bordered avatar, 14px semibold name.
+  .beldex-avatar {
+    width: 40px;
+    height: 40px;
+    background-color: #111;
+  }
+
+  .contact__head {
+    gap: 12px;
+
+    .contact__who {
+      margin-left: 4px;
+    }
+  }
+
+  .contact__name {
+    font-family: var(--beldex-font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: -0.35px;
+    color: var(--beldex-text);
+  }
+
+  .contact__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--beldex-text-muted);
+
+    .contact__meta-star {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 26px;
+      height: 26px;
+      // 26px hover box, 12px layout footprint (the star itself is 12px).
+      margin: -5px -7px;
+      padding: 0;
+      color: #737373;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--beldex-hover-transition),
+        border-color var(--beldex-hover-transition),
+        color var(--beldex-hover-transition);
+
+      &:hover:not(.contact__meta-star--static) {
+        color: var(--beldex-hover-icon);
+        background-color: var(--beldex-hover-fill);
+        border-color: var(--beldex-hover-border);
+      }
+
+      &--on,
+      &--static {
+        color: var(--beldex-accent);
+      }
+
+      &--on:hover:not(.contact__meta-star--static) {
+        color: var(--beldex-accent);
+      }
+
+      &--static {
+        cursor: default;
+      }
+    }
+  }
+
+  .contact__action {
+    margin-left: auto;
+
+    &--danger {
+      color: var(--beldex-danger);
+      border-color: var(--beldex-danger-border);
+    }
+  }
+
+  .contact__form,
+  .contact__view {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--beldex-space-4);
+    padding-bottom: var(--beldex-space-4); // breathing room under the actions
+  }
+
+  .contact__section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .contact__value-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #222;
+  }
+
+  .contact__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0;
+    font-size: var(--beldex-text-md);
+    line-height: 16px;
+    color: var(--beldex-text);
+    word-break: break-all;
+    white-space: pre-wrap;
+
+    &--notes {
+      min-height: 72px;
+      border-bottom: 1px solid var(--beldex-border);
+    }
+  }
+
+  .contact__copy {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    margin: 7px 0 0 12px; // centres on the first address line
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color var(--beldex-hover-transition),
+      border-color var(--beldex-hover-transition),
+      color var(--beldex-hover-transition);
+
+    &:hover {
+      background-color: var(--beldex-hover-fill);
+      border-color: var(--beldex-hover-border);
+    }
+
+    img {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  // BeldexField's favourite star is a q-btn color="accent" (Quasar blue);
+  // beats .bg-accent / .text-accent from quasar.
+  .beldex-field .label .q-btn {
+    min-height: 0;
+    padding: 0 var(--beldex-space-1);
+    color: var(--beldex-accent) !important;
+    background: transparent !important;
+    box-shadow: none;
+    .q-icon {
+      color: inherit !important; // beats a global blue `.q-icon` rule
+    }
+  }
+
+  .contact__paste {
+    margin-left: auto;
+    padding: 0;
+    font-family: var(--beldex-font-mono);
+    font-size: var(--beldex-text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--beldex-accent);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .contact__note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--beldex-space-3);
+    padding: 12px 14px;
+    font-size: var(--beldex-text-sm);
+    line-height: 17px;
+    color: var(--beldex-text-muted);
+    border: 1px solid var(--beldex-border);
+
+    img {
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .contact__actions {
+    display: flex;
+    gap: var(--beldex-space-3);
+    margin-top: auto;
+
+    .beldex-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      font-family: var(--beldex-font-sans-medium);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: none;
+
+      img {
+        width: 14px;
+        height: 14px;
+        margin-right: 8px;
+      }
+    }
+
+    // Mono muted label on a transparent, hairline-bordered button.
+    .beldex-btn--ghost {
+      flex: 0 0 auto;
+      min-width: 97px;
+      font-family: var(--beldex-font-mono);
+      font-weight: 500;
+      color: var(--beldex-text-muted);
+      background-color: transparent;
+      border-color: rgba(235, 235, 235, 0.1);
+    }
   }
 }
-// @media only screen and (max-height: 780px) {
-//   .address-book-details .delete-btn {
-//     width: unset;
-//   }
-// }
 </style>

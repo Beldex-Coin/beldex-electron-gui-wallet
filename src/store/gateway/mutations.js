@@ -114,3 +114,17 @@ export const set_txnHistoryMeta = (state, data) => {
 export const set_activeExchange = (state, data) => {
   state.activeExchange = data;
 };
+
+// The SwapSpace setters replace the value: a deep merge would keep offers
+// from the previous quote.
+export const set_swapOffers = (state, offers) => {
+  state.swapOffers = offers;
+};
+
+export const set_swapPartners = (state, partners) => {
+  state.swapPartners = partners;
+};
+
+export const set_selectedSwapOffer = (state, offer) => {
+  state.selectedSwapOffer = offer;
+};
